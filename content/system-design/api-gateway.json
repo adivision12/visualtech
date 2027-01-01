@@ -33,6 +33,11 @@
       "Send it on",
       "The path starts with /orders, so it goes to the order service.",
       {
+        "ask": {
+          "text": "The path is /orders/5. Where does the gateway send it?",
+          "options": ["Users", "Orders", "Payments"],
+          "answer": "Orders"
+        },
         "send": [["gate", "orders", "5?"], ["orders", "gate", "Order 5"]],
         "state": { "gate": { "rows": ["Order 5"] } }
       }
@@ -41,6 +46,11 @@
       "Collect more",
       "The screen also shows the customer name, so the gateway asks the user service too.",
       {
+        "ask": {
+          "text": "The screen also needs the customer's name. Which service knows it?",
+          "options": ["Orders", "Payments", "Users"],
+          "answer": "Users"
+        },
         "send": [["gate", "users", "Name?"], ["users", "gate", "Asha"]],
         "state": { "gate": { "rows": ["Order 5", "Asha"] } }
       }
@@ -49,6 +59,11 @@
       "One answer",
       "The app gets everything with a single request. On a slow phone network, that matters.",
       {
+        "ask": {
+          "text": "How many answers does the app get in the end?",
+          "options": ["One", "Two"],
+          "answer": "One"
+        },
         "send": [["gate", "app", "All of it"]],
         "state": { "app": { "rows": ["Order 5", "Asha"] }, "gate": { "rows": [] } },
         "notes": { "app": "Complete" }

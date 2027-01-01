@@ -94,6 +94,11 @@
       "Solution: add a cache",
       "Keep popular links in memory. The first click fills the cache.",
       {
+        "ask": {
+          "text": "Every click asks the same question. What would help the database?",
+          "options": ["Longer codes", "A cache"],
+          "answer": "A cache"
+        },
         "add": ["cache"],
         "send": [["one", "db", "2TX?"], ["db", "one", "shop"], ["one", "cache", "shop"]],
         "state": { "cache": { "rows": ["2TX: shop"] } },
@@ -104,12 +109,12 @@
       "Now most clicks skip the database",
       "The answer is already in the cache. The database can rest.",
       {
-        "send": [
-          ["user", "one", "2TX?"],
-          ["one", "cache", "2TX?"],
-          ["cache", "one", "shop"],
-          ["one", "user", "302: shop"]
-        ],
+        "ask": {
+          "text": "The cache has the link now. Who is asked at the next click?",
+          "options": ["Cache", "Database"],
+          "answer": "Cache"
+        },
+        "send": [["user", "one", "2TX?"], ["one", "cache", "2TX?"], ["cache", "one", "shop"], ["one", "user", "302: shop"]],
         "off": ["db"],
         "notes": { "cache": "Hit", "db": "Resting" }
       }
@@ -146,6 +151,11 @@
       "Solution: hand out blocks of numbers",
       "A counter gives each server its own 1,000 numbers. They never overlap, and a server only asks again when its block is used up.",
       {
+        "ask": {
+          "text": "Both servers used number 11158. How can we avoid that?",
+          "options": ["Own numbers", "Try again"],
+          "answer": "Own numbers"
+        },
         "add": ["counter"],
         "send": [["counter", "one", "12000+"], ["counter", "two", "13000+"]],
         "state": { "counter": { "rows": ["Next 14000"] } },
@@ -189,12 +199,12 @@
       "Test it: server 1 fails",
       "The balancer uses server 2, and all links still work. The rest of server 1's number block is lost, but there are plenty of numbers.",
       {
-        "send": [
-          ["user", "balancer", "2TX?"],
-          ["balancer", "two", "2TX?"],
-          ["two", "cache", "2TX?"],
-          ["cache", "two", "shop"]
-        ],
+        "ask": {
+          "text": "Server 1 fails. Do the short links still work?",
+          "options": ["Yes", "No"],
+          "answer": "Yes"
+        },
+        "send": [["user", "balancer", "2TX?"], ["balancer", "two", "2TX?"], ["two", "cache", "2TX?"], ["cache", "two", "shop"]],
         "down": ["one"],
         "state": { "one": { "load": 0 }, "two": { "load": 0.9 } },
         "notes": { "two": "Takes over" }

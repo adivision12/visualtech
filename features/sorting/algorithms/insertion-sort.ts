@@ -1,4 +1,5 @@
 import { findLine } from "../../../lib/find-line.ts";
+import { askCompare } from "../ask-compare.ts";
 import { createRecorder } from "../recorder.ts";
 import type { SortAlgorithm } from "../step";
 
@@ -71,4 +72,7 @@ function createSteps(values: number[], code: string[]) {
   return finish(findLine(code, "return values"));
 }
 
-export const insertionSort: SortAlgorithm = { createSteps };
+export const insertionSort: SortAlgorithm = {
+  createSteps,
+  askAbout: askCompare((left, right) => `${left} stands left of ${right}, the number we hold.`, ["Shift right", "Stop"]),
+};

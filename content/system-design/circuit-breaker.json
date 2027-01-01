@@ -46,6 +46,11 @@
       "The breaker opens",
       "It stops calling the broken service.",
       {
+        "ask": {
+          "text": "Three calls failed in a row. What should the breaker do?",
+          "options": ["Keep trying", "Stop calling"],
+          "answer": "Stop calling"
+        },
         "on": ["breaker"],
         "down": ["reviews"],
         "state": { "breaker": { "switch": "open" } },
@@ -56,6 +61,11 @@
       "Fail fast",
       "The shop gets an answer at once and shows the page without reviews.",
       {
+        "ask": {
+          "text": "The breaker is open, and the shop asks for reviews. What does it get?",
+          "options": ["Quick answer", "A long wait"],
+          "answer": "Quick answer"
+        },
         "send": [["shop", "breaker"], ["breaker", "shop", "Not now", "bad"]],
         "down": ["reviews"],
         "notes": { "shop": "No reviews", "breaker": "Open" }
@@ -74,6 +84,11 @@
       "Close it again",
       "The test worked, so everything is back to normal.",
       {
+        "ask": {
+          "text": "The test request worked. What does the breaker do?",
+          "options": ["Stay open", "Close"],
+          "answer": "Close"
+        },
         "send": [["reviews", "breaker", "Reviews"], ["breaker", "shop", "Reviews"]],
         "state": { "breaker": { "switch": "closed" } },
         "notes": { "shop": "Reviews", "breaker": "Closed" }

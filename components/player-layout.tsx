@@ -1,15 +1,19 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import type { Section } from "@/lib/program";
 import { paceOf, useSpeed } from "@/lib/use-speed";
+import type { Quiz } from "@/lib/use-lesson-player";
 import { CodePanel, type Variables } from "./code-panel";
+import { PredictionSwitch } from "./prediction-switch";
+import { Feedback, QuestionOptions, QuizRoom, Score } from "./question-card";
 
 type PlayerLayoutProps = {
   stage: ReactNode;
   result: string; // read aloud, because the stage shows it as a picture
   reason: string;
   allReasons?: string[]; // of every step, to keep room for the longest
+  quiz?: Quiz; // for lessons that ask questions
   children?: ReactNode; // the player controls
   code?: string[]; // in JavaScript
   section?: Section; // when only one method of the program is shown
@@ -24,6 +28,7 @@ export function PlayerLayout({
   result,
   reason,
   allReasons = [],
+  quiz,
   children,
   code,
   section,
@@ -31,36 +36,65 @@ export function PlayerLayout({
   variables,
   allVariables,
 }: PlayerLayoutProps) {
+  const textRef = useRef<HTMLDivElement>(null);
+  const question = quiz?.question;
   const pace = paceOf(useSpeed());
   // Of texts with nearly the same length, any one can need the most lines.
   const longest = allReasons.toSorted((a, b) => b.length - a.length).slice(0, 6);
   return (
-    <div
-      style={pace}
-      className={`mt-5 grid overflow-clip rounded-3xl bg-stage-deep ${
-        code ? "xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" : "max-w-4xl"
-      }`}
-    >
-      <section aria-label="Visualization" className="flex min-w-0 flex-col">
-        <div className="stage-floor flex-1 px-4 py-5 sm:px-8 sm:py-6">{stage}</div>
-        <div className="flex flex-col gap-3.5 bg-surface px-4 py-4 sm:px-8">
-          <div aria-live="polite" aria-atomic="true">
-            <p className="sr-only">{result}.</p>
-            {/* The hidden text keeps the height, so the buttons do not move between steps. */}
-            <div className="grid max-w-[65ch] text-lg leading-7 *:col-start-1 *:row-start-1">
-              <p>{reason}</p>
+    <>
+      {quiz && <PredictionSwitch />}
+      <div
+        style={pace}
+        className={`${quiz ? "mt-3" : "mt-5"} grid overflow-clip rounded-3xl bg-stage-deep ${
+          code ? "xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" : "max-w-4xl"
+        }`}
+      >
+        <section aria-label="Visualization" className="flex min-w-0 flex-col">
+          <div className="stage-floor flex-1 px-4 py-5 sm:px-8 sm:py-6">{stage}</div>
+          <div className="flex flex-col gap-3.5 bg-surface px-4 py-4 sm:px-8">
+            {/* The hidden texts keep the height, so the buttons do not move between steps. */}
+            <div className="grid text-lg leading-7 *:col-start-1 *:row-start-1">
+              <div>
+                <div ref={textRef} tabIndex={-1} aria-live="polite" aria-atomic="true" className="max-w-[65ch] outline-none!">
+                  <p className="sr-only">{result}.</p>
+                  {question ? <p className="font-semibold">{question.text}</p> : <Explanation reason={reason} quiz={quiz} />}
+                </div>
+                {question && (
+                  <QuestionOptions
+                    question={question}
+                    onChoose={(option) => {
+                      quiz.choose(option);
+                      // The pressed button disappears, so give keyboard focus a new home.
+                      textRef.current?.focus({ preventScroll: true });
+                    }}
+                  />
+                )}
+              </div>
               {longest.map((text, i) => (
-                <p key={i} aria-hidden="true" className="invisible">
+                <p key={i} aria-hidden="true" className="invisible max-w-[65ch]">
                   {text}
                 </p>
               ))}
+              {quiz && <QuizRoom questions={quiz.all} reasons={allReasons} />}
             </div>
+            {children}
           </div>
-          {children}
-        </div>
-      </section>
-      {code && <CodePanel lines={code} section={section} activeLine={activeLine} variables={variables} allVariables={allVariables} />}
-    </div>
+        </section>
+        {code && <CodePanel lines={code} section={section} activeLine={activeLine} variables={variables} allVariables={allVariables} />}
+      </div>
+    </>
+  );
+}
+
+function Explanation({ reason, quiz }: { reason: string; quiz?: Quiz }) {
+  const { feedback, score } = quiz ?? {};
+  return (
+    <>
+      {feedback && <Feedback {...feedback} />}
+      <p>{reason}</p>
+      {score && <Score {...score} />}
+    </>
   );
 }
 

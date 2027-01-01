@@ -9,7 +9,7 @@
     ["Time", "O(log n)", "Half of the range is dropped each time."],
     ["Extra space", "O(1)", "Three positions."]
   ],
-  "example": { "values": [15, 18, 2, 5, 7, 9, 12], "target": 5 },
+  "example": { "values": [15, 18, 2, 5, 7, 9, 12], "target": 7 },
   "intro": [
     [
       "Sorted, then turned",

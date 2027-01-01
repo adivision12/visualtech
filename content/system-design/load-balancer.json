@@ -37,7 +37,15 @@
     [
       "Request 3 to server 3",
       "Everyone has the same amount of work.",
-      { "send": [["users", "lb", "3"], ["lb", "three", "3"]], "state": { "three": { "queue": ["3"] } } }
+      {
+        "ask": {
+          "text": "Request 3 arrives, and the servers take turns. Who gets it?",
+          "options": ["Server 1", "Server 2", "Server 3"],
+          "answer": "Server 3"
+        },
+        "send": [["users", "lb", "3"], ["lb", "three", "3"]],
+        "state": { "three": { "queue": ["3"] } }
+      }
     ],
     [
       "Health check",
@@ -53,6 +61,11 @@
       "Skip server 2",
       "New requests only go to servers 1 and 3. Users do not notice.",
       {
+        "ask": {
+          "text": "Server 2 does not answer. Which servers get the next requests?",
+          "options": ["All three", "1 and 3", "None"],
+          "answer": "1 and 3"
+        },
         "send": [["lb", "one", "4"], ["lb", "three", "5"]],
         "down": ["two"],
         "state": { "one": { "queue": ["1", "4"] }, "three": { "queue": ["3", "5"] } },
@@ -63,6 +76,11 @@
       "Server 2 returns",
       "It passes the check again and gets requests again.",
       {
+        "ask": {
+          "text": "Server 2 passes the next health check. What does the load balancer do?",
+          "options": ["Use it again", "Leave it out"],
+          "answer": "Use it again"
+        },
         "send": [["lb", "two", "OK?"], ["two", "lb", "OK"], ["lb", "two", "6"]],
         "state": { "two": { "queue": ["6"] } },
         "notes": { "two": "Healthy" }

@@ -1,6 +1,7 @@
 import type { DsaContent } from "../../lib/dsa-content.ts";
 import { findLine } from "../../lib/find-line.ts";
 import { describeNumberProblem } from "../../lib/parse-numbers.ts";
+import type { Question } from "../../lib/questions.ts";
 import type { Section } from "../../lib/program.ts";
 
 export const CAPACITY = 6;
@@ -22,6 +23,7 @@ export type ListStep = {
   variables: Record<string, number | null>;
   result: string;
   reason: string;
+  ask?: Question; // asked before this step, which shows the answer
 };
 
 export type LinkedListContent = DsaContent<{

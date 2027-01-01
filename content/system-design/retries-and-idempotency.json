@@ -45,17 +45,41 @@
     [
       "Try again with K1",
       "It is the same payment, so it uses the same key.",
-      { "send": [["app", "pay", "50, key K1"]], "notes": { "app": "Same key" } }
+      {
+        "ask": {
+          "text": "No answer came. Which key does the second try use?",
+          "options": ["K1", "A new one"],
+          "answer": "K1"
+        },
+        "send": [["app", "pay", "50, key K1"]],
+        "notes": { "app": "Same key" }
+      }
     ],
     [
       "Already done",
       "The server finds the key and does not charge again.",
-      { "send": [["pay", "keys", "K1?"], ["keys", "pay", "Paid"]], "notes": { "pay": "No new charge" } }
+      {
+        "ask": {
+          "text": "The server sees K1 again. Does it charge the user again?",
+          "options": ["Yes", "No"],
+          "answer": "No"
+        },
+        "send": [["pay", "keys", "K1?"], ["keys", "pay", "Paid"]],
+        "notes": { "pay": "No new charge" }
+      }
     ],
     [
       "Same answer as before",
       "The user has paid once, and the app finally knows it.",
-      { "send": [["pay", "app", "Paid"]], "notes": { "app": "Paid once" } }
+      {
+        "ask": {
+          "text": "How much has the user paid in total?",
+          "options": ["50", "100"],
+          "answer": "50"
+        },
+        "send": [["pay", "app", "Paid"]],
+        "notes": { "app": "Paid once" }
+      }
     ]
   ],
   "ending": [

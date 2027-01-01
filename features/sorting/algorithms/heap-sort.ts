@@ -1,4 +1,5 @@
 import { findLine } from "../../../lib/find-line.ts";
+import { askCompare } from "../ask-compare.ts";
 import { createRecorder } from "../recorder.ts";
 import type { SortAlgorithm } from "../step";
 
@@ -94,4 +95,5 @@ function createSteps(values: number[], code: string[]) {
 export const heapSort: SortAlgorithm = {
   showTree: true,
   createSteps,
+  askAbout: askCompare((left, right) => `${left} is a child, and ${right} is the biggest so far.`, ["New largest", "Keep"]),
 };

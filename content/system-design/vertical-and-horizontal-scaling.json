@@ -39,6 +39,11 @@
       "Now 500 users come",
       "It is overloaded.",
       {
+        "ask": {
+          "text": "One server is half busy with 100 users. What if 500 come?",
+          "options": ["Still fine", "Overloaded"],
+          "answer": "Overloaded"
+        },
         "send": [["users", "one"], ["users", "one"], ["users", "one"]],
         "state": { "users": { "count": 3 }, "one": { "load": 1.4 } },
         "off": ["two", "three"],
@@ -71,6 +76,11 @@
       "Scale out",
       "Add more servers and share the users between them.",
       {
+        "ask": {
+          "text": "No bigger machine exists. What can we do?",
+          "options": ["Nothing", "Add servers"],
+          "answer": "Add servers"
+        },
         "send": [["users", "one"], ["users", "two"], ["users", "three"]],
         "big": ["one", "two", "three"],
         "state": { "one": { "load": 0.6 }, "two": { "load": 0.6 }, "three": { "load": 0.6 } },
@@ -81,6 +91,11 @@
       "One server fails",
       "The other two carry on. With a single machine, everything would be down.",
       {
+        "ask": {
+          "text": "One of three servers fails. What happens to the site?",
+          "options": ["It goes down", "It goes on"],
+          "answer": "It goes on"
+        },
         "send": [["users", "one"], ["users", "three"], ["users", "two", "", "lost"]],
         "big": ["one", "two", "three"],
         "down": ["two"],

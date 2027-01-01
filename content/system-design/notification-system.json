@@ -69,6 +69,11 @@
       "Solution: a queue and workers",
       "The notifier only writes the job down and answers at once. The slow part happens later.",
       {
+        "ask": {
+          "text": "The email company is slow. Where should the job wait?",
+          "options": ["In the shop", "In a queue"],
+          "answer": "In a queue"
+        },
         "add": ["queue", "workers"],
         "unlink": [["notifier", "push"], ["notifier", "email"], ["notifier", "sms"]],
         "send": [["app", "notifier", "Order 7"], ["notifier", "queue", "7"], ["notifier", "app", "OK"]],
@@ -93,13 +98,13 @@
       "Solution: check the settings",
       "Before a job goes into the queue, look up what this person wants. Asha only gets a push.",
       {
+        "ask": {
+          "text": "Asha turned emails off. Should we look that up before or after sending?",
+          "options": ["Before", "After"],
+          "answer": "Before"
+        },
         "add": ["settings"],
-        "send": [
-          ["app", "notifier", "Order 8"],
-          ["notifier", "settings", "Asha?"],
-          ["settings", "notifier", "Push only"],
-          ["notifier", "queue", "8"]
-        ],
+        "send": [["app", "notifier", "Order 8"], ["notifier", "settings", "Asha?"], ["settings", "notifier", "Push only"], ["notifier", "queue", "8"]],
         "state": { "settings": { "rows": ["Push: yes", "Email: no"] }, "queue": { "queue": ["8"] } },
         "notes": { "settings": "New" }
       }
@@ -138,12 +143,12 @@
       "Solution: urgent ones go first",
       "Codes and order updates get a queue of their own, which workers empty first. More workers handle the rest.",
       {
-        "send": [
-          ["app", "notifier", "Login code"],
-          ["notifier", "queue", "Urgent"],
-          ["queue", "workers", "Urgent"],
-          ["workers", "sms", "4821"]
-        ],
+        "ask": {
+          "text": "A login code waits behind 500 adverts. What should happen?",
+          "options": ["Wait in line", "Go first"],
+          "answer": "Go first"
+        },
+        "send": [["app", "notifier", "Login code"], ["notifier", "queue", "Urgent"], ["queue", "workers", "Urgent"], ["workers", "sms", "4821"]],
         "state": { "workers": { "count": 4 }, "queue": { "queue": { "from": 30, "to": 508 } } },
         "notes": { "queue": "Urgent first", "workers": "4 workers" }
       }
@@ -152,6 +157,11 @@
       "Test it: SMS is down",
       "Its messages stay in the queue, and workers try again a little later. Push and email carry on as if nothing happened.",
       {
+        "ask": {
+          "text": "SMS is down. Do push and email still work?",
+          "options": ["Yes", "No"],
+          "answer": "Yes"
+        },
         "send": [["workers", "sms", "", "lost"], ["workers", "push", "Sale!"], ["workers", "email", "Sale!"]],
         "down": ["sms"],
         "state": { "queue": { "queue": { "from": 60, "to": 508 } } },

@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { lesson, number, numbers } from "../lesson.ts";
 
 export const arrays = {
@@ -14,7 +15,7 @@ export const arrays = {
           max = values[i];
           at = i;
         }
-        step("values[i] > max", bigger ? `${values[i]} > ${old}, new max` : `${values[i]} ≤ ${old}, keep`, bigger ? `${values[i]} is the biggest so far.` : `${old} is still the biggest.`, [{ look: "bars" as const, cells: values, active: bigger ? [] : [i], done: [at], pointers: { i } }], { i, max });
+        step("values[i] > max", bigger ? `${values[i]} > ${old}, new max` : `${values[i]} ≤ ${old}, keep`, bigger ? `${values[i]} is the biggest so far.` : `${old} is still the biggest.`, [{ look: "bars" as const, cells: values, active: bigger ? [] : [i], done: [at], pointers: { i } }], { i, max }, ask(`Next is ${values[i]}. The biggest so far is ${old}. What happens?`, ["New max", "Keep"], bigger ? "New max" : "Keep"));
       }
       step("return max", `The maximum is ${max}`, "Every number was compared once.", [{ look: "bars" as const, cells: values, done: [at] }], { max });
       return max;
@@ -75,12 +76,13 @@ export const arrays = {
       step("let write", `Keep ${values[0]}`, "The first number is always new.", [{ cells: values, done: kept(), pointers: { write: Math.min(write, values.length - 1) } }], { write });
       for (let read = 1; read < values.length; read++) {
         const value = values[read];
-        const isNew = value !== values[read - 1];
+        const before = values[read - 1];
+        const isNew = value !== before;
         if (isNew) {
           values[write] = value;
           write++;
         }
-        step(isNew ? "values[write] = values[read]" : "values[read] !== values[read - 1]", isNew ? `${value} is new, write it` : `${value} again, skip`, isNew ? `It goes to index ${write - 1}.` : "It equals the number before it.", [{ cells: values, active: [read], done: kept(), pointers: { read } }], { read, write });
+        step(isNew ? "values[write] = values[read]" : "values[read] !== values[read - 1]", isNew ? `${value} is new, write it` : `${value} again, skip`, isNew ? `It goes to index ${write - 1}.` : "It equals the number before it.", [{ cells: values, active: [read], done: kept(), pointers: { read } }], { read, write }, ask(`Next is ${value}. The number before it is ${before}. What happens?`, ["Write it", "Skip it"], isNew ? "Write it" : "Skip it"));
       }
       step("return values.slice", `${write} left`, "Only the first part counts. What comes after it is left over.", [{ cells: values, done: kept(), range: [0, write - 1] }], { write });
       return values.slice(0, write);
@@ -100,7 +102,7 @@ export const arrays = {
         const target = write;
         [values[write], values[read]] = [values[read], values[write]];
         write++;
-        step("[values[write], values[read]]", target === read ? `${value} stays` : `${value} moves to index ${target}`, target === read ? "No zero stands before it yet." : "It trades places with the first zero.", [{ cells: values, active: [target], pointers: { read } }], { write, read });
+        step("[values[write], values[read]]", target === read ? `${value} stays` : `${value} moves to index ${target}`, target === read ? `No zero stands before it yet, so it keeps index ${target}.` : "It trades places with the first zero.", [{ cells: values, active: [target], pointers: { read } }], { write, read }, ask(`Next is ${value}. At which index does it end up?`, [target, read, values.length - 1], target));
       }
       step("return values", "Zeros are last", `The first ${write} places hold the other numbers in their old order.`, [{ cells: values, done: values.map((_, i) => i) }], { write });
       return values;

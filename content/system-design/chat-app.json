@@ -62,6 +62,11 @@
       "Solution: keep a line open",
       "Each phone opens one connection and leaves it open. This is called a WebSocket.",
       {
+        "ask": {
+          "text": "Asking all the time is wasteful. What could help?",
+          "options": ["Ask faster", "An open line"],
+          "answer": "An open line"
+        },
         "on": ["asha", "ben", "one"],
         "open": [["asha", "one"], ["ben", "one"]],
         "state": { "one": { "load": 0.2 } },
@@ -91,6 +96,11 @@
       "Solution: save first, then deliver",
       "Every message gets a number and is stored. Asha sees one tick: the server has it.",
       {
+        "ask": {
+          "text": "Ben is offline. What should the server do with his message?",
+          "options": ["Drop it", "Save it"],
+          "answer": "Save it"
+        },
         "add": ["db"],
         "send": [["asha", "one", "Lunch?"], ["one", "db", "Lunch?"], ["db", "one", "Saved"], ["one", "asha", "✓"]],
         "open": [["asha", "one"]],
@@ -103,12 +113,12 @@
       "Ben is back",
       "His phone says which number it has. The server sends everything after that, in the right order.",
       {
-        "send": [
-          ["ben", "one", "After 1?"],
-          ["one", "db", "After 1?"],
-          ["db", "one", "Lunch?"],
-          ["one", "ben", "Lunch?"]
-        ],
+        "ask": {
+          "text": "Ben is back and already has message 1. What does he get?",
+          "options": ["Everything", "Only new"],
+          "answer": "Only new"
+        },
+        "send": [["ben", "one", "After 1?"], ["one", "db", "After 1?"], ["db", "one", "Lunch?"], ["one", "ben", "Lunch?"]],
         "open": [["asha", "one"], ["ben", "one"]],
         "state": { "ben": { "rows": ["Hi", "Lunch?"] } }
       }
@@ -204,20 +214,15 @@
       "Test it: server 2 fails",
       "Ben opens the app. His phone cannot reach server 2, so it connects to server 1 and asks for what it missed.",
       {
-        "send": [
-          ["ben", "one", "After 3?"],
-          ["one", "db", "After 3?"],
-          ["db", "one", "Hurry!"],
-          ["one", "ben", "Hurry!"]
-        ],
+        "ask": {
+          "text": "Server 2 fails. Where does Ben's phone connect now?",
+          "options": ["Server 1", "Nowhere"],
+          "answer": "Server 1"
+        },
+        "send": [["ben", "one", "After 3?"], ["one", "db", "After 3?"], ["db", "one", "Hurry!"], ["one", "ben", "Hurry!"]],
         "open": [["asha", "one"], ["ben", "one"]],
         "down": ["two"],
-        "state": {
-          "two": { "load": 0 },
-          "one": { "load": 0.8 },
-          "router": { "rows": ["Asha: 1", "Ben: 1"] },
-          "ben": { "rows": ["Lunch?", "Where?", "Hurry!"] }
-        }
+        "state": { "two": { "load": 0 }, "one": { "load": 0.8 }, "router": { "rows": ["Asha: 1", "Ben: 1"] }, "ben": { "rows": ["Lunch?", "Where?", "Hurry!"] } }
       }
     ]
   ],

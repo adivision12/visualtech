@@ -1,10 +1,10 @@
 import type { Story } from "@/lib/story";
-import type { useStepPlayer } from "@/lib/use-step-player";
+import type { useLessonPlayer } from "@/lib/use-lesson-player";
 import { PlayerControls } from "./player-controls";
 
 type StoryControlsProps = {
   story: Story<unknown>;
-  player: ReturnType<typeof useStepPlayer>;
+  player: ReturnType<typeof useLessonPlayer>;
 };
 
 export function StoryControls({ story: { steps, chapters }, player }: StoryControlsProps) {

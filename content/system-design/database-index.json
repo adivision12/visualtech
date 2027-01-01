@@ -43,17 +43,39 @@
     [
       "Look in the index",
       "A few steps are enough, even for a million entries.",
-      { "send": [["query", "index", "ben?"]], "notes": { "index": "Few steps" } }
+      {
+        "ask": {
+          "text": "We look for ben again. Where do we look first now?",
+          "options": ["Index", "Table"],
+          "answer": "Index"
+        },
+        "send": [["query", "index", "ben?"]],
+        "notes": { "index": "Few steps" }
+      }
     ],
     [
       "Follow the pointer",
       "The entry says where the row is. Read just that one.",
-      { "send": [["index", "table", "Row 3"]], "state": { "table": { "table": [2] } }, "notes": { "table": "1 row" } }
+      {
+        "ask": {
+          "text": "The index says ben is in row 3. How many rows do we read?",
+          "options": ["One", "All"],
+          "answer": "One"
+        },
+        "send": [["index", "table", "Row 3"]],
+        "state": { "table": { "table": [2] } },
+        "notes": { "table": "1 row" }
+      }
     ],
     [
       "Insert a new user",
       "Now two places must be updated: the table and the index.",
       {
+        "ask": {
+          "text": "A new user is added. What has to be updated?",
+          "options": ["Only table", "Both"],
+          "answer": "Both"
+        },
         "send": [["query", "table", "cat"], ["query", "index", "cat"]],
         "state": { "index": { "rows": ["amy → 6", "ben → 3", "cat → 8"] }, "table": { "table": [7] } },
         "notes": { "index": "+ 1", "table": "+ 1" }

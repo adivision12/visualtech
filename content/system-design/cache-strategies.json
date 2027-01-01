@@ -32,7 +32,16 @@
     [
       "Then delete the copy",
       "The next read will miss and load the new value.",
-      { "send": [["app", "cache", "Delete"]], "state": { "cache": { "rows": [] } }, "notes": { "cache": "Deleted" } }
+      {
+        "ask": {
+          "text": "The database says 60, but the cache still says 50. What do we do with the copy?",
+          "options": ["Keep it", "Delete it"],
+          "answer": "Delete it"
+        },
+        "send": [["app", "cache", "Delete"]],
+        "state": { "cache": { "rows": [] } },
+        "notes": { "cache": "Deleted" }
+      }
     ],
     [
       "Write through: the cache first",
@@ -45,7 +54,16 @@
     [
       "It passes the change on at once",
       "Both are right, but each write takes longer.",
-      { "send": [["cache", "db", "70"]], "state": { "db": { "rows": ["Price 70"] } }, "notes": { "db": "Same" } }
+      {
+        "ask": {
+          "text": "Write through: the cache has 70. When does the database get it?",
+          "options": ["At once", "Later"],
+          "answer": "At once"
+        },
+        "send": [["cache", "db", "70"]],
+        "state": { "db": { "rows": ["Price 70"] } },
+        "notes": { "db": "Same" }
+      }
     ],
     [
       "Write back: the cache only",
@@ -59,7 +77,16 @@
     [
       "Save them later, together",
       "This means less work for the database, but there is a risk until then.",
-      { "send": [["cache", "db", "90"]], "state": { "db": { "rows": ["Price 90"] } }, "notes": { "db": "1 write" } }
+      {
+        "ask": {
+          "text": "Write back: three changes wait in the cache. How many writes does the database get?",
+          "options": ["One", "Three"],
+          "answer": "One"
+        },
+        "send": [["cache", "db", "90"]],
+        "state": { "db": { "rows": ["Price 90"] } },
+        "notes": { "db": "1 write" }
+      }
     ]
   ],
   "ending": [

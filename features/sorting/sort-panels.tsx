@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { PlayerLayout } from "@/components/player-layout";
 import { Stage } from "@/features/stage/stage";
+import type { Quiz } from "@/lib/use-lesson-player";
 import { BucketsView } from "./buckets-view";
 import { describeStep, toScenes } from "./scenes";
 import type { SortAlgorithm, SortStep } from "./step";
@@ -11,13 +12,18 @@ type SortPanelsProps = {
   algorithm: SortAlgorithm;
   steps: SortStep[];
   index: number;
+  quiz?: Quiz;
   children: ReactNode; // the player controls
 };
 
-export function SortPanels({ code, algorithm, steps, index, children }: SortPanelsProps) {
+export function SortPanels({ code, algorithm, steps, index, quiz, children }: SortPanelsProps) {
   const { showTree } = algorithm;
   const step = steps[index];
-  const scenes = useMemo(() => toScenes(steps), [steps]);
+  const bubble = quiz?.question?.bubble;
+  const scenes = useMemo(() => {
+    const all = toScenes(steps);
+    return bubble ? all.with(index, { ...all[index], bubble }) : all;
+  }, [steps, bubble, index]);
   // Reserve space for the fullest bucket, so the buttons never move.
   const bucketRows = Math.max(
     ...steps.flatMap(({ buckets }) => buckets?.columns.map((c) => c.values.length) ?? []),
@@ -33,8 +39,9 @@ export function SortPanels({ code, algorithm, steps, index, children }: SortPane
           {showTree && <TreeView step={step} />}
         </div>
       }
-      result={describeStep(step)}
+      result={bubble ?? describeStep(step)}
       reason={step.reason}
+      quiz={quiz}
       allReasons={steps.map(({ reason }) => reason)}
       code={code}
       activeLine={step.line}

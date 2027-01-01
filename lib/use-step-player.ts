@@ -8,13 +8,14 @@ export function useStepPlayer(
   stepCount: number,
   delay: Delay,
   startPlaying = false,
+  isWaitingAt: (index: number) => boolean = () => false, // stands still here
 ) {
   const [index, setIndex] = useState(0);
   const [playRequested, setPlayRequested] = useState(startPlaying);
 
   const lastIndex = stepCount - 1;
   const isAtEnd = index >= lastIndex;
-  const isPlaying = playRequested && !isAtEnd;
+  const isPlaying = playRequested && !isAtEnd && !isWaitingAt(index);
   const delayMs = typeof delay === "function" ? delay(index) : delay;
 
   useEffect(() => {

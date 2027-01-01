@@ -32,7 +32,15 @@
     [
       "200 OK",
       "The order exists, so it is sent back.",
-      { "send": [["data", "api", "Order 5"], ["api", "app", "200"]], "state": { "app": { "rows": ["200 OK"] } } }
+      {
+        "ask": {
+          "text": "Order 5 exists. Which code comes back?",
+          "options": ["200", "201", "404"],
+          "answer": "200"
+        },
+        "send": [["data", "api", "Order 5"], ["api", "app", "200"]],
+        "state": { "app": { "rows": ["200 OK"] } }
+      }
     ],
     [
       "POST /orders",
@@ -47,7 +55,15 @@
     [
       "201 Created",
       "The response says that something new exists, and usually where to find it.",
-      { "send": [["api", "app", "201"]], "state": { "app": { "rows": ["201 New"] } } }
+      {
+        "ask": {
+          "text": "Order 6 was just created. Which code comes back?",
+          "options": ["200", "201", "404"],
+          "answer": "201"
+        },
+        "send": [["api", "app", "201"]],
+        "state": { "app": { "rows": ["201 New"] } }
+      }
     ],
     [
       "GET /orders/99",
@@ -61,7 +77,15 @@
     [
       "404 Not Found",
       "The server works fine. The request asked for something that is not there.",
-      { "send": [["api", "app", "404", "bad"]], "state": { "app": { "rows": ["404"] } } }
+      {
+        "ask": {
+          "text": "There is no order 99. Which code comes back?",
+          "options": ["200", "201", "404"],
+          "answer": "404"
+        },
+        "send": [["api", "app", "404", "bad"]],
+        "state": { "app": { "rows": ["404"] } }
+      }
     ]
   ],
   "ending": [["Clear names help everyone", "Paths name things, such as /orders. Methods say what to do with them."]]

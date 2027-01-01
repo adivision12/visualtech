@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import type { Cell } from "../../stage/scene.ts";
 import { lesson, number, numbers, pairs, text, words } from "../lesson.ts";
 import { answerRow, answerTable, edgePlaces, startTable } from "../table.ts";
@@ -23,11 +24,11 @@ export const dynamicProgramming = {
       const visit = (k: number): number => {
         calls++;
         if (memo[k] !== undefined) {
-          step("if (memo[n]", `fib(${k}) is saved: ${memo[k]}`, "Read it from the row. There is nothing to work out.", show({ done: [k], focus: [k] }), { n: k, calls });
+          step("if (memo[n]", `fib(${k}) is saved: ${memo[k]}`, "Read it from the row. There is nothing to work out.", show({ done: [k], focus: [k] }), { n: k, calls }, ask(`Now we need fib(${k}). What happens?`, ["Read it", "Work it out"], "Read it"));
           return memo[k];
         }
         waiting.push(k);
-        step("const answer", `fib(${k}) is not saved`, `It has to wait for fib(${k - 1}) and fib(${k - 2}).`, show({ focus: [k] }), { n: k, calls });
+        step("const answer", `fib(${k}) is not saved`, `It has to wait for fib(${k - 1}) and fib(${k - 2}).`, show({ focus: [k] }), { n: k, calls }, ask(`Now we need fib(${k}). What happens?`, ["Read it", "Work it out"], "Work it out"));
         const [a, b] = [visit(k - 1), visit(k - 2)];
         memo[k] = a + b;
         waiting.pop();
@@ -49,7 +50,7 @@ export const dynamicProgramming = {
       step("const ways", "Start with 1 and 1", "Standing on the floor counts as one way, and stair 1 needs a single move.", show({ active: [0, 1] }), { n });
       for (let i = 2; i <= n; i++) {
         ways[i] = ways[i - 1] + ways[i - 2];
-        step("ways[i] = ", `${ways[i - 2]} + ${ways[i - 1]} = ${ways[i]}`, `Reach stair ${i} from stair ${i - 2} with a big move, or from stair ${i - 1} with a small one.`, show({ active: [i], from: [i - 2, i - 1] }), { n, i });
+        step("ways[i] = ", `${ways[i - 2]} + ${ways[i - 1]} = ${ways[i]}`, `Reach stair ${i} from stair ${i - 2} with a big move, or from stair ${i - 1} with a small one.`, show({ active: [i], from: [i - 2, i - 1] }), { n, i }, ask(`How many ways lead to stair ${i}?`, [ways[i], ways[i - 1] + 1, ways[i - 1] + i], ways[i]));
       }
       step("return ways[n]", ways[n] === 1 ? "There is 1 way" : `There are ${ways[n]} ways`, `The answer for stair ${n} is the last one in the row.`, show({ done: [n] }), { n });
       return ways[n];
@@ -77,7 +78,7 @@ export const dynamicProgramming = {
           i === 0 ? `Take the first ${amount}` : takes ? `${before} + ${amount} = ${take}, more than ${skip}` : `Keep ${skip}, not ${before} + ${amount}`,
           i === 0 ? "There is nothing to compare it with yet." : takes ? "Take this house and skip the one before it." : "Skip this house. The total from before is at least as good.",
           show({ active: [i], from: from >= 0 ? [from] : [] }, { active: [i], out: i > 0 && takes ? [i - 1] : [] }),
-          { i, skip, take },
+          { i, skip, take }, i === 0 || take === skip ? undefined : ask(`Without this house we have ${skip}. With it ${before} + ${amount}. What is better?`, ["Take it", "Skip it"], takes ? "Take it" : "Skip it"),
         );
       });
       const taken: number[] = [];
@@ -119,7 +120,7 @@ export const dynamicProgramming = {
           counts.length === 1 ? `1 + ${counts[0]} = ${fewest[sum]}` : `1 + min(${counts.join(", ")}) = ${fewest[sum]}`,
           sum === coin ? `One coin of ${coin} pays ${sum} exactly.` : `Use a ${coin} last. The other ${sum - coin} is already solved.`,
           show({ active: [sum], from: usable.map((next) => sum - next) }, { active: [coins.indexOf(coin)], out }),
-          { sum, coin },
+          { sum, coin }, ask(`What is the fewest coins for ${sum}?`, [fewest[sum], fewest[sum - 1] === Infinity ? fewest[sum] + 1 : fewest[sum - 1] + 1, sum], fewest[sum]),
         );
       }
       const used: number[] = [];
@@ -149,7 +150,7 @@ export const dynamicProgramming = {
           best === undefined ? `${value} starts a line` : `${length[best]} + 1 = ${length[i]}`,
           best === undefined ? (i === 0 ? "There is nothing before it." : "No number before it is smaller.") : `Put ${value} after ${numbers[best]}, which ends the longest line among the smaller numbers.`,
           show({ active: [i], from: best === undefined ? [] : [best] }, { active: [i], out }),
-          { i },
+          { i }, ask(`How long is the longest rising line that ends in ${value}?`, [length[i], (length[i - 1] ?? 0) + 1, 1], length[i]),
         );
       });
       const longest = Math.max(...length);
@@ -169,7 +170,7 @@ export const dynamicProgramming = {
         for (let c = 1; c < columns; c++) {
           const [above, left] = [Number(ways[r - 1][c]), Number(ways[r][c - 1])];
           ways[r][c] = above + left;
-          step("ways[r][c] = ", `${above} + ${left} = ${above + left}`, `${above} ${above === 1 ? "way comes" : "ways come"} from above and ${left} from the left.`, [answerTable(ways, { active: [[r, c]], from: [[r - 1, c], [r, c - 1]] })], { r, c });
+          step("ways[r][c] = ", `${above} + ${left} = ${above + left}`, `${above} ${above === 1 ? "way comes" : "ways come"} from above and ${left} from the left.`, [answerTable(ways, { active: [[r, c]], from: [[r - 1, c], [r, c - 1]] })], { r, c }, ask(`The next square has ${above} above it and ${left} on its left. How many ways lead to it?`, [above + left, above * left, Math.max(above, left)], above + left));
         }
       }
       const answer = Number(ways[rows - 1][columns - 1]);
@@ -197,7 +198,7 @@ export const dynamicProgramming = {
         cameFrom.set(`${r} ${c}`, best);
         totals[r][c] = cost + Math.min(...costs);
         const side = best[0] < r ? "above" : "the left";
-        step("grid[r][c] += ", `${costs.length === 1 ? costs[0] : `min(${costs.join(", ")})`} + ${cost} = ${totals[r][c]}`, costs.length === 1 ? `This square can only be entered from ${side}.` : costs[0] === costs[1] ? "Both sides cost the same, so either is fine." : `Coming from ${side} is cheaper.`, [answerTable(totals, { active: [[r, c]], from: [best], out: open })], { r, c });
+        step("grid[r][c] += ", `${costs.length === 1 ? costs[0] : `min(${costs.join(", ")})`} + ${cost} = ${totals[r][c]}`, costs.length === 1 ? `This square can only be entered from ${side}.` : costs[0] === costs[1] ? "Both sides cost the same, so either is fine." : `Coming from ${side} is cheaper.`, [answerTable(totals, { active: [[r, c]], from: [best], out: open })], { r, c }, costs.length === 1 || costs[0] === costs[1] ? undefined : ask("What is the cheaper way into the next square?", ["From above", "From left"], best[0] < r ? "From above" : "From left"));
       }
       const answer = totals.at(-1)!.at(-1)!;
       const path: Place[] = [];
@@ -228,7 +229,7 @@ export const dynamicProgramming = {
           const variables = { weight, value, room };
           if (room < weight) {
             best[r][room] = skip;
-            step("if (room < weight)", `${weight} kg is too heavy`, `The bag holds ${room} kg, so copy the value from above.`, show({ active: [[r, room]], from: [[i, room]] }), variables);
+            step("if (room < weight)", `${weight} kg is too heavy`, `The bag holds ${room} kg, so copy the value from above.`, show({ active: [[r, room]], from: [[i, room]] }), variables, ask(`The bag holds ${room} kg. The item is ${weight} kg, worth €${value}. What is best?`, ["Pack it", "Leave it", "Too heavy"], "Too heavy"));
             continue;
           }
           const rest = Number(best[i][room - weight]);
@@ -239,8 +240,8 @@ export const dynamicProgramming = {
             packs ? `${value} + ${rest} = ${value + rest}, more than ${skip}` : `Keep ${skip}, not ${value} + ${rest}`,
             packs ? `Pack it. ${room - weight} kg of room is left, and that is worth ${rest}.` : "Leave it out. The value from above is at least as good.",
             show({ active: [[r, room]], from: [packs ? [i, room - weight] : [i, room]] }),
-            variables,
-          );
+            variables, value + rest === skip ? undefined : ask(`The bag holds ${room} kg. The item is ${weight} kg, worth €${value}. What is best?`, ["Pack it", "Leave it", "Too heavy"], packs ? "Pack it" : "Leave it"),
+        );
         }
       });
       const answer = Number(best[items.length][capacity]);
@@ -277,7 +278,7 @@ export const dynamicProgramming = {
           const isSame = x === y;
           const before = Number(best[r - 1][c - 1]);
           best[r][c] = isSame ? before + 1 : Math.max(above, left);
-          step(isSame ? "if (isSame)" : "else best[r][c]", isSame ? `${x} = ${y}, so ${before} + 1 = ${before + 1}` : `${x} ≠ ${y}, keep ${best[r][c]}`, isSame ? "One more shared letter than without these two." : above === left ? "Above and left are equal, so take either." : `The number ${above > left ? "above" : "on the left"} is bigger.`, show({ active: [[r, c]], from: [isSame ? [r - 1, c - 1] : above >= left ? [r - 1, c] : [r, c - 1]] }), { r, c });
+          step(isSame ? "if (isSame)" : "else best[r][c]", isSame ? `${x} = ${y}, so ${before} + 1 = ${before + 1}` : `${x} ≠ ${y}, keep ${best[r][c]}`, isSame ? "One more shared letter than without these two." : above === left ? "Above and left are equal, so take either." : `The number ${above > left ? "above" : "on the left"} is bigger.`, show({ active: [[r, c]], from: [isSame ? [r - 1, c - 1] : above >= left ? [r - 1, c] : [r, c - 1]] }), { r, c }, ask(`The next square compares ${x} and ${y}. Which number goes there?`, isSame ? [before, before + 1] : [Math.max(0, Math.max(above, left) - 1), Math.max(above, left), Math.max(above, left) + 1], Number(best[r][c])));
         }
       }
       const path: Place[] = [];
@@ -325,7 +326,7 @@ export const dynamicProgramming = {
           const options = [at(r - 1, c - 1), at(r - 1, c), at(r, c - 1)];
           changes[r][c] = isSame ? options[0] : 1 + Math.min(...options);
           const change = nameOf([r, c], source);
-          step(isSame ? "if (from[r - 1]" : "else changes", isSame ? `${x} = ${y}, copy ${options[0]}` : `1 + min(${options.join(", ")}) = ${changes[r][c]}`, isSame ? "The letters match, so no change is needed." : `The cheapest is to ${change}.`, show({ active: [[r, c]], from: [source] }), { r, c });
+          step(isSame ? "if (from[r - 1]" : "else changes", isSame ? `${x} = ${y}, copy ${options[0]}` : `1 + min(${options.join(", ")}) = ${changes[r][c]}`, isSame ? "The letters match, so no change is needed." : `The cheapest is to ${change}.`, show({ active: [[r, c]], from: [source] }), { r, c }, ask(`The next square compares ${x} and ${y}. Which number goes there?`, isSame ? [options[0], options[0] + 1] : [Math.min(...options), Math.min(...options) + 1, Math.min(...options) + 2], Number(changes[r][c])));
         }
       }
       const path: Place[] = [[from.length, to.length]];

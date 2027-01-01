@@ -32,6 +32,11 @@
       "User A writes x = 2",
       "Node 1 has the new value but cannot pass it on.",
       {
+        "ask": {
+          "text": "The line is cut, and user A writes x = 2 on node 1. What does node 2 have?",
+          "options": ["x = 1", "x = 2"],
+          "answer": "x = 1"
+        },
         "send": [["left", "one", "x = 2"]],
         "cut": ["one", "two"],
         "state": { "one": { "rows": ["x = 2"] }, "two": { "rows": [{ "old": "x = 1" }] } }
@@ -58,7 +63,15 @@
     [
       "The network heals",
       "The nodes compare notes and agree again.",
-      { "send": [["one", "two", "x = 2"]], "state": { "two": { "rows": ["x = 2"] } } }
+      {
+        "ask": {
+          "text": "The line works again. What do both nodes have in the end?",
+          "options": ["x = 1", "x = 2"],
+          "answer": "x = 2"
+        },
+        "send": [["one", "two", "x = 2"]],
+        "state": { "two": { "rows": ["x = 2"] } }
+      }
     ]
   ],
   "ending": [

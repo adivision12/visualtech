@@ -32,6 +32,11 @@
       "Use the shard key",
       "7 divided by 3 leaves 1, so this user lives on shard B.",
       {
+        "ask": {
+          "text": "Divide by 3: a rest of 0 is shard A, 1 is B and 2 is C. Where is user 7?",
+          "options": ["Shard A", "Shard B", "Shard C"],
+          "answer": "Shard B"
+        },
         "send": [["router", "b", "User 7?"], ["b", "router", "Found"]],
         "notes": { "router": "7 % 3 = 1", "b": "Lives here" }
       }
@@ -40,6 +45,11 @@
       "User 9 is elsewhere",
       "9 divided by 3 leaves 0, so this one is on shard A.",
       {
+        "ask": {
+          "text": "Divide by 3: a rest of 0 is shard A, 1 is B and 2 is C. Where is user 9?",
+          "options": ["Shard A", "Shard B", "Shard C"],
+          "answer": "Shard A"
+        },
         "send": [["router", "a", "User 9?"], ["a", "router", "Found"]],
         "notes": { "router": "9 % 3 = 0", "a": "Lives here" }
       }
@@ -48,6 +58,11 @@
       "Count all users",
       "Every shard must be asked, and the answers added up.",
       {
+        "ask": {
+          "text": "We count all users. How many shards must answer?",
+          "options": ["One", "All three"],
+          "answer": "All three"
+        },
         "send": [["router", "a", "Count"], ["router", "b", "Count"], ["router", "c", "Count"]],
         "notes": { "router": "2 + 2 + 2 = 6", "a": "2", "b": "2", "c": "2" }
       }

@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { lesson, numbers, pairs } from "../lesson.ts";
 
 const show = (list: number[][]) => list.map(([a, b]) => `${a}–${b}`);
@@ -24,7 +25,7 @@ export const greedy = {
         const overlap = start <= oldEnd;
         if (overlap) last[1] = Math.max(oldEnd, end);
         else merged.push([start, end]);
-        step(overlap ? "last[1] = Math.max" : "merged.push", overlap ? `${start} ≤ ${oldEnd}, overlap` : `${start} > ${oldEnd}, a gap`, overlap ? `The last interval now ends at ${last[1]}.` : "It starts after the last one ends, so add it.", rows(k + 1), { start, end });
+        step(overlap ? "last[1] = Math.max" : "merged.push", overlap ? `${start} ≤ ${oldEnd}, overlap` : `${start} > ${oldEnd}, a gap`, overlap ? `The last interval now ends at ${last[1]}.` : "It starts after the last one ends, so add it.", rows(k + 1), { start, end }, ask(`Next is ${start}–${end}. The last one ends at ${oldEnd}. What happens?`, ["Merge them", "Keep apart"], overlap ? "Merge them" : "Keep apart"));
       });
       step("return merged", `${merged.length} left`, "No two of them overlap.", rows(null));
       return merged;
@@ -52,7 +53,7 @@ export const greedy = {
           picked.push(i);
           free = end;
         }
-        step(fits ? "chosen.push" : "start >= free", fits ? `Take ${start}–${end}` : `Skip ${start}–${end}`, fits ? `You are free again at ${end}.` : `It starts at ${start}, but you are busy until ${before}.`, rows(fits ? null : i), { start, end, free });
+        step(fits ? "chosen.push" : "start >= free", fits ? `Take ${start}–${end}` : `Skip ${start}–${end}`, fits ? `You are free again at ${end}.` : `It starts at ${start}, but you are busy until ${before}.`, rows(fits ? null : i), { start, end, free }, i === 0 ? undefined : ask(`Next is ${start}–${end}. You are busy until ${before}. What happens?`, ["Take it", "Skip it"], fits ? "Take it" : "Skip it"));
       });
       step("return chosen", `${chosen.length} activit${chosen.length === 1 ? "y" : "ies"}`, "No other choice fits in more.", rows(null));
       return chosen;
@@ -71,7 +72,7 @@ export const greedy = {
         }
         const old = reach;
         reach = Math.max(reach, i + jumps[i]);
-        step("reach = Math.max", `From ${i} you reach ${i + jumps[i]}`, reach > old ? `Your furthest reach grows from ${old} to ${reach}.` : `That is not further than ${old}.`, [{ cells: jumps, range: [0, Math.min(reach, last)], active: [i], links: jumps.map((_, k) => (k === i && jumps[i] > 0 ? Math.min(i + jumps[i], last) : null)), pointers: { i } }], { i, reach });
+        step("reach = Math.max", `From ${i} you reach ${i + jumps[i]}`, reach > old ? `Your furthest reach grows from ${old} to ${reach}.` : `That is not further than ${old}.`, [{ cells: jumps, range: [0, Math.min(reach, last)], active: [i], links: jumps.map((_, k) => (k === i && jumps[i] > 0 ? Math.min(i + jumps[i], last) : null)), pointers: { i } }], { i, reach }, ask(`Your reach is index ${old}. From index ${i} you can jump ${jumps[i]}. What is your reach now?`, [reach, old, i + jumps[i]], reach));
       }
       step("return true", "You can reach the end", "No index was ever out of reach.", [{ cells: jumps, done: [last] }], { reach });
       return true;
@@ -94,7 +95,7 @@ export const greedy = {
           start = i + 1;
           tank = 0;
         }
-        step(dry ? "start = i + 1" : "tank += gains[i]", dry ? `Tank at ${level}, empty` : `Tank at ${level}`, dry ? `No station from ${from} to ${i} can be the start.${i + 1 < gains.length ? ` Try index ${start}.` : ""}` : "There is enough fuel to go on.", [{ cells: gains, active: [i], range: [from, gains.length - 1], pointers: { i } }], { start, tank, total });
+        step(dry ? "start = i + 1" : "tank += gains[i]", dry ? `Tank at ${level}, empty` : `Tank at ${level}`, dry ? `No station from ${from} to ${i} can be the start.${i + 1 < gains.length ? ` Try index ${start}.` : ""}` : "There is enough fuel to go on.", [{ cells: gains, active: [i], range: [from, gains.length - 1], pointers: { i } }], { start, tank, total }, i + 1 === gains.length ? undefined : ask(`The tank has ${level - gain}, and this station changes it by ${gain}. What now?`, ["Go on", "New start"], dry ? "New start" : "Go on"));
       });
       const possible = total >= 0;
       step("return total", possible ? `Start at index ${start}` : "Not possible", possible ? `The total is ${total}, so there is enough fuel for the whole circle.` : `The total is ${total}, so there is not enough fuel anywhere.`, [{ cells: gains, done: possible ? [start] : [] }], { start, total });

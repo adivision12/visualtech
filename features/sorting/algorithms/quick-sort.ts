@@ -1,4 +1,5 @@
 import { findLine } from "../../../lib/find-line.ts";
+import { askCompare } from "../ask-compare.ts";
 import { createRecorder } from "../recorder.ts";
 import type { SortAlgorithm } from "../step";
 
@@ -90,4 +91,7 @@ function createSteps(values: number[], code: string[]) {
   return finish(findLine(code, "  return values;"));
 }
 
-export const quickSort: SortAlgorithm = { createSteps };
+export const quickSort: SortAlgorithm = {
+  createSteps,
+  askAbout: askCompare((left, right) => `We look at ${left}, and the pivot is ${right}.`, ["Move left", "Leave it"]),
+};

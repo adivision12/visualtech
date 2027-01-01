@@ -1,5 +1,6 @@
 import { findLine } from "../../lib/find-line.ts";
 import type { DsaContent, Note } from "../../lib/dsa-content.ts";
+import type { Question } from "../../lib/questions.ts";
 import { createStory } from "../../lib/story.ts";
 import type { Row } from "../stage/scene.ts";
 
@@ -11,6 +12,7 @@ export type TraceStep = {
   line: number; // 1-based, 0 for none
   result: string;
   reason: string;
+  ask?: Question; // asked before this step, which shows the answer
 };
 
 // `line` is any text found on exactly one line of the lesson's code.
@@ -20,6 +22,7 @@ export type RecordStep = (
   reason: string,
   rows: Row[],
   variables?: Variables,
+  ask?: Question,
 ) => void;
 
 // A tree level by level. The children of place i are at 2i + 1 and 2i + 2.
@@ -112,7 +115,7 @@ export function exampleOf({ input }: TraceLesson): Input {
 
 export function trace({ code, run }: TraceLesson, input: Input) {
   const steps: TraceStep[] = [];
-  const answer = run(structuredClone(input), (line, result, reason, rows, variables = {}) => {
+  const answer = run(structuredClone(input), (line, result, reason, rows, variables = {}, ask) => {
     // Copied, because algorithms keep changing the arrays they pass in.
     steps.push({
       line: findLine(code, line),
@@ -120,6 +123,7 @@ export function trace({ code, run }: TraceLesson, input: Input) {
       reason,
       rows: structuredClone(rows),
       variables: { ...variables },
+      ask,
     });
   });
   return { steps, answer };

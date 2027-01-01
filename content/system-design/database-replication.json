@@ -43,6 +43,11 @@
       "Read too early",
       "Replica 2 has not received the change yet, so it returns the old name. This is replication lag.",
       {
+        "ask": {
+          "text": "Replica 2 has not received the change. What does it answer?",
+          "options": ["Anna", "Asha"],
+          "answer": "Anna"
+        },
         "send": [["app", "two", "Name?"], ["two", "app", "Anna", "bad"]],
         "notes": { "app": "Old name", "two": "Behind" }
       }
@@ -55,12 +60,29 @@
     [
       "Share the reads",
       "Any replica can answer, so the leader has time for writes.",
-      { "send": [["one", "app", "Asha"], ["two", "app", "Asha"]], "notes": { "leader": "Free to write" } }
+      {
+        "ask": {
+          "text": "All three agree now. Who can answer reads?",
+          "options": ["Only leader", "Any replica"],
+          "answer": "Any replica"
+        },
+        "send": [["one", "app", "Asha"], ["two", "app", "Asha"]],
+        "notes": { "leader": "Free to write" }
+      }
     ],
     [
       "The leader fails",
       "Replica 1 is promoted and accepts the writes.",
-      { "send": [["app", "one", "Write"]], "down": ["leader"], "notes": { "one": "New leader" } }
+      {
+        "ask": {
+          "text": "The leader fails. Who takes the writes?",
+          "options": ["Nobody", "Replica 1"],
+          "answer": "Replica 1"
+        },
+        "send": [["app", "one", "Write"]],
+        "down": ["leader"],
+        "notes": { "one": "New leader" }
+      }
     ]
   ],
   "ending": [

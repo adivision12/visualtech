@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { lesson, number, numbers, tree } from "../lesson.ts";
 import { addToSearchTree, checkSearchTree, fromTree, listNodes, toSearchTree, toTree, treeRow, type TreeNode } from "../tree.ts";
 
@@ -23,7 +24,7 @@ export const trees = {
       const visit = (node: TreeNode, above: TreeNode[]) => {
         const path = [...above, node];
         preorder.push(node.value);
-        step("preorder.push", `Arrive at ${node.value}`, "Preorder writes it down now, before looking at either side.", show(path, 0), { node: node.value });
+        step("preorder.push", `Arrive at ${node.value}`, "Preorder writes it down now, before looking at either side.", show(path, 0), { node: node.value }, ask("Which node do we enter next?", [above.at(-1)?.left, above.at(-1)?.right, above.at(-1)].flatMap((other) => (other ? [other.value] : [])), node.value));
         if (node.left) visit(node.left, path);
         inorder.push(node.value);
         step("inorder.push", `${node.value}: left side done`, node.left ? "Inorder writes it down now, between the two sides." : "There is nothing on the left, so inorder writes it down now.", show(path, 1), { node: node.value });
@@ -57,7 +58,7 @@ export const trees = {
           const children = [node.left, node.right].filter((child) => child !== null);
           next.push(...children);
           const names = children.map(({ value }) => value).join(" and ");
-          step(node.right || !node.left ? "if (node.right)" : "if (node.left)", names ? `${node.value} brings ${names}` : `${node.value} has no children`, names ? "They wait until this level is finished." : "Nothing to add to the next level.", show({ active: [node], path: children }, next), { level: levels.length + 1, node: node.value });
+          step(node.right || !node.left ? "if (node.right)" : "if (node.left)", names ? `${node.value} brings ${names}` : `${node.value} has no children`, names ? "They wait until this level is finished." : "Nothing to add to the next level.", show({ active: [node], path: children }, next), { level: levels.length + 1, node: node.value }, ask("Level by level: which node comes next?", [node, queue.at(-1)!, ...next.slice(0, 1)].map(({ value }) => value), node.value));
         }
         levels.push(queue.map(({ value }) => value));
         finished.push(...queue);
@@ -84,7 +85,7 @@ export const trees = {
         const height = 1 + Math.max(left, right);
         heights.set(node, String(height));
         finished.push(node);
-        step("return 1 +", `1 + max(${left}, ${right}) = ${height}`, `Node ${node.value} has height ${height}${above.length ? ` and tells its parent, ${above.at(-1)!.value}.` : ". It is the root, so this is the answer."}`, [treeRow(top, { done: finished, focus: [node], path: above, badges: heights })], { node: node.value, left, right });
+        step("return 1 +", `1 + max(${left}, ${right}) = ${height}`, `Node ${node.value} has height ${height}${above.length ? ` and tells its parent, ${above.at(-1)!.value}.` : ". It is the root, so this is the answer."}`, [treeRow(top, { done: finished, focus: [node], path: above, badges: heights })], { node: node.value, left, right }, ask(`The sides of ${node.value} have heights ${left} and ${right}. What is its own height?`, [height, left + right + 1, Math.max(left, right)], height));
         return height;
       };
       return visit(top, []);
@@ -136,7 +137,7 @@ export const trees = {
         const next: TreeNode | null = smaller ? node.left : node.right;
         out.push(node, ...listNodes(smaller ? node.right : node.left));
         const away = smaller ? "Everything on the right is even bigger, so ignore it." : "Everything on the left is even smaller, so ignore it.";
-        step(smaller ? "node = node.left" : "node = node.right", `${target} ${smaller ? "<" : ">"} ${node.value}, go ${smaller ? "left" : "right"}`, away, [treeRow(top, { active: [node], out: out.filter((other) => other !== node), path: next ? [...path, next] : path })], { target, node: node.value });
+        step(smaller ? "node = node.left" : "node = node.right", `${target} ${smaller ? "<" : ">"} ${node.value}, go ${smaller ? "left" : "right"}`, away, [treeRow(top, { active: [node], out: out.filter((other) => other !== node), path: next ? [...path, next] : path })], { target, node: node.value }, ask(`We need ${target} and this node is ${node.value}. Where next?`, ["Left", "Right"], smaller ? "Left" : "Right"));
         node = next;
       }
       step("return false", `${target} is not here`, "This place is empty. If the number existed, it would have to be here.", [treeRow(top, { out, path, focus: path.slice(-1) })], { target, node: null });
@@ -160,7 +161,7 @@ export const trees = {
         const side = value < node.value ? "left" : "right";
         const next = node[side]!;
         const isFree = next === added;
-        step(isFree ? "if (node[side] === null)" : "node = node[side]", `${value} ${side === "left" ? "<" : ">"} ${node.value}, go ${side}`, isFree ? "This place is empty, so the new number belongs here." : `There is already a ${next.value}, so compare again there.`, show({ active: [node], path: [...path, next] }), { value, node: node.value, side });
+        step(isFree ? "if (node[side] === null)" : "node = node[side]", `${value} ${side === "left" ? "<" : ">"} ${node.value}, go ${side}`, isFree ? "This place is empty, so the new number belongs here." : `There is already a ${next.value}, so compare again there.`, show({ active: [node], path: [...path, next] }), { value, node: node.value, side }, ask(`Compare ${value} with ${node.value}. Where does it go?`, ["Left", "Right"], side === "left" ? "Left" : "Right"));
         node = next;
       }
       step("node[side] = added", `${value} has its place`, "Every node still has smaller numbers on its left and bigger ones on its right.", show({ hidden: undefined, done: [added], good: [...path, added] }), { value });
@@ -184,11 +185,11 @@ export const trees = {
         const badges = low === null && high === null ? undefined : range;
         if (tooSmall || tooBig) {
           const limit = tooSmall ? low : high;
-          step("return false", `${value} is not ${tooSmall ? "more" : "less"} than ${limit}`, `Its place is on the ${tooSmall ? "right" : "left"} side of ${limit}, so this is not a search tree.`, [treeRow(top, { active: [node], done: fine, path, badges })], { value, low, high });
+          step("return false", `${value} is not ${tooSmall ? "more" : "less"} than ${limit}`, `Its place is on the ${tooSmall ? "right" : "left"} side of ${limit}, so this is not a search tree.`, [treeRow(top, { active: [node], done: fine, path, badges })], { value, low, high }, ask(`Next is ${value}. Is it in a correct place?`, ["Yes", "No"], "No"));
           return false;
         }
         fine.push(node);
-        step("if (node.value", node === top ? `${value} is the root` : `${value} is fine`, node === top ? "It has no limits, but it sets one for each side." : `It has to be ${limits}, and it is.`, [treeRow(top, { active: [node], done: fine, path, badges })], { value, low, high });
+        step("if (node.value", node === top ? `${value} is the root` : `${value} is fine`, node === top ? "It has no limits, but it sets one for each side." : `It has to be ${limits}, and it is.`, [treeRow(top, { active: [node], done: fine, path, badges })], { value, low, high }, node === top ? undefined : ask(`Next is ${value}. Is it in a correct place?`, ["Yes", "No"], "Yes"));
         return (!node.left || visit(node.left, path, low, value)) && (!node.right || visit(node.right, path, value, high));
       };
       const answer = visit(top, [], null, null);

@@ -36,6 +36,11 @@
       "The next click hits server 2",
       "It has never seen you, so it asks you to log in again.",
       {
+        "ask": {
+          "text": "Server 1 remembers you, but the next click reaches server 2. Does it know you?",
+          "options": ["Yes", "No"],
+          "answer": "No"
+        },
         "send": [["user", "two", "Click"], ["two", "user", "Log in!", "bad"]],
         "off": ["store"],
         "notes": { "one": "Knows you", "two": "Who?" }
@@ -54,6 +59,11 @@
       "Server 2 can look it up",
       "It reads your session and answers.",
       {
+        "ask": {
+          "text": "The session is in the shared store. Can server 2 know you now?",
+          "options": ["Yes", "No"],
+          "answer": "Yes"
+        },
         "send": [["user", "two", "Click"], ["two", "store", "Who?"], ["store", "two", "Asha"]],
         "notes": { "two": "Knows you", "store": "Session" }
       }
@@ -62,6 +72,11 @@
       "Server 1 stops",
       "Nothing is lost, because it kept nothing important.",
       {
+        "ask": {
+          "text": "Server 1 stops. Is your login lost?",
+          "options": ["Yes", "No"],
+          "answer": "No"
+        },
         "send": [["user", "two", "Click"], ["two", "store", "Who?"], ["store", "two", "Asha"]],
         "down": ["one"],
         "notes": { "two": "Knows you", "store": "Session" }

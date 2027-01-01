@@ -48,6 +48,11 @@
       "Switch over",
       "Traffic goes to the spare. This is called failover.",
       {
+        "ask": {
+          "text": "The main server is down. Who gets order 3?",
+          "options": ["Main", "Spare", "Nobody"],
+          "answer": "Spare"
+        },
         "send": [["users", "spare", "Order 3"]],
         "down": ["main"],
         "state": { "spare": { "rows": ["Order 1", "Order 2", "Order 3"] } },
@@ -58,6 +63,11 @@
       "Repair without panic",
       "The old main server comes back and becomes the new spare.",
       {
+        "ask": {
+          "text": "The old main server is repaired. What is it now?",
+          "options": ["Main again", "New spare"],
+          "answer": "New spare"
+        },
         "send": [["spare", "main", "Order 3"]],
         "state": { "main": { "rows": ["Order 1", "Order 2", "Order 3"] } },
         "notes": { "main": "Now spare", "spare": "Now main" }

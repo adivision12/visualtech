@@ -1,4 +1,5 @@
 import { findLine } from "../../../lib/find-line.ts";
+import { askCompare } from "../ask-compare.ts";
 import { createRecorder } from "../recorder.ts";
 import type { SortAlgorithm } from "../step";
 
@@ -53,4 +54,7 @@ function createSteps(values: number[], code: string[]) {
   return finish(findLine(code, "return values"));
 }
 
-export const selectionSort: SortAlgorithm = { createSteps };
+export const selectionSort: SortAlgorithm = {
+  createSteps,
+  askAbout: askCompare((left, right) => `${left} is next, and ${right} is the smallest so far.`, ["New smallest", "Keep"]),
+};

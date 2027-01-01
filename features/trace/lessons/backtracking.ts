@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { lesson, number, numbers } from "../lesson.ts";
 
 const list = (title: string, items: number[][], extra = {}) => ({ title, cells: items.map((item) => (item.length ? item.join(" ") : "empty")), look: "chips" as const, ...extra });
@@ -79,8 +80,9 @@ export const backtracking = {
         if (row === size) return true;
         for (let column = 0; column < size; column++) {
           if (!safe(row, column)) continue;
+          const first = Array.from({ length: size }, (_, c) => c).find((c) => safe(row, c)) === column;
           columns.push(column);
-          step("columns.push", `Queen at row ${row}, column ${column}`, "No other queen attacks this place.", board([row * size + column]), { row, column });
+          step("columns.push", `Queen at row ${row}, column ${column}`, "No other queen attacks this place.", board([row * size + column]), { row, column }, row > 0 && first ? ask(`Which is the first safe column in row ${row}?`, [column, column - 1, column === size - 1 ? 0 : column + 1].filter((c) => c >= 0), column) : undefined);
           if (solve(row + 1)) return true;
           columns.pop();
           step("columns.pop", `Take it back from row ${row}`, "The rows below had no way to finish, so try the next column.", board([row * size + column]), { row, column });
@@ -114,11 +116,11 @@ export const backtracking = {
         }
         for (let i = start; i < values.length; i++) {
           if (values[i] > left) {
-            step("values[i] > left", `${values[i]} is too big`, `Only ${left} is left, so go back.`, rows(i), { left });
+            step("values[i] > left", `${values[i]} is too big`, `Only ${left} is left, so go back.`, rows(i), { left }, ask(`${left} is left to reach. Next we try ${values[i]}. What happens?`, ["Take it", "Too big"], "Too big"));
             break;
           }
           chosen.push(values[i]);
-          step("chosen.push", `Take ${values[i]}`, `${left - values[i]} is left to reach.`, rows(i), { left: left - values[i] });
+          step("chosen.push", `Take ${values[i]}`, `${left - values[i]} is left to reach.`, rows(i), { left: left - values[i] }, ask(`${left} is left to reach. Next we try ${values[i]}. What happens?`, ["Take it", "Too big"], "Take it"));
           explore(i, left - values[i]);
           chosen.pop();
         }

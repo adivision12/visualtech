@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadStructureContent } from "./content.ts";
+import { askWhichOne, createStructureStory } from "./story.ts";
 import {
   applyAction as apply,
   CAPACITY,
@@ -69,3 +70,16 @@ for (const name of ["stack", "queue"] as const) {
     assert.equal(new Set(after.items.map((item) => item.id)).size, after.items.length);
   });
 }
+
+test("the questions name the number that really leaves", () => {
+  for (const name of ["stack", "queue"] as const) {
+    const { steps } = createStructureStory(name, loadStructureContent(name));
+    const questions = Object.entries(askWhichOne(steps));
+    assert.ok(questions.length >= 2);
+    for (const [step, { text, answer, options }] of questions) {
+      const before = valuesOf(steps[Number(step) - 1]);
+      assert.equal(answer, String(name === "stack" ? before.at(-1) : before[0]), text);
+      assert.ok(options.includes(answer));
+    }
+  }
+});

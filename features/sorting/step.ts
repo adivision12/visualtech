@@ -1,4 +1,5 @@
 import type { DsaContent } from "../../lib/dsa-content.ts";
+import type { Questions } from "../../lib/questions.ts";
 
 // The id stays with a number while it moves, so the page can animate it and
 // tell equal numbers apart.
@@ -32,6 +33,7 @@ export type SortAlgorithm = {
   // Explains why this algorithm cannot sort these numbers, if it cannot.
   checkInput?: (values: number[]) => string | undefined;
   createSteps: (values: number[], code: string[]) => SortStep[];
+  askAbout?: (steps: SortStep[]) => Questions;
 };
 
 // What a note of "The idea" or "Remember" may highlight.

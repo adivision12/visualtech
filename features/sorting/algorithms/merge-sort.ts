@@ -1,3 +1,4 @@
+import { ask, collectQuestions } from "../../../lib/questions.ts";
 import { findLine } from "../../../lib/find-line.ts";
 import { createRecorder } from "../recorder.ts";
 import type { Item, SortAlgorithm } from "../step";
@@ -84,4 +85,14 @@ function createSteps(values: number[], code: string[]) {
   return finish(findLine(code, "  return values;"));
 }
 
-export const mergeSort: SortAlgorithm = { createSteps };
+export const mergeSort: SortAlgorithm = {
+  createSteps,
+  askAbout: (steps) =>
+    collectQuestions(
+      steps.map(({ compare, result }) => {
+        if (!compare) return {};
+        const [left, right] = [compare.left.number, compare.right.number];
+        return { ask: ask(`The two halves start with ${left} and ${right}. Which one comes next?`, [left, right], result === "Take left" ? left : right) };
+      }),
+    ),
+};

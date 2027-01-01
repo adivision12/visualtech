@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { PlayerLayout, StageCaption } from "@/components/player-layout";
 import { StoryControls } from "@/components/story-controls";
+import { pickQuestions } from "@/lib/questions";
 import { useStoryPlayer } from "@/lib/use-story-player";
 import { displayHeights } from "./layout";
 import { createSystemStory, type SystemLesson } from "./system";
@@ -11,19 +12,25 @@ import { SystemDiagram } from "./system-diagram";
 export function WatchSystem({ lesson }: { lesson: SystemLesson }) {
   const story = useMemo(() => createSystemStory(lesson), [lesson]);
   const displays = useMemo(() => displayHeights(story.steps), [story]);
-  const player = useStoryPlayer(story);
-  const { result, reason } = story.steps[player.index];
+  const questions = useMemo(
+    () => pickQuestions(story.steps.flatMap(({ ask }, i) => (ask ? [[i, ask]] : []))),
+    [story],
+  );
+  const player = useStoryPlayer(story, questions);
+  const step = story.steps[player.shownIndex];
+  const { result, reason } = step;
 
   return (
     <PlayerLayout
       stage={
         <>
           <StageCaption>{result}</StageCaption>
-          <SystemDiagram parts={lesson.parts} links={lesson.links} ring={lesson.ring} displays={displays} step={story.steps[player.index]} stepKey={player.index} />
+          <SystemDiagram parts={lesson.parts} links={lesson.links} ring={lesson.ring} displays={displays} step={step} stepKey={player.shownIndex} />
         </>
       }
       result={result}
       reason={reason}
+      quiz={player.quiz}
       allReasons={story.steps.map(({ reason }) => reason)}
     >
       <StoryControls story={story} player={player} />

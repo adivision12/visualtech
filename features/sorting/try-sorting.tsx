@@ -14,7 +14,8 @@ export function TrySorting({ slug, content }: { slug: SortSlug; content: SortCon
   const { code, example, tryExample = example } = content;
   const [values, setValues] = useState(tryExample.values);
   const steps = useMemo(() => createSteps(values, code), [createSteps, values, code]);
-  const player = useLessonPlayer(steps.length, 1700);
+  const questions = useMemo(() => algorithm.askAbout?.(steps), [algorithm, steps]);
+  const player = useLessonPlayer(steps.length, 1700, false, questions);
 
   return (
     <>
@@ -23,10 +24,10 @@ export function TrySorting({ slug, content }: { slug: SortSlug; content: SortCon
         checkInput={checkInput}
         onSort={(newValues) => {
           setValues(newValues);
-          player.goTo(0);
+          player.restart();
         }}
       />
-      <SortPanels code={code} algorithm={algorithm} steps={steps} index={player.index}>
+      <SortPanels code={code} algorithm={algorithm} steps={steps} index={player.shownIndex} quiz={player.quiz}>
         <PlayerControls stepCount={steps.length} {...player} />
       </SortPanels>
     </>

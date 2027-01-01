@@ -36,12 +36,25 @@
     [
       "Ask the .com server",
       "It knows which server is responsible for example.com.",
-      { "send": [["resolver", "tld", "Where?"], ["tld", "resolver", "Ask site"]], "notes": { "tld": "Knows the site" } }
+      {
+        "ask": {
+          "text": "The root server says: ask .com. Who is asked next?",
+          "options": ["Root", ".com", "Site's DNS"],
+          "answer": ".com"
+        },
+        "send": [["resolver", "tld", "Where?"], ["tld", "resolver", "Ask site"]],
+        "notes": { "tld": "Knows the site" }
+      }
     ],
     [
       "Ask the site's own server",
       "This one has the real answer.",
       {
+        "ask": {
+          "text": "The .com server says: ask the site. Who is asked next?",
+          "options": ["Root", ".com", "Site's DNS"],
+          "answer": "Site's DNS"
+        },
         "send": [["resolver", "auth", "Where?"], ["auth", "resolver", "192.0.2.10"]],
         "state": { "resolver": { "rows": ["192.0.2.10"] } },
         "notes": { "auth": "Has the answer" }
@@ -60,6 +73,11 @@
       "The next visit is quick",
       "The browser asks again and gets the saved answer. The other servers are not needed.",
       {
+        "ask": {
+          "text": "The browser asks again. How many of the other three servers are needed?",
+          "options": ["None", "One", "All three"],
+          "answer": "None"
+        },
         "send": [["browser", "resolver", "example.com?"], ["resolver", "browser", "192.0.2.10"]],
         "off": ["root", "tld", "auth"],
         "notes": { "resolver": "From memory" }

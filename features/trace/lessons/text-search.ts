@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { lesson, text } from "../lesson.ts";
 
 const letters = "abcdefghijklmnopqrstuvwxyz";
@@ -24,7 +25,7 @@ export const textSearch = {
         while (matched > 0 && text[i] !== pattern[matched]) {
           const old = matched;
           matched = jump[matched - 1];
-          step("matched = jump[matched - 1]", `${text[i]} ≠ ${pattern[old]}, fall back`, matched ? `The last ${matched} letter${matched === 1 ? "" : "s"} still match the start of the pattern.` : "Nothing can be kept, so begin the pattern again.", [{ title: "Text", cells: [...text], active: [i], done: Array.from({ length: matched }, (_, k) => i - 1 - k) }, ...rows(null, matched).slice(1)], { i, matched });
+          step("matched = jump[matched - 1]", `${text[i]} ≠ ${pattern[old]}, fall back`, matched ? `The last ${matched} letter${matched === 1 ? " still matches" : "s still match"} the start of the pattern.` : "Nothing can be kept, so begin the pattern again.", [{ title: "Text", cells: [...text], active: [i], done: Array.from({ length: matched }, (_, k) => i - 1 - k) }, ...rows(null, matched).slice(1)], { i, matched }, ask(`${text[i]} does not fit after ${old} matching letter${old === 1 ? "" : "s"}. How many can we keep?`, [matched, old, 0], matched));
         }
         const same = text[i] === pattern[matched];
         if (same) matched++;
@@ -56,10 +57,10 @@ export const textSearch = {
         const span = Array.from({ length: size }, (_, i) => start + i);
         if (sum === wanted) {
           const same = text.slice(start, start + size) === pattern;
-          step("sum === wanted", same ? "Same number, same letters" : "Same number, other letters", same ? `Found at index ${start}.` : "A false match. The letters differ, so go on.", rows({ range, [same ? "done" : "active"]: span }), { wanted, sum });
+          step("sum === wanted", same ? "Same number, same letters" : "Same number, other letters", same ? `Found at index ${start}.` : "A false match. The letters differ, so go on.", rows({ range, [same ? "done" : "active"]: span }), { wanted, sum }, ask(`This window is ${sum} and the pattern is ${wanted}. What now?`, ["Skip it", "Check letters"], "Check letters"));
           if (same) return start;
         } else {
-          step("sum === wanted", `${sum} ≠ ${wanted}`, "Different numbers cannot be the same word, so skip it.", rows({ range }), { wanted, sum });
+          step("sum === wanted", `${sum} ≠ ${wanted}`, "Different numbers cannot be the same word, so skip it.", rows({ range }), { wanted, sum }, ask(`This window is ${sum} and the pattern is ${wanted}. What now?`, ["Skip it", "Check letters"], "Skip it"));
         }
         if (start + size < text.length) {
           const enters = text[start + size];

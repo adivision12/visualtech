@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { lesson, text } from "../lesson.ts";
 
 const letters = "abcdefghijklmnopqrstuvwxyz";
@@ -66,7 +67,7 @@ export const strings = {
       });
       for (let i = 0; i < cells.length; i++) {
         const unique = counts.get(cells[i]) === 1;
-        step("=== 1) return i", unique ? `${cells[i]} appears once` : `${cells[i]} appears ${counts.get(cells[i])} times`, unique ? `Index ${i} is the answer.` : "Not unique, so check the next letter.", [{ cells, [unique ? "done" : "active"]: [i], pointers: { i } }, counted()], { i });
+        step("=== 1) return i", unique ? `${cells[i]} appears once` : `${cells[i]} appears ${counts.get(cells[i])} times`, unique ? `Index ${i} is the answer.` : "Not unique, so check the next letter.", [{ cells, [unique ? "done" : "active"]: [i], pointers: { i } }, counted()], { i }, ask(`Next is ${cells[i]}. Look at the counts. Is it the answer?`, ["Yes", "No"], unique ? "Yes" : "No"));
         if (unique) return i;
       }
       step("return -1", "None", "Every letter appears more than once.", [{ cells }, counted()]);

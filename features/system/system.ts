@@ -1,3 +1,4 @@
+import type { Question } from "../../lib/questions.ts";
 import { createStory } from "../../lib/story.ts";
 
 // A message on its way. A bad one is an error, and a lost one never arrives.
@@ -28,6 +29,7 @@ type Change = {
   notes?: Record<string, string>; // short text under a part
   add?: string[]; // parts that are not drawn before this step
   unlink?: [string, string][]; // links that are gone from this step on
+  ask?: Question; // asked before this step, which shows the answer
 };
 type Frame = [title: string, text: string, change?: Change];
 

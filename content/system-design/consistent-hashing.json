@@ -36,6 +36,11 @@
       "Keys between C and A",
       "They pass the empty place and land on A.",
       {
+        "ask": {
+          "text": "Keys 2 and 3 stand between C and A and walk clockwise. Where do they land?",
+          "options": ["Server A", "Server B", "Server C"],
+          "answer": "Server A"
+        },
         "send": [["d", "a", "Key 3"], ["c", "d", "Key 2"], ["d", "a", "Key 2"]],
         "on": ["a"],
         "off": ["d"],
@@ -46,6 +51,11 @@
       "Add server D",
       "It stands between C and A and takes over only the keys that now reach it first.",
       {
+        "ask": {
+          "text": "Server D joins between C and A. How many keys have to move?",
+          "options": ["All", "Some", "None"],
+          "answer": "Some"
+        },
         "send": [["c", "d", "Key 2"]],
         "state": { "a": { "rows": ["Key 3"] }, "d": { "rows": ["Key 2"] } },
         "notes": { "d": "New" }
@@ -59,7 +69,16 @@
     [
       "Server B fails",
       "Its key walks on to C. No other key moves.",
-      { "send": [["b", "c", "Key 1"]], "down": ["b"], "state": { "b": { "rows": [] }, "c": { "rows": ["Key 1"] } } }
+      {
+        "ask": {
+          "text": "Server B fails. Where does key 1 go?",
+          "options": ["Server A", "Server C", "Server D"],
+          "answer": "Server C"
+        },
+        "send": [["b", "c", "Key 1"]],
+        "down": ["b"],
+        "state": { "b": { "rows": [] }, "c": { "rows": ["Key 1"] } }
+      }
     ]
   ],
   "ending": [

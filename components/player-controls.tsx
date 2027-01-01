@@ -1,9 +1,9 @@
-import type { useStepPlayer } from "@/lib/use-step-player";
+import type { useLessonPlayer } from "@/lib/use-lesson-player";
 import { SpeedControl } from "./speed-control";
 
 type PlayerControlsProps = Pick<
-  ReturnType<typeof useStepPlayer>,
-  "index" | "isAtEnd" | "isPlaying" | "goTo" | "togglePlay"
+  ReturnType<typeof useLessonPlayer>,
+  "index" | "isAtEnd" | "isPlaying" | "goTo" | "togglePlay" | "isWaiting" | "skip"
 > & { stepCount: number };
 
 const small =
@@ -16,6 +16,8 @@ export function PlayerControls({
   isPlaying,
   goTo,
   togglePlay,
+  isWaiting,
+  skip,
 }: PlayerControlsProps) {
   return (
     <div>
@@ -38,11 +40,11 @@ export function PlayerControls({
           <button type="button" className={small} disabled={index === 0} onClick={() => goTo(index - 1)}>
             Back
           </button>
-          <button type="button" className="button button-main px-2!" onClick={togglePlay}>
-            {isPlaying ? "Pause" : isAtEnd ? "Replay" : "Play"}
+          <button type="button" className={isWaiting ? small : "button button-main px-2!"} onClick={togglePlay}>
+            {isPlaying ? "Pause" : isAtEnd && !isWaiting ? "Replay" : "Play"}
           </button>
-          <button type="button" className={small} disabled={isAtEnd} onClick={() => goTo(index + 1)}>
-            Next
+          <button type="button" className={small} disabled={isAtEnd && !isWaiting} onClick={() => (isWaiting ? skip() : goTo(index + 1))}>
+            {isWaiting ? "Skip" : "Next"}
           </button>
         </div>
         <SpeedControl />

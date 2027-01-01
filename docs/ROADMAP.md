@@ -8,7 +8,8 @@ Noted 2027-01-01. Ready: 97 DSA lessons, each in JavaScript, Python, Java and C+
 
 1. **Put it online:** done, at [visualtech-two.vercel.app](https://visualtech-two.vercel.app). Still open: Google Search
    Console, feedback from 5 to 10 people, and a check in Safari and Firefox. See [going online](GOING_ONLINE.md).
-2. **Predict, then see:** a lesson pauses and asks "what happens next?". Three lessons first. [The plan](PREDICT_PLAN.md).
+2. **Predict, then see:** a lesson pauses and asks "what happens next?". Built in
+   117 lessons, with a switch to turn it off. [The plan](PREDICT_PLAN.md).
 3. **JavaScript:** event loop, closures and `this` first.
 4. **Paths and revision.**
 5. **React.**

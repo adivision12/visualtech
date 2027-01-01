@@ -36,12 +36,26 @@
     [
       "Stock gets a copy",
       "It reserves the item.",
-      { "send": [["topic", "stock", "Order 6"]], "off": ["stats"], "state": { "stock": { "rows": ["Reserved 6"] } } }
+      {
+        "ask": {
+          "text": "Email has its copy. Who else gets one?",
+          "options": ["Stock", "Nobody"],
+          "answer": "Stock"
+        },
+        "send": [["topic", "stock", "Order 6"]],
+        "off": ["stats"],
+        "state": { "stock": { "rows": ["Reserved 6"] } }
+      }
     ],
     [
       "Reports join later",
       "This service is new. It subscribes, and the order service does not change at all.",
       {
+        "ask": {
+          "text": "Reports wants the orders too. What changes in the order service?",
+          "options": ["Nothing", "A new call"],
+          "answer": "Nothing"
+        },
         "send": [["topic", "stats", "Order 6"]],
         "state": { "stats": { "rows": ["Counted 6"] } },
         "notes": { "stats": "New" }
@@ -51,13 +65,14 @@
       "Email is down",
       "Stock and reports still work. Many systems keep the message until email returns.",
       {
+        "ask": {
+          "text": "Email is down. Do stock and reports still get order 7?",
+          "options": ["Yes", "No"],
+          "answer": "Yes"
+        },
         "send": [["topic", "stock", "Order 7"], ["topic", "stats", "Order 7"], ["topic", "mail", "Order 7", "lost"]],
         "down": ["mail"],
-        "state": {
-          "topic": { "rows": ["Order 7"] },
-          "stock": { "rows": ["Reserved 7"] },
-          "stats": { "rows": ["Counted 7"] }
-        },
+        "state": { "topic": { "rows": ["Order 7"] }, "stock": { "rows": ["Reserved 7"] }, "stats": { "rows": ["Counted 7"] } },
         "notes": { "topic": "Kept for email" }
       }
     ]

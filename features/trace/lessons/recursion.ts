@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { lesson, number, words } from "../lesson.ts";
 
 export const recursion = {
@@ -16,7 +17,7 @@ export const recursion = {
         }
         step("return n * factorial", `f(${value}) waits`, `It needs f(${value - 1}) before it can multiply.`, row({ active: [at] }), { n: value });
         const rest = factorial(value - 1);
-        step("return n * factorial", `${value} × ${rest} = ${value * rest}`, `f(${value - 1}) returned ${rest}, so f(${value}) can finish.`, row({ done: [at] }), { n: value });
+        step("return n * factorial", `${value} × ${rest} = ${value * rest}`, `f(${value - 1}) returned ${rest}, so f(${value}) can finish.`, row({ done: [at] }), { n: value }, ask(`f(${value - 1}) gives back ${rest}. What does f(${value}) return?`, [value * rest, value + rest, rest], value * rest));
         calls.pop();
         return value * rest;
       };
@@ -45,7 +46,7 @@ export const recursion = {
         const disc = pegs[from].pop()!;
         pegs[to].push(disc);
         moves.push(from + to);
-        step("moves.push", `Disc ${disc}: ${from} to ${to}`, pegs[to].length === 1 ? "The peg was empty, so any disc may go there." : `It lies on disc ${pegs[to].at(-2)}, which is bigger.`, rows(to), { moves: moves.length });
+        step("moves.push", `Disc ${disc}: ${from} to ${to}`, pegs[to].length === 1 ? "The peg was empty, so any disc may go there." : `It lies on disc ${pegs[to].at(-2)}, which is bigger.`, rows(to), { moves: moves.length }, ask("Which disc moves next?", Array.from({ length: n }, (_, i) => i + 1), disc));
         move(count - 1, spare, to, from);
       };
       move(n, "A", "C", "B");
@@ -67,14 +68,14 @@ export const recursion = {
       step("buckets = Array", "Five empty buckets", "Each one can hold several keys.", rows());
       for (const key of keys) {
         const at = sumOf(key) % 5;
-        step("return sum % 5", `${key} → bucket ${at}`, `Its letter codes add up to ${sumOf(key)}. Divided by 5, that leaves ${at}.`, rows(at), { sum: sumOf(key), bucket: at });
+        step("return sum % 5", `${key} → bucket ${at}`, `Its letter codes add up to ${sumOf(key)}. Divided by 5, that leaves ${at}.`, rows(at), { sum: sumOf(key), bucket: at }, ask(`The letters of ${key} add up to ${sumOf(key)}, and there are 5 buckets. Which one?`, [at, (at + 1) % 5, (at + 3) % 5], at));
         const shared = buckets[at].length > 0;
         if (!buckets[at].includes(key)) buckets[at].push(key);
         step("bucket.push(key)", `Store ${key}`, shared ? "The bucket already had a key. That is a collision, and keeping a list solves it." : "The bucket was empty.", rows(at), { sum: sumOf(key), bucket: at });
       }
       const at = sumOf(find) % 5;
       const found = buckets[at].includes(find);
-      step("this.buckets[this.hash(key)].includes", found ? `Found ${find}` : `${find} is not here`, `Only bucket ${at} was checked. The others cannot hold it.`, rows(found ? undefined : at, found ? at : undefined), { sum: sumOf(find), bucket: at });
+      step("this.buckets[this.hash(key)].includes", found ? `Found ${find}` : `${find} is not here`, `Only bucket ${at} was checked. The others cannot hold it.`, rows(found ? undefined : at, found ? at : undefined), { sum: sumOf(find), bucket: at }, ask(`Now look for ${find}. How many buckets do we check?`, [1, 5], 1));
       return found;
     },
   }),

@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { lesson, numbers, text, words } from "../lesson.ts";
 
 const topRight = "Stack (top on the right)";
@@ -16,15 +17,15 @@ export const stacks = {
       for (const [i, bracket] of cells.entries()) {
         if (!partner[bracket]) {
           stack.push(bracket);
-          step("stack.push(bracket)", `Open ${bracket}`, "Remember it. It has to be closed before the ones below it.", rows(i, true));
+          step("stack.push(bracket)", `Open ${bracket}`, "Remember it. It has to be closed before the ones below it.", rows(i, true), {}, ask(`Next is ${bracket} . What happens?`, ["Push it", "Pop its pair", "Not valid"], "Push it"));
           continue;
         }
         const top = stack.pop();
         if (top !== partner[bracket]) {
-          step("return false", top ? `${top} and ${bracket} do not match` : `Nothing to close with ${bracket}`, "The text is not valid.", rows(i));
+          step("return false", top ? `${top} and ${bracket} do not match` : `Nothing to close with ${bracket}`, "The text is not valid.", rows(i), {}, ask(`Next is ${bracket} . What happens?`, ["Push it", "Pop its pair", "Not valid"], "Not valid"));
           return false;
         }
-        step("stack.pop()", `${top} ${bracket} match`, "The last open bracket is closed, so it leaves the stack.", rows(i));
+        step("stack.pop()", `${top} ${bracket} match`, "The last open bracket is closed, so it leaves the stack.", rows(i), {}, ask(`Next is ${bracket} . What happens?`, ["Push it", "Pop its pair", "Not valid"], "Pop its pair"));
       }
       const valid = stack.length === 0;
       step("return stack.length", valid ? "Valid" : "Not valid", valid ? "Every bracket found its partner." : `${stack.length} opening bracket${stack.length === 1 ? " was" : "s were"} never closed.`, rows(null));
@@ -46,10 +47,11 @@ export const stacks = {
         while (waiting.length && values[waiting.at(-1)!] < value) {
           const answered = waiting.pop()!;
           result[answered] = value;
-          step("result[waiting.pop()]", `${value} > ${values[answered]}`, `${value} is the answer for index ${answered}, which stops waiting.`, rows([i], [answered]), { i });
+          step("result[waiting.pop()]", `${value} > ${values[answered]}`, `${value} is the answer for index ${answered}, which stops waiting.`, rows([i], [answered]), { i }, ask(`${values[answered]} is waiting for a bigger number, and ${value} comes. Is that the answer?`, ["Yes", "No"], "Yes"));
         }
+        const top = waiting.at(-1);
         waiting.push(i);
-        step("waiting.push(i)", `${value} waits`, "Nothing bigger has come after it yet.", rows([i]), { i });
+        step("waiting.push(i)", `${value} waits`, "Nothing bigger has come after it yet.", rows([i]), { i }, top === undefined ? undefined : ask(`${values[top]} is waiting for a bigger number, and ${value} comes. Is that the answer?`, ["Yes", "No"], "No"));
       });
       step("return result", "Done", waiting.length === 1 ? "The one still waiting has no bigger number to its right." : `The ${waiting.length} still waiting have no bigger number to their right.`, rows([]));
       return result;
@@ -82,7 +84,7 @@ export const stacks = {
         const right = stack.pop()!;
         const left = stack.pop()!;
         stack.push(token === "+" ? left + right : token === "-" ? left - right : left * right);
-        step(token === "+" ? "left + right" : token === "-" ? "left - right" : "left * right", `${left} ${token === "*" ? "×" : token} ${right} = ${stack.at(-1)}`, "Two numbers leave the stack and their answer goes back on.", rows(i), { left, right });
+        step(token === "+" ? "left + right" : token === "-" ? "left - right" : "left * right", `${left} ${token === "*" ? "×" : token} ${right} = ${stack.at(-1)}`, "Two numbers leave the stack and their answer goes back on.", rows(i), { left, right }, ask(`Next is ${token === "*" ? "×" : token} . Which number goes back on the stack?`, token === "+" ? [left + right, left * right, left - right] : token === "-" ? [left - right, right - left, left + right] : [left * right, left + right, left - right], stack.at(-1)!));
       });
       step("return stack[0]", `The result is ${stack[0]}`, "One number is left.", rows(null, true));
       return stack[0];

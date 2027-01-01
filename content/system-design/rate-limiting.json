@@ -39,6 +39,11 @@
       "Requests 2 and 3 pass",
       "The bucket is now empty.",
       {
+        "ask": {
+          "text": "Two tokens are left, and two requests come. How many pass?",
+          "options": ["0", "1", "2"],
+          "answer": "2"
+        },
         "send": [["limiter", "api", "2"], ["limiter", "api", "3"]],
         "state": { "limiter": { "tokens": 0 }, "api": { "queue": ["1", "2", "3"] } },
         "notes": { "limiter": "0 tokens" }
@@ -48,6 +53,11 @@
       "Request 4 is refused",
       "429 Too Many Requests. The API never sees it.",
       {
+        "ask": {
+          "text": "The bucket is empty, and request 4 comes. What happens?",
+          "options": ["Passes", "Refused"],
+          "answer": "Refused"
+        },
         "send": [["user", "limiter", "4"], ["limiter", "user", "429", "bad"]],
         "on": ["limiter"],
         "notes": { "user": "Refused", "limiter": "0 tokens" }
@@ -66,6 +76,11 @@
       "Try again",
       "Now the request goes through.",
       {
+        "ask": {
+          "text": "One token is back. What happens to request 4 now?",
+          "options": ["Passes", "Refused"],
+          "answer": "Passes"
+        },
         "send": [["user", "limiter", "4"], ["limiter", "api", "4"]],
         "state": { "limiter": { "tokens": 0 }, "api": { "queue": ["4"] } },
         "notes": { "limiter": "0 tokens" }

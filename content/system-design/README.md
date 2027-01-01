@@ -34,6 +34,7 @@ A step is `[title, text, changes]`. The changes are optional:
 | `on` | Highlighted parts |
 | `down`, `hot`, `off`, `big` | Broken, overloaded, not in use, a stronger machine |
 | `add`, `unlink` | A part that is not drawn before this step, and a link that is gone from here on. Case studies use these to let a design grow |
+| `ask` | A question before this step, which then shows the answer: `{ "text", "options", "answer" }`. Two or three options of up to 12 characters, and only what can be worked out from the picture |
 | `cut`, `open` | One broken link, and a list of links that stay open |
 
 - `load` goes from 0 to 1. Above 1 means too much.

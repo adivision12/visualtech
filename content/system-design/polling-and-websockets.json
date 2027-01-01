@@ -35,6 +35,11 @@
       "A message arrives",
       "Your phone will only hear of it the next time it asks.",
       {
+        "ask": {
+          "text": "A message reaches the server. Does your phone know it already?",
+          "options": ["Yes", "No"],
+          "answer": "No"
+        },
         "send": [["friend", "server", "Hi!"]],
         "state": { "server": { "rows": ["Hi!"] } },
         "notes": { "server": "1 waiting" }
@@ -53,6 +58,11 @@
       "The server pushes",
       "The next message arrives the moment it is sent.",
       {
+        "ask": {
+          "text": "The line is open, and a new message comes. Who speaks first?",
+          "options": ["The phone", "The server"],
+          "answer": "The server"
+        },
         "send": [["friend", "server", "Hi again!"], ["server", "phone", "Hi again!"]],
         "open": [["phone", "server"]],
         "state": { "phone": { "rows": ["Hi!", "Hi again!"] } }
@@ -62,6 +72,11 @@
       "You reply on the same line",
       "No new connection is needed.",
       {
+        "ask": {
+          "text": "You reply. Is a new connection needed?",
+          "options": ["Yes", "No"],
+          "answer": "No"
+        },
         "send": [["phone", "server", "Hello!"], ["server", "friend", "Hello!"]],
         "open": [["phone", "server"]],
         "state": { "friend": { "rows": ["Hello!"] } }

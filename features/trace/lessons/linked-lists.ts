@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { lesson, number, numbers } from "../lesson.ts";
 
 type ListNode = { value: number; next: ListNode | null };
@@ -29,7 +30,7 @@ export const linkedLists = {
       step("let current", "Start at the head", "There is no node before it yet.", [{ cells, look: "nodes" as const, links, pointers: { current: 0 } }], { previous: null, current: values[0] });
       values.forEach((value, i) => {
         links[i] = i > 0 ? i - 1 : null;
-        step("current.next = previous", i === 0 ? `${value} points to nothing` : `${value} points back to ${values[i - 1]}`, i === last ? "This was the last arrow to turn." : `We saved ${values[i + 1]} first, so the rest is not lost.`, [{ cells, look: "nodes" as const, links, active: [i], done: values.map((_, k) => k).slice(0, i), pointers: { current: i } }], { previous: i ? values[i - 1] : null, current: value });
+        step("current.next = previous", i === 0 ? `${value} points to nothing` : `${value} points back to ${values[i - 1]}`, i === last ? "This was the last arrow to turn." : `We saved ${values[i + 1]} first, so the rest is not lost.`, [{ cells, look: "nodes" as const, links, active: [i], done: values.map((_, k) => k).slice(0, i), pointers: { current: i } }], { previous: i ? values[i - 1] : null, current: value }, ask(`Where should ${value} point now?`, [i === last ? "To nothing" : `To ${values[i + 1]}`, i > 0 ? `To ${values[i - 1]}` : "To nothing"], i > 0 ? `To ${values[i - 1]}` : "To nothing"));
       });
       step("return previous", `The new head is ${values[last]}`, "Follow the arrows from right to left to read the reversed list.", [{ cells, look: "nodes" as const, links, done: values.map((_, i) => i), pointers: { head: last } }], { previous: values[last], current: null });
       return values.toReversed();
@@ -48,9 +49,9 @@ export const linkedLists = {
       while (fast < n && fast + 1 < n) {
         slow++;
         fast += 2;
-        step("fast = fast.next.next", `Slow at ${values[slow]}, fast at ${fast < n ? values[fast] : "null"}`, "Slow moved one step and fast moved two.", [{ cells, look: "nodes" as const, links: arrows(n), active: [slow], pointers: { slow, fast } }], { slow: values[slow], fast: values[fast] ?? null });
+        step("fast = fast.next.next", `Slow at ${values[slow]}, fast at ${fast < n ? values[fast] : "null"}`, "Slow moved one step and fast moved two.", [{ cells, look: "nodes" as const, links: arrows(n), active: [slow], pointers: { slow, fast } }], { slow: values[slow], fast: values[fast] ?? null }, ask(`Fast is at ${values[fast - 2]}. Where does it go next?`, [fast - 1, fast, fast + 1].filter((at) => at <= n).map((at) => String(values[at] ?? "null")), values[fast] ?? "null"));
       }
-      step("return slow.value", `The middle is ${values[slow]}`, n % 2 ? "Fast reached the last node." : "With an even count, this gives the second of the two middle nodes.", [{ cells, look: "nodes" as const, links: arrows(n), done: [slow], pointers: { slow } }], { slow: values[slow] });
+      step("return slow.value", `The middle is ${values[slow]}`, n % 2 ? "Fast reached the last node." : "With an even count, this gives the second of the two middle nodes.", [{ cells, look: "nodes" as const, links: arrows(n), done: [slow], pointers: { slow } }], { slow: values[slow] }, ask("Fast cannot go on. Which node is the middle?", [values[slow - 1], values[slow], values[slow + 1]].filter((value) => value !== undefined), values[slow]));
       return values[slow];
     },
   }),
@@ -68,10 +69,11 @@ export const linkedLists = {
       let fast = 0;
       step("let fast", "Both start at the head", loop < 0 ? "The last node points to null." : `The last node points back to index ${loop}.`, [{ cells, look: "nodes" as const, links, pointers: { slow, fast } }], { slow, fast });
       while (fast < n && next(fast) < n) {
+        const before = `Slow is at index ${slow} and fast at ${fast}`;
         slow = next(slow);
         fast = next(next(fast));
         const met = slow === fast;
-        step(met ? "slow === fast" : "fast = fast.next.next", met ? "They meet" : `Slow at index ${slow}, fast at ${fast < n ? `index ${fast}` : "null"}`, met ? "Fast went round and caught slow, so there is a loop." : "Slow moved one step and fast moved two.", [{ cells, look: "nodes" as const, links, [met ? "done" : "active"]: [slow], pointers: { slow, fast } }], { slow, fast });
+        step(met ? "slow === fast" : "fast = fast.next.next", met ? "They meet" : `Slow at index ${slow}, fast at ${fast < n ? `index ${fast}` : "null"}`, met ? "Fast went round and caught slow, so there is a loop." : "Slow moved one step and fast moved two.", [{ cells, look: "nodes" as const, links, [met ? "done" : "active"]: [slow], pointers: { slow, fast } }], { slow, fast }, ask(`${before}. Do they meet after the next move?`, ["Yes", "No"], met ? "Yes" : "No"));
         if (met) return true;
       }
       step("return false", "No loop", "Fast reached the end of the list.", [{ cells, look: "nodes" as const, links }], { slow, fast });
@@ -98,7 +100,7 @@ export const linkedLists = {
         const takeFirst = a <= b;
         merged.push(takeFirst ? a : b);
         const shown = rows(takeFirst ? [i] : [], takeFirst ? [] : [j]);
-        step(takeFirst ? "tail.next = a;" : "tail.next = b;", `${a} ${takeFirst ? "≤" : ">"} ${b}, take ${merged.at(-1)}`, `It comes from the ${takeFirst ? "first" : "second"} list.`, shown, { a, b });
+        step(takeFirst ? "tail.next = a;" : "tail.next = b;", `${a} ${takeFirst ? "≤" : ">"} ${b}, take ${merged.at(-1)}`, `It comes from the ${takeFirst ? "first" : "second"} list.`, shown, { a, b }, ask(`The fronts are ${a} and ${b}. Which one comes next?`, [a, b], takeFirst ? a : b));
         if (takeFirst) i++;
         else j++;
       }

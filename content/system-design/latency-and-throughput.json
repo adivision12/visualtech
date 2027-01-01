@@ -30,6 +30,11 @@
       "Ten each second",
       "Working on one at a time, the server finishes 10 requests a second. That is its throughput.",
       {
+        "ask": {
+          "text": "Each request takes 100 ms, one at a time. How many finish in a second?",
+          "options": ["1", "10", "100"],
+          "answer": "10"
+        },
         "send": [["server", "done", "1"]],
         "state": { "server": { "queue": [] }, "done": { "count": 1 } },
         "notes": { "done": "10 / s" }
@@ -39,6 +44,11 @@
       "Twenty arrive each second",
       "Only 10 can finish, so the others wait.",
       {
+        "ask": {
+          "text": "20 arrive each second, but only 10 can finish. What about the others?",
+          "options": ["They wait", "They finish"],
+          "answer": "They wait"
+        },
         "send": [["users", "server", "2"], ["users", "server", "3"], ["users", "server", "4"], ["users", "server", "5"]],
         "state": { "server": { "queue": { "from": 2, "to": 5 } } },
         "notes": { "users": "20 / s", "server": "Line grows" }
@@ -58,6 +68,11 @@
       "Handle two at a time",
       "Now 20 finish each second and the line stops growing. Each one still takes 100 ms.",
       {
+        "ask": {
+          "text": "Now two are handled at a time. How long does the work for one take?",
+          "options": ["50 ms", "100 ms", "200 ms"],
+          "answer": "100 ms"
+        },
         "send": [["server", "done", "2"], ["server", "done", "3"]],
         "state": { "server": { "queue": ["4", "5"] }, "done": { "count": 2 } },
         "notes": { "server": "2 × 100 ms", "done": "20 / s" }

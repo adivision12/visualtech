@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadLinkedListContent } from "./content.ts";
+import { createLinkedListStory } from "./story.ts";
 import {
   CAPACITY,
   deleteSteps as deleteAt,
@@ -75,4 +76,14 @@ test("explains positions that cannot work", () => {
   assert.match(describePositionProblem("insert", " ", 3) ?? "", /Enter a position/);
   assert.match(describePositionProblem("delete", "0", 0) ?? "", /empty/);
   assert.match(describePositionProblem("insert", "0", CAPACITY) ?? "", /Delete one first/);
+});
+
+test("each question is answered by the arrow its step sets", () => {
+  const asked = createLinkedListStory(loadLinkedListContent()).steps.filter(({ ask }) => ask);
+  assert.equal(asked.length, 2);
+  for (const { ask, result } of asked) {
+    const numbers = ask!.answer.match(/\d+/g)!;
+    assert.ok(numbers.every((number) => result.includes(number)), `${ask!.answer}: ${result}`);
+    assert.equal(ask!.options.length, 2);
+  }
 });

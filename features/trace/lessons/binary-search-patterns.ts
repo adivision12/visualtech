@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { lesson, number, numbers } from "../lesson.ts";
 
 export const binarySearchPatterns = {
@@ -22,7 +23,7 @@ export const binarySearchPatterns = {
         const leftSorted = values[low] <= values[mid];
         const [from, to] = leftSorted ? [values[low], values[mid]] : [values[mid], values[high]];
         const inside = leftSorted ? from <= target && target < to : from < target && target <= to;
-        step(leftSorted ? "values[low] <= values[mid]" : "values[mid] < target &&", `${from} to ${to} is in order`, `${target} ${inside ? "belongs in" : "is not in"} that part, so ${inside ? "keep it" : "search the other side"}.`, rows({ active: [mid] }), vars);
+        step(leftSorted ? "values[low] <= values[mid]" : "values[mid] < target &&", `${from} to ${to} is in order`, `${target} ${inside ? "belongs in" : "is not in"} that part, so ${inside ? "keep it" : "search the other side"}.`, rows({ active: [mid] }), vars, ask(`The middle is ${values[mid]}, and ${from} to ${to} is in order. Where can ${target} be?`, ["Left", "Right"], leftSorted === inside ? "Left" : "Right"));
         if (leftSorted === inside) high = mid - 1;
         else low = mid + 1;
       }
@@ -40,7 +41,7 @@ export const binarySearchPatterns = {
       while (low < high) {
         const mid = Math.floor((low + high) / 2);
         const up = values[mid] < values[mid + 1];
-        step(up ? "low = mid + 1" : "high = mid;", `${values[mid]} ${up ? "<" : ">"} ${values[mid + 1]}, going ${up ? "up" : "down"}`, up ? "A peak must be to the right." : "A peak is here or to the left.", [{ look: "bars" as const, cells: values, range: [low, high], active: [mid, mid + 1], pointers: { mid } }], { low, mid, high });
+        step(up ? "low = mid + 1" : "high = mid;", `${values[mid]} ${up ? "<" : ">"} ${values[mid + 1]}, going ${up ? "up" : "down"}`, up ? "A peak must be to the right." : "A peak is here or to the left.", [{ look: "bars" as const, cells: values, range: [low, high], active: [mid, mid + 1], pointers: { mid } }], { low, mid, high }, ask(`The middle is ${values[mid]} and the next one is ${values[mid + 1]}. Where is a peak?`, ["On the right", "Here or left"], up ? "On the right" : "Here or left"));
         if (up) low = mid + 1;
         else high = mid;
       }
@@ -58,7 +59,7 @@ export const binarySearchPatterns = {
       while (low <= high) {
         const mid = Math.floor((low + high) / 2);
         const fits = mid * mid <= n;
-        step(fits ? "answer = mid" : "high = mid - 1", `${mid} × ${mid} = ${mid * mid}, ${fits ? "fits" : "too big"}`, fits ? `Remember ${mid} and try something bigger.` : "Try something smaller.", [{ hideIndexes: true, cells: [low, mid, high], [fits ? "done" : "active"]: [1], pointers: { low: 0, mid: 1, high: 2 } }], { n, answer: fits ? mid : answer });
+        step(fits ? "answer = mid" : "high = mid - 1", `${mid} × ${mid} = ${mid * mid}, ${fits ? "fits" : "too big"}`, fits ? `Remember ${mid} and try something bigger.` : "Try something smaller.", [{ hideIndexes: true, cells: [low, mid, high], [fits ? "done" : "active"]: [1], pointers: { low: 0, mid: 1, high: 2 } }], { n, answer: fits ? mid : answer }, ask(`${mid} × ${mid} is ${mid * mid}, and ${n} is the limit. What do we try next?`, ["Smaller", "Bigger"], fits ? "Bigger" : "Smaller"));
         if (fits) {
           answer = mid;
           low = mid + 1;

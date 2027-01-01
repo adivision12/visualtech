@@ -84,6 +84,11 @@
       "Solution: prepare the feeds",
       "Keep a ready list for each person. A new post goes straight into the lists of all followers.",
       {
+        "ask": {
+          "text": "Building a feed on every visit is hard work. When could we do it instead?",
+          "options": ["On posting", "On closing"],
+          "answer": "On posting"
+        },
         "add": ["ready"],
         "send": [["post", "ready", "Sea"]],
         "state": { "ready": { "rows": ["Asha: sea"] } },
@@ -108,6 +113,11 @@
       "Problem: posting is slow now",
       "Asha has 10,000 followers. Her photo of a dog has to go into 10,000 lists, and she waits until all of them are done.",
       {
+        "ask": {
+          "text": "Asha has 10,000 followers. Into how many lists does one photo go?",
+          "options": ["1", "10,000"],
+          "answer": "10,000"
+        },
         "send": [["asha", "post", "Dog"], ["post", "ready"], ["post", "ready"], ["post", "ready"], ["post", "ready"]],
         "hot": ["ready"],
         "notes": { "asha": "Waiting", "ready": "10,000 writes" }
@@ -162,14 +172,12 @@
       "Solution: mix both ways",
       "Posts by stars are not copied. The feed server takes Ben's ready list and adds the newest posts of the few stars he follows.",
       {
-        "send": [
-          ["ben", "feed", "Feed?"],
-          ["feed", "ready", "Ben?"],
-          ["ready", "feed", "List"],
-          ["feed", "db", "Stars?"],
-          ["db", "feed", "Mia: song"],
-          ["feed", "ben", "Feed"]
-        ],
+        "ask": {
+          "text": "A star has 50 million followers. Should we copy each song into every list?",
+          "options": ["Yes", "No"],
+          "answer": "No"
+        },
+        "send": [["ben", "feed", "Feed?"], ["feed", "ready", "Ben?"], ["ready", "feed", "List"], ["feed", "db", "Stars?"], ["db", "feed", "Mia: song"], ["feed", "ben", "Feed"]],
         "state": { "ben": { "rows": ["Mia: song", "Asha: dog", "Asha: sea"] }, "queue": { "queue": [] } },
         "notes": { "feed": "List + stars" }
       }
@@ -178,12 +186,12 @@
       "Test it: the ready feeds are gone",
       "They were only copies. The feed server collects the posts from the database again. That is slower, but nothing is lost.",
       {
-        "send": [
-          ["ben", "feed", "Feed?"],
-          ["feed", "db", "500 people"],
-          ["db", "feed", "Posts"],
-          ["feed", "ben", "Feed"]
-        ],
+        "ask": {
+          "text": "All ready feeds are gone. Are the posts lost?",
+          "options": ["Yes", "No"],
+          "answer": "No"
+        },
+        "send": [["ben", "feed", "Feed?"], ["feed", "db", "500 people"], ["db", "feed", "Posts"], ["feed", "ben", "Feed"]],
         "down": ["ready"],
         "state": { "ready": { "rows": [] } },
         "notes": { "ben": "Slow, but works", "ready": "Only copies" }

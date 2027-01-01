@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { checkNode, countNodes, graphRow, toNeighbours, toWeighted } from "../graph.ts";
 import { edges, lesson, number, words } from "../lesson.ts";
 
@@ -26,7 +27,7 @@ export const graphs = {
       while (queue.length > 0) {
         const node = queue.shift()!;
         order.push(node);
-        step("queue.shift()", `Take ${node} from the queue`, `It is ${distance[node]} ${distance[node] === 1 ? "step" : "steps"} away from the start.`, show({ active: [node] }), { node });
+        step("queue.shift()", `Take ${node} from the queue`, `It is ${distance[node]} ${distance[node] === 1 ? "step" : "steps"} away from the start.`, show({ active: [node] }), { node }, ask("Which node leaves the queue next?", [node, ...queue.slice(-2)], node));
         const fresh = neighbours[node].filter((next) => distance[next] === null);
         if (fresh.length === 0) {
           step("if (seen.has(next))", `Nothing new at ${node}`, neighbours[node].length ? "All its neighbours were seen before." : "It has no neighbours.", show({ active: [node] }), { node });
@@ -66,7 +67,7 @@ export const graphs = {
         seen.add(node);
         order.push(node);
         const next = neighbours[node].find((other) => !seen.has(other));
-        step("order.push(node)", `Visit ${node}`, next === undefined ? "All its neighbours were seen, so this is a dead end." : `${next} was not seen yet, so go there next.`, show({ active: [node] }), { node });
+        step("order.push(node)", `Visit ${node}`, next === undefined ? "All its neighbours were seen, so this is a dead end." : `${next} was not seen yet, so go there next.`, show({ active: [node] }), { node }, way.length < 2 ? undefined : ask(`We arrive at ${node}. What comes after that?`, ["Go deeper", "Go back"], next === undefined ? "Go back" : "Go deeper"));
         for (const other of neighbours[node]) if (!seen.has(other)) visit(other);
         way.pop();
         finished.push(node);
@@ -97,7 +98,7 @@ export const graphs = {
         const at = row * columns + column;
         found.push(at);
         const around = [[row + 1, column], [row - 1, column], [row, column + 1], [row, column - 1]].filter(([r, c]) => isNew(r, c));
-        step('grid[row][column] = "0"', `Mark row ${row}, column ${column}`, around.length ? "There is more land beside it, so walk on." : "No new land beside it.", show({ active: [at] }), { islands, row, column });
+        step('grid[row][column] = "0"', `Mark row ${row}, column ${column}`, around.length ? "There is more land beside it, so walk on." : "No new land beside it.", show({ active: [at] }), { islands, row, column }, ask(`We mark row ${row}, column ${column}. Is there new land beside it?`, ["Yes", "No"], around.length ? "Yes" : "No"));
         around.forEach(([r, c]) => sink(r, c));
       };
       step("let islands", "Look for land", "Go through the map row by row.", show({}), { islands });
@@ -144,7 +145,7 @@ export const graphs = {
             team[next] = 1 - team[node]!;
             queue.push(next);
           }
-          step("team[next] = 1 - team[node]", `${names(fresh)} ${fresh.length === 1 ? "goes" : "go"} to team ${teamName(fresh[0])}`, `${node} is ${teamName(node)}, so its neighbours cannot be.`, show(fresh, fresh.map((next) => [node, next])), { node });
+          step("team[next] = 1 - team[node]", `${names(fresh)} ${fresh.length === 1 ? "goes" : "go"} to team ${teamName(fresh[0])}`, `${node} is ${teamName(node)}, so its neighbours cannot be.`, show(fresh, fresh.map((next) => [node, next])), { node }, ask(`${node} is ${teamName(node)}. Which team for ${names(fresh)}?`, ["Yellow", "Green"], teamName(node) === "yellow" ? "Green" : "Yellow"));
         }
       }
       step("return true", "Two teams are enough", "No line connects two nodes of the same colour.", show([0]));
@@ -178,7 +179,7 @@ export const graphs = {
           if (waiting[next] === 0) free.push(next);
         }
         ready.push(...free);
-        step("waiting[next]--", free.length ? `Now ${names(free)} ${free.length === 1 ? "is" : "are"} ready` : `${names(nexts[task])} must wait longer`, "Each label went down by 1, because one task before it is done.", show({ active: free, focus: free.length ? free : nexts[task], path: nexts[task].map((next) => [task, next]) }, ready.map((_, i) => i).slice(ready.length - free.length)), { task });
+        step("waiting[next]--", free.length ? `Now ${names(free)} ${free.length === 1 ? "is" : "are"} ready` : `${names(nexts[task])} must wait longer`, "Each label went down by 1, because one task before it is done.", show({ active: free, focus: free.length ? free : nexts[task], path: nexts[task].map((next) => [task, next]) }, ready.map((_, i) => i).slice(ready.length - free.length)), { task }, ask(`Task ${task} is done. Does that free a new task?`, ["Yes", "No"], free.length ? "Yes" : "No"));
       }
       const isComplete = order.length === nexts.length;
       const stuck = nexts.map((_, node) => node).filter((node) => !order.includes(node));
@@ -211,7 +212,7 @@ export const graphs = {
         if (open.length === 0) break;
         const node = open.reduce((best, i) => (distance[i] < distance[best] ? i : best));
         finished.push(node);
-        step("finished.add(node)", `Finish ${node} at distance ${distance[node]}`, open.length === 1 ? "It is the only one left that we can reach." : "It is the closest unfinished node, so no other way can be shorter.", show({ active: [node] }), { node, distance: distance[node] });
+        step("finished.add(node)", `Finish ${node} at distance ${distance[node]}`, open.length === 1 ? "It is the only one left that we can reach." : "It is the closest unfinished node, so no other way can be shorter.", show({ active: [node] }), { node, distance: distance[node] }, ask("Which node do we finish next?", [node, ...open.filter((i) => distance[i] > distance[node])].slice(0, 3), node));
         for (const [next, weight] of roads[node]) {
           if (finished.includes(next)) continue;
           const through = distance[node] + weight;

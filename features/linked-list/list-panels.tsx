@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
 import { PlayerLayout, StageCaption } from "@/components/player-layout";
+import type { Quiz } from "@/lib/use-lesson-player";
 import type { ListStep } from "./linked-list";
 import { ListView } from "./list-view";
 
 type ListPanelsProps = {
   steps: ListStep[];
   index: number;
+  quiz?: Quiz;
   children: ReactNode; // the player controls
 };
 
-export function ListPanels({ steps, index, children }: ListPanelsProps) {
+export function ListPanels({ steps, index, quiz, children }: ListPanelsProps) {
   const step = steps[index];
   const { result, reason, method, line, variables } = step;
   return (
@@ -20,7 +22,7 @@ export function ListPanels({ steps, index, children }: ListPanelsProps) {
           <ListView step={step} />
         </>
       }
-      {...{ result, reason, variables }}
+      {...{ result, reason, variables, quiz }}
       code={method.lines}
       allReasons={steps.map(({ reason }) => reason)}
       activeLine={line}

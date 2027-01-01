@@ -42,6 +42,11 @@
       "Pay and reduce stock",
       "Both must happen, or neither. A transaction guarantees that.",
       {
+        "ask": {
+          "text": "If the stock cannot be reduced, what should happen to the payment?",
+          "options": ["It stays", "Undo it"],
+          "answer": "Undo it"
+        },
         "send": [["app", "sql", "Pay"], ["app", "sql", "Stock - 1"]],
         "state": { "sql": { "rows": ["Paid", "Stock - 1"] } },
         "notes": { "sql": "All or none" }
@@ -51,6 +56,11 @@
       "Store products as documents",
       "A shirt has sizes, and a phone has memory. Each document has its own fields.",
       {
+        "ask": {
+          "text": "A shirt and a phone have different details. Where do they fit best?",
+          "options": ["SQL tables", "Documents"],
+          "answer": "Documents"
+        },
         "send": [["app", "doc", "Shirt"], ["app", "doc", "Phone"]],
         "state": { "doc": { "rows": ["Shirt S, M", "Phone 8 GB"] } },
         "notes": { "doc": "Any shape" }
@@ -59,7 +69,15 @@
     [
       "Read one product",
       "Everything about it is in one place, so a single read is enough.",
-      { "send": [["app", "doc", "Phone?"], ["doc", "app", "Phone"]], "notes": { "doc": "1 read" } }
+      {
+        "ask": {
+          "text": "All about a product is in one document. How many reads do we need?",
+          "options": ["One", "Several"],
+          "answer": "One"
+        },
+        "send": [["app", "doc", "Phone?"], ["doc", "app", "Phone"]],
+        "notes": { "doc": "1 read" }
+      }
     ]
   ],
   "ending": [

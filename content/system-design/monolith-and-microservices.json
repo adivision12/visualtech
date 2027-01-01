@@ -43,6 +43,11 @@
       "Search needs more power",
       "To scale search, you must copy the whole app.",
       {
+        "ask": {
+          "text": "Only search is busy. What must be copied to make it faster?",
+          "options": ["Just search", "Everything"],
+          "answer": "Everything"
+        },
         "send": [["user", "mono"], ["user", "mono"], ["user", "mono"]],
         "hot": ["mono"],
         "off": ["a", "b", "c"],
@@ -63,6 +68,11 @@
       "Split more when teams grow",
       "Each team owns a service and releases it when it is ready.",
       {
+        "ask": {
+          "text": "Each team owns one service. Who releases Orders?",
+          "options": ["Its own team", "All together"],
+          "answer": "Its own team"
+        },
         "send": [["mono", "a", "Users"], ["mono", "b", "Orders"]],
         "on": ["a", "b", "c"],
         "state": { "mono": { "rows": ["Pages"] }, "a": { "count": 1 }, "b": { "count": 1 } },

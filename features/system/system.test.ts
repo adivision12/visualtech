@@ -35,6 +35,21 @@ for (const slug of systemSlugs()) {
     assert.deepEqual(steps.at(-1)!.hidden, []);
   });
 
+  test(`${slug}: questions fit a phone, and the step shows their answer`, () => {
+    const asked = steps.flatMap(({ ask, send = [] }) => (ask ? [{ ask, send }] : []));
+    assert.ok(asked.length <= 4);
+    assert.ok(steps[0].ask === undefined, "nothing is on screen before the first step");
+    for (const { ask, send } of asked) {
+      assert.ok(ask.options.length <= 3 && new Set(ask.options).size === ask.options.length, ask.text);
+      for (const option of ask.options) {
+        assert.ok(option.length <= 12, option);
+        // When the options are parts, only the right one may get a message.
+        const part = names.find((name) => lesson.parts[name].label === option);
+        if (part) assert.equal(send.some(([, to]) => to === part), option === ask.answer, `${ask.text} ${option}`);
+      }
+    }
+  });
+
   test(`${slug}: texts are short enough for a phone`, () => {
     for (const { send = [], notes = {}, state } of steps) {
       for (const note of Object.values(notes)) assert.ok(note.length <= 16, note);

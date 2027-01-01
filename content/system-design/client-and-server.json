@@ -31,7 +31,18 @@
       "Is this person logged in? May they see this profile?",
       { "on": ["server"], "state": { "server": { "load": 0.6 } }, "notes": { "server": "Allowed?" } }
     ],
-    ["The server asks the database", "It needs the stored data for user 7.", { "send": [["server", "db", "Find 7"]] }],
+    [
+      "The server asks the database",
+      "It needs the stored data for user 7.",
+      {
+        "ask": {
+          "text": "The server needs the stored data of user 7. Whom does it ask?",
+          "options": ["Browser", "Database"],
+          "answer": "Database"
+        },
+        "send": [["server", "db", "Find 7"]]
+      }
+    ],
     [
       "The database answers",
       "It sends back the matching row.",
@@ -41,6 +52,11 @@
       "The server responds",
       "It turns the row into a response and sends it to the browser.",
       {
+        "ask": {
+          "text": "The server has the data. Who gets the finished page?",
+          "options": ["Browser", "Database"],
+          "answer": "Browser"
+        },
         "send": [["server", "client", "Page"]],
         "state": { "client": { "rows": ["Hi, Asha"] }, "server": { "load": 0.1 } },
         "notes": { "client": "Page shown" }

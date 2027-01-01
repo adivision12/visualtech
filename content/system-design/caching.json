@@ -32,7 +32,15 @@
     [
       "Ask the database",
       "This is slower, for example 50 ms.",
-      { "send": [["app", "db", "Price?"], ["db", "app", "50"]], "notes": { "db": "50 ms" } }
+      {
+        "ask": {
+          "text": "The cache is empty. Where does the app ask now?",
+          "options": ["Cache", "Database"],
+          "answer": "Database"
+        },
+        "send": [["app", "db", "Price?"], ["db", "app", "50"]],
+        "notes": { "db": "50 ms" }
+      }
     ],
     [
       "Keep a copy",
@@ -46,12 +54,26 @@
     [
       "Second request: a hit",
       "The answer comes from memory, for example in 1 ms. The database can rest.",
-      { "send": [["app", "cache", "Price?"], ["cache", "app", "50"]], "off": ["db"], "notes": { "cache": "Hit, 1 ms" } }
+      {
+        "ask": {
+          "text": "The same question comes again. Who answers?",
+          "options": ["Cache", "Database"],
+          "answer": "Cache"
+        },
+        "send": [["app", "cache", "Price?"], ["cache", "app", "50"]],
+        "off": ["db"],
+        "notes": { "cache": "Hit, 1 ms" }
+      }
     ],
     [
       "The price changes",
       "The database is right, but the cache still has the old price.",
       {
+        "ask": {
+          "text": "The price changes in the database. What does the cache say now?",
+          "options": ["Old price", "New price"],
+          "answer": "Old price"
+        },
         "on": ["db"],
         "state": { "cache": { "rows": [{ "old": "Price 50" }] }, "db": { "rows": ["Price 60"] } },
         "notes": { "cache": "Out of date" }

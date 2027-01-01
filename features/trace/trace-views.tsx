@@ -3,6 +3,7 @@
 import { Suspense, use, useMemo, useState } from "react";
 import { PlayerControls } from "@/components/player-controls";
 import { StoryControls } from "@/components/story-controls";
+import { collectQuestions } from "@/lib/questions";
 import { useLessonPlayer } from "@/lib/use-lesson-player";
 import { useStoryPlayer } from "@/lib/use-story-player";
 import { createLesson, createTraceStory, exampleOf, trace, type TraceContent, type TraceLesson } from "./lesson";
@@ -29,10 +30,11 @@ function LoadedTrace({ view, group, slug, content }: TraceViewProps) {
 
 function Watch({ lesson }: { lesson: TraceLesson }) {
   const story = useMemo(() => createTraceStory(lesson), [lesson]);
-  const player = useStoryPlayer(story);
+  const questions = useMemo(() => collectQuestions(story.steps), [story]);
+  const player = useStoryPlayer(story, questions);
 
   return (
-    <TracePanels lesson={lesson} steps={story.steps} index={player.index}>
+    <TracePanels lesson={lesson} steps={story.steps} index={player.shownIndex} quiz={player.quiz}>
       <StoryControls story={story} player={player} />
     </TracePanels>
   );
@@ -41,7 +43,8 @@ function Watch({ lesson }: { lesson: TraceLesson }) {
 function Try({ lesson }: { lesson: TraceLesson }) {
   const [input, setInput] = useState(() => exampleOf(lesson));
   const { steps } = useMemo(() => trace(lesson, input), [lesson, input]);
-  const player = useLessonPlayer(steps.length, 2200);
+  const questions = useMemo(() => collectQuestions(steps), [steps]);
+  const player = useLessonPlayer(steps.length, 2200, false, questions);
 
   return (
     <>
@@ -49,10 +52,10 @@ function Try({ lesson }: { lesson: TraceLesson }) {
         lesson={lesson}
         onRun={(newInput) => {
           setInput(newInput);
-          player.goTo(0);
+          player.restart();
         }}
       />
-      <TracePanels lesson={lesson} steps={steps} index={player.index}>
+      <TracePanels lesson={lesson} steps={steps} index={player.shownIndex} quiz={player.quiz}>
         <PlayerControls stepCount={steps.length} {...player} />
       </TracePanels>
     </>

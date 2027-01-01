@@ -1,16 +1,21 @@
 # Predict, then see
 
-**Status:** plan, written 2027-01-01. Not built, waits for approval.
+**Status:** built on 2027-01-01, in 117 of 126 lessons.
+Not built yet: interview questions, and links to a step.
+
+**Without questions, on purpose:** reverse array, rotate array, palindrome, anagram, count bits, counting sort,
+subsets, permutations and invert tree. Their steps are always the same or plain to see, so there is nothing to decide.
 
 ## What the learner sees
 
 1. The lesson plays. Before an important step it pauses and asks: "4 and 2: what happens next?"
 2. Two to four large buttons: **Swap** or **Keep**.
 3. After the answer, the animation shows what really happens. The comment that explains it is the one we have today.
-4. A wrong answer is not punished: "Not quite. Watch why", and the step plays.
-5. At the end: "You predicted 3 of 4". Nothing is sent or compared with others.
+4. A wrong answer is not punished: "Not quite. The answer is: Keep", with the reason.
+5. At the end: "You predicted 3 of 4 right". Skipped questions do not count. Nothing is sent or compared with others.
 
-**Skip** goes on without an answer. A **Questions on / off** switch is kept in the browser, like the speed.
+**Skip** takes the place of **Next**, so tapping Next quickly never gives a wrong answer by accident. The box
+**Prediction mode** above the picture turns questions off, for people who only want to watch. The browser remembers it.
 
 ## Rules
 
@@ -36,7 +41,15 @@
 
 After that, in the same milestone: 3 interview questions for each lesson, and "copy link to this step".
 
-## Decision needed
+## Decided
 
-Should questions be on from the start? **Recommended: yes**, with a clear Skip. Learners rarely find a switch
-that is off.
+Questions are on from the start, with a clear Skip. Learners rarely find a switch that is off.
+
+## Adding questions to a lesson
+
+- System design: `ask` in the lesson's file, see [its guide](../content/system-design/README.md).
+- Most algorithms (`features/trace/lessons`): `ask(text, options, answer)` as the last argument of `step(...)`. Use
+  the same condition that decides the step, so the answer cannot be wrong.
+- Sorting: `askAbout` beside each algorithm, usually `askCompare`.
+
+The player shows at most 4 in one run. The tests check every answer against the steps, for many inputs.

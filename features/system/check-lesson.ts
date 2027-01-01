@@ -1,4 +1,5 @@
 import { fail, list, named, number, object, oneOf, text, tuple, type Check } from "../../lib/check.ts";
+import type { Question } from "../../lib/questions.ts";
 import type { SystemLesson } from "./system.ts";
 
 // A lesson as it is written in its file.
@@ -24,6 +25,12 @@ const partState: Check = (value, place) => {
 
 const names = list(text);
 
+const question: Check = (value, place) => {
+  object({ text, options: list(text, 2), answer: text })(value, place);
+  const { options, answer } = value as Question;
+  if (!options.includes(answer)) fail(place, "must have its answer among the options");
+};
+
 const change = object({}, {
   send: list(tuple([text, text, text, oneOf("bad", "lost")], 2)),
   state: named(partState),
@@ -37,6 +44,7 @@ const change = object({}, {
   notes: named(text),
   add: names,
   unlink: list(link),
+  ask: question,
 } satisfies Record<keyof NonNullable<SystemLesson["running"][number][2]>, Check>);
 
 const frames = list(tuple([text, text, change], 2), 1);

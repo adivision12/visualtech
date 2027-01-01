@@ -1,6 +1,18 @@
 import type { Note } from "../../lib/dsa-content.ts";
+import { ask, collectQuestions } from "../../lib/questions.ts";
 import { createStory } from "../../lib/story.ts";
 import { applyAction, createState, type State, type StructureContent, type StructureName } from "./structures.ts";
+
+// Each time a number is read or taken: which one is it?
+export const askWhichOne = (steps: State[]) =>
+  collectQuestions(
+    steps.map(({ touched, touchedLabel }, i) => {
+      if (!touched || touchedLabel === "added") return {};
+      const values = steps[i - 1].items.map(({ value }) => value);
+      const text = touchedLabel === "removed" ? "We take one number out. Which one leaves?" : "We peek. Which number do we see?";
+      return { ask: ask(text, [values[0], values[values.length >> 1], values[values.length - 1]], touched.value) };
+    }),
+  );
 
 export function createStructureStory(name: StructureName, { code, example, intro, ending }: StructureContent) {
   const empty: State = { ...createState(name, code), items: [], line: 0 };

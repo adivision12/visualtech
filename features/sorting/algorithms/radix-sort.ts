@@ -1,3 +1,4 @@
+import { ask, collectQuestions } from "../../../lib/questions.ts";
 import { findLine } from "../../../lib/find-line.ts";
 import { createRecorder } from "../recorder.ts";
 import type { Item, SortAlgorithm } from "../step";
@@ -65,4 +66,12 @@ export const radixSort: SortAlgorithm = {
     }
   },
   createSteps,
+  askAbout: (steps) =>
+    collectQuestions(
+      steps.map(({ items, active, variables: { place, digit } }) => {
+        if (digit == null || place == null) return {}; // not a step that reads a digit
+        const { value } = items[active[0]];
+        return { ask: ask(`Look at the ${placeNames[place]} digit of ${value}. Which bucket?`, [digit, ...[...String(value)].map(Number), 0].slice(0, 4), digit) };
+      }),
+    ),
 };

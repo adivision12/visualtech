@@ -35,7 +35,16 @@
     [
       "Answer the user",
       "Upload complete, we are processing it. The user can carry on.",
-      { "on": ["app"], "off": ["two"], "notes": { "app": "Done", "queue": "1 job" } }
+      {
+        "ask": {
+          "text": "The job is in the queue. Must the user wait for the video?",
+          "options": ["Yes", "No"],
+          "answer": "No"
+        },
+        "on": ["app"],
+        "off": ["two"],
+        "notes": { "app": "Done", "queue": "1 job" }
+      }
     ],
     [
       "A worker takes it",
@@ -51,6 +60,11 @@
       "A rush of uploads",
       "Many jobs arrive at once. The queue holds them, and nothing breaks.",
       {
+        "ask": {
+          "text": "50 uploads arrive at once. What happens to the jobs?",
+          "options": ["They wait", "They break"],
+          "answer": "They wait"
+        },
         "send": [["app", "queue", "2"], ["app", "queue", "3"], ["app", "queue", "4"], ["app", "queue", "5"]],
         "off": ["two"],
         "state": { "queue": { "queue": { "from": 2, "to": 51 } } },
@@ -74,6 +88,11 @@
       "Worker 1 crashes",
       "It never confirmed video 2, so the queue gives that job to someone else.",
       {
+        "ask": {
+          "text": "Worker 1 crashes before it confirms video 2. Who finishes it?",
+          "options": ["Nobody", "Worker 2"],
+          "answer": "Worker 2"
+        },
         "send": [["queue", "two", "2"]],
         "down": ["one"],
         "state": { "one": { "rows": [] }, "two": { "rows": ["Video 2"] } },

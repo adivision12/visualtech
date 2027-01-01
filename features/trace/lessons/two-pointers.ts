@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { lesson, number, numbers, text } from "../lesson.ts";
 
 export const twoPointers = {
@@ -14,7 +15,7 @@ export const twoPointers = {
           return [left, right];
         }
         const small = sum < target;
-        step(small ? "left++" : "right--", `${values[left]} + ${values[right]} = ${sum}, too ${small ? "small" : "big"}`, small ? "Move left to get a bigger number." : "Move right to get a smaller number.", rows({ active: [left, right] }), { target, sum });
+        step(small ? "left++" : "right--", `${values[left]} + ${values[right]} = ${sum}, too ${small ? "small" : "big"}`, small ? "Move left to get a bigger number." : "Move right to get a smaller number.", rows({ active: [left, right] }), { target, sum }, ask(`${values[left]} + ${values[right]} is ${sum} and we need ${target}. Which one moves?`, ["Left pointer", "Right pointer"], small ? "Left pointer" : "Right pointer"));
         if (small) left++;
         else right--;
       }
@@ -39,7 +40,7 @@ export const twoPointers = {
           bestPair = [left, right];
         }
         const moveLeft = heights[left] < heights[right];
-        step("best = Math.max", `${height} × ${right - left} = ${water}${better ? ", new best" : ""}`, `The ${heights[left] === heights[right] ? "walls are equal, so move the right one" : `${moveLeft ? "left" : "right"} wall is shorter, so move it`} next.`, [{ look: "bars" as const, cells: heights, active: [left, right], area: [left, right, height], pointers: { left, right } }], { height, width: right - left, best });
+        step("best = Math.max", `${height} × ${right - left} = ${water}${better ? ", new best" : ""}`, `The ${heights[left] === heights[right] ? "walls are equal, so move the right one" : `${moveLeft ? "left" : "right"} wall is shorter, so move it`} next.`, [{ look: "bars" as const, cells: heights, active: [left, right], area: [left, right, height], pointers: { left, right } }], { height, width: right - left, best }, heights[left] === heights[right] ? undefined : ask(`The walls are ${heights[left]} and ${heights[right]} high. Which one moves next?`, ["Left wall", "Right wall"], moveLeft ? "Left wall" : "Right wall"));
         if (moveLeft) left++;
         else right--;
       }
@@ -67,7 +68,7 @@ export const twoPointers = {
           const at = [i, left, right];
           const pointers = { i, left, right };
           if (sum === 0) triples.push([values[i], values[left], values[right]]);
-          step(sum < 0 ? "sum < 0" : sum > 0 ? "sum > 0" : "triples.push", `Sum is ${sum}`, sum < 0 ? "Too small, so move left." : sum > 0 ? "Too big, so move right." : "This is an answer. Move on to look for others.", [{ cells: values, [sum === 0 ? "done" : "active"]: at, pointers }, answers()], { sum });
+          step(sum < 0 ? "sum < 0" : sum > 0 ? "sum > 0" : "triples.push", `Sum is ${sum}`, sum < 0 ? "Too small, so move left." : sum > 0 ? "Too big, so move right." : "This is an answer. Move on to look for others.", [{ cells: values, [sum === 0 ? "done" : "active"]: at, pointers }, answers()], { sum }, ask(`${at.map((k) => (values[k] < 0 ? `(${values[k]})` : values[k])).join(" + ")} is ${sum}, and we need 0. What now?`, ["Left pointer", "Right pointer", "Save it"], sum < 0 ? "Left pointer" : sum > 0 ? "Right pointer" : "Save it"));
           if (sum < 0) left++;
           else if (sum > 0) right--;
           else {
@@ -96,14 +97,14 @@ export const twoPointers = {
           [values[low], values[mid]] = [values[mid], values[low]];
           low++;
           mid++;
-          step("[values[low], values[mid]]", "0 goes to the front", "The zone of 0s grows by one.", [{ cells: values, active: [at], done: done(), pointers: { mid: at } }], { low, mid, high });
+          step("[values[low], values[mid]]", "0 goes to the front", "The zone of 0s grows by one.", [{ cells: values, active: [at], done: done(), pointers: { mid: at } }], { low, mid, high }, ask(`Next is ${value}. Where does it go?`, ["To the front", "It stays", "To the back"], "To the front"));
         } else if (value === 1) {
           mid++;
-          step("values[mid] === 1", "1 stays", "It belongs in the middle, so look at the next one.", [{ cells: values, active: [at], done: done(), pointers: { mid: at } }], { low, mid, high });
+          step("values[mid] === 1", "1 stays", "It belongs in the middle, so look at the next one.", [{ cells: values, active: [at], done: done(), pointers: { mid: at } }], { low, mid, high }, ask(`Next is ${value}. Where does it go?`, ["To the front", "It stays", "To the back"], "It stays"));
         } else {
           [values[mid], values[high]] = [values[high], values[mid]];
           high--;
-          step("[values[mid], values[high]]", "2 goes to the back", "The zone of 2s grows by one. Check what came back in its place.", [{ cells: values, active: high >= at ? [at] : [], done: done(), pointers: { mid: at } }], { low, mid, high });
+          step("[values[mid], values[high]]", "2 goes to the back", "The zone of 2s grows by one. Check what came back in its place.", [{ cells: values, active: high >= at ? [at] : [], done: done(), pointers: { mid: at } }], { low, mid, high }, ask(`Next is ${value}. Where does it go?`, ["To the front", "It stays", "To the back"], "To the back"));
         }
       }
       step("return values", "Sorted", "The zones have met, so nothing is left to check.", [{ cells: values, done: values.map((_, i) => i) }], { low, mid, high });
@@ -127,13 +128,14 @@ export const twoPointers = {
       while (left < right) {
         const fromLeft = heights[left] < heights[right];
         const at = fromLeft ? left : right;
+        const tallest = fromLeft ? leftMax : rightMax;
         if (fromLeft) leftMax = Math.max(leftMax, heights[at]);
         else rightMax = Math.max(rightMax, heights[at]);
         const level = fromLeft ? leftMax : rightMax;
         const added = level - heights[at];
         above[at] = added;
         water += added;
-        step(fromLeft ? "water += leftMax" : "water += rightMax", added ? `${level} - ${heights[at]} = ${added} water` : "No water here", added ? `The tallest wall on this side is ${level}, so water fills up to there.` : "This is the tallest wall on its side so far.", rows([at], { left, right }), { leftMax, rightMax, water });
+        step(fromLeft ? "water += leftMax" : "water += rightMax", added ? `${level} - ${heights[at]} = ${added} water` : "No water here", added ? `The tallest wall on this side is ${level}, so water fills up to there.` : "This is the tallest wall on its side so far.", rows([at], { left, right }), { leftMax, rightMax, water }, ask(`The ${fromLeft ? "left" : "right"} wall is ${heights[at]} high. The tallest before it was ${tallest}. How much water stands here?`, [added, tallest, heights[at]], added));
         if (fromLeft) left++;
         else right--;
       }
@@ -163,7 +165,7 @@ export const slidingWindow = {
           best = sum;
           bestEnd = end;
         }
-        step("sum += values[end]", `${old} + ${values[end]} - ${values[end - size]} = ${sum}`, `${values[end]} enters and ${values[end - size]} leaves. ${better ? "This is a new best." : `The best is still ${best}.`}`, [{ cells: values, range: [end - size + 1, end], active: [end] }], { sum, best });
+        step("sum += values[end]", `${old} + ${values[end]} - ${values[end - size]} = ${sum}`, `${values[end]} enters and ${values[end - size]} leaves. ${better ? "This is a new best." : `The best is still ${best}.`}`, [{ cells: values, range: [end - size + 1, end], active: [end] }], { sum, best }, ask(`The sum is ${old}. ${values[end]} enters and ${values[end - size]} leaves. What is it now?`, [sum, old + values[end], old - values[end - size]], sum));
       }
       step("return best", `The best is ${best}`, "Every window was seen once.", [{ cells: values, done: span(bestEnd) }], { best });
       return best;
@@ -189,7 +191,7 @@ export const slidingWindow = {
           best = length;
           bestAt = [start, end];
         }
-        step(repeated ? "start = lastSeen" : "best = Math.max", repeated ? `${letter} repeats` : `Add ${letter}`, repeated ? `It was at index ${old}, so the window now starts at ${start}.` : `The window has ${length} different letter${length === 1 ? "" : "s"}.`, [{ cells, range: [start, end], active: [end], pointers: { start, end } }, seen()], { start, end, best });
+        step(repeated ? "start = lastSeen" : "best = Math.max", repeated ? `${letter} repeats` : `Add ${letter}`, repeated ? `It was at index ${old}, so the window now starts at ${start}.` : `The window has ${length} different letter${length === 1 ? "" : "s"}.`, [{ cells, range: [start, end], active: [end], pointers: { start, end } }, seen()], { start, end, best }, ask(`Next is ${letter}. Must the window drop letters first?`, ["Yes", "No"], repeated ? "Yes" : "No"));
       });
       step("return best", `The longest is ${best}`, `One such part is "${word.slice(bestAt[0], bestAt[1] + 1)}".`, [{ cells, done: cells.map((_, i) => i).slice(bestAt[0], bestAt[1] + 1) }, seen()], { best });
       return best;
@@ -206,7 +208,7 @@ export const slidingWindow = {
       const show = () => (best === Infinity ? null : best);
       for (let end = 0; end < values.length; end++) {
         sum += values[end];
-        step("sum += values[end]", `Add ${values[end]}, sum ${sum}`, sum >= target ? "That is enough, so try to make it shorter." : `Still below ${target}, so keep growing.`, [{ cells: values, active: [end], range: [start, end], pointers: { start, end } }], { target, sum, best: show() });
+        step("sum += values[end]", `Add ${values[end]}, sum ${sum}`, sum >= target ? "That is enough, so try to make it shorter." : `Still below ${target}, so keep growing.`, [{ cells: values, active: [end], range: [start, end], pointers: { start, end } }], { target, sum, best: show() }, end === 0 ? undefined : ask(`The sum is ${sum - values[end]} and we need ${target}. What now?`, ["Add next", "Drop first"], "Add next"));
         while (sum >= target) {
           if (end - start + 1 < best) {
             best = end - start + 1;
@@ -215,7 +217,7 @@ export const slidingWindow = {
           const out = values[start];
           sum -= out;
           start++;
-          step("sum -= values[start]", `Drop ${out}, sum ${sum}`, `That window worked. The shortest so far has ${best}.`, [{ cells: values, active: [start - 1], range: [start, end], pointers: { end } }], { target, sum, best: show() });
+          step("sum -= values[start]", `Drop ${out}, sum ${sum}`, `That window worked. The shortest so far has ${best}.`, [{ cells: values, active: [start - 1], range: [start, end], pointers: { end } }], { target, sum, best: show() }, ask(`The sum is ${sum + out} and we need ${target}. What now?`, ["Add next", "Drop first"], "Drop first"));
         }
       }
       step("return best === Infinity", best === Infinity ? "Not possible" : `The shortest has ${best}`, best === Infinity ? `Even all numbers together stay below ${target}, so the answer is 0.` : `The green numbers add up to at least ${target}.`, [{ cells: values, done: bestAt }], { target, best: show() });

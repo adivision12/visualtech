@@ -34,12 +34,25 @@
     [
       "Not there yet",
       "The CDN fetches it from your server once.",
-      { "send": [["edge", "origin", "logo.png?"]], "notes": { "edge": "Missing", "origin": "Far away" } }
+      {
+        "ask": {
+          "text": "Mumbai does not have logo.png yet. Who is asked?",
+          "options": ["Neighbour", "Server in US"],
+          "answer": "Server in US"
+        },
+        "send": [["edge", "origin", "logo.png?"]],
+        "notes": { "edge": "Missing", "origin": "Far away" }
+      }
     ],
     [
       "Keep a copy",
       "It stays in Mumbai from now on.",
       {
+        "ask": {
+          "text": "The file reaches Mumbai. What does the CDN do with it?",
+          "options": ["Keep a copy", "Only pass on"],
+          "answer": "Keep a copy"
+        },
         "send": [["origin", "edge", "logo.png"]],
         "state": { "edge": { "rows": ["logo.png"] } },
         "notes": { "edge": "Copy kept" }
@@ -58,6 +71,11 @@
       "A neighbour asks",
       "The file is already nearby, so the answer is quick. Your server does nothing.",
       {
+        "ask": {
+          "text": "A neighbour in India wants the same file. Where does it come from?",
+          "options": ["The US", "Mumbai"],
+          "answer": "Mumbai"
+        },
         "send": [["other", "edge", "logo.png?"], ["edge", "other", "logo.png"]],
         "off": ["origin"],
         "state": { "other": { "rows": ["logo.png"] } },

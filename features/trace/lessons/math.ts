@@ -1,3 +1,4 @@
+import { ask } from "../../../lib/questions.ts";
 import { lesson, number, numbers } from "../lesson.ts";
 
 const bits = (value: number, width: number) => [...value.toString(2).padStart(width, "0")];
@@ -9,7 +10,7 @@ export const math = {
       step("function gcd", `Start with ${a} and ${b}`, "Keep dividing until nothing is left over.", [{ hideIndexes: true, cells: [a, b], pointers: { a: 0, b: 1 } }], { a, b });
       while (b !== 0) {
         const rest = a % b;
-        step("const rest", `${a} ÷ ${b} leaves ${rest}`, `${b} fits ${Math.floor(a / b)} time${Math.floor(a / b) === 1 ? "" : "s"} into ${a}.`, [{ hideIndexes: true, cells: [a, b], active: [0, 1], pointers: { a: 0, b: 1 } }], { a, b, rest });
+        step("const rest", `${a} ÷ ${b} leaves ${rest}`, `${b} fits ${Math.floor(a / b)} time${Math.floor(a / b) === 1 ? "" : "s"} into ${a}.`, [{ hideIndexes: true, cells: [a, b], active: [0, 1], pointers: { a: 0, b: 1 } }], { a, b, rest }, ask(`Divide ${a} by ${b}. How much is left over?`, [rest, rest + 1, Math.floor(a / b)], rest));
         a = b;
         b = rest;
         step("b = rest", `Now ${a} and ${b}`, b === 0 ? "Nothing is left over, so we can stop." : "The same question, with smaller numbers.", [{ hideIndexes: true, cells: [a, b], pointers: { a: 0, b: 1 } }], { a, b, rest });
@@ -38,7 +39,7 @@ export const math = {
           crossed.add(m);
           now.push(m);
         }
-        if (now.length) step("isPrime[m] = false", `${n} is prime`, `Cross out its multiples from ${n * n} onwards.`, show(now), { n });
+        if (now.length) step("isPrime[m] = false", `${n} is prime`, `Cross out its multiples from ${n * n} onwards.`, show(now), { n }, n === 2 ? undefined : ask("What is the next prime?", [n - 1, n, n + 1], n));
         else rest = [...rest, n];
       }
       if (rest.length) step("primes.push(n)", "The rest are prime", `The square of ${rest[0]} is past ${limit}, so nothing more can be crossed out.`, show([]), { n: rest.at(-1)! });
@@ -54,13 +55,15 @@ export const math = {
       const show = (active: number[] = []) => [{ hideIndexes: true, cells: [result, base, exponent], active, pointers: { result: 0, base: 1, exponent: 2 } }];
       step("let result", "Result starts at 1", "Multiplying by 1 changes nothing.", show(), { result, base, exponent });
       while (exponent > 0) {
-        if (exponent % 2 === 1) {
+        const isOdd = exponent % 2 === 1;
+        if (isOdd) {
           result *= base;
-          step("result *= base", `Result is ${result}`, `The exponent ${exponent} is odd, so use one base now.`, show([0]), { result, base, exponent });
+          step("result *= base", `Result is ${result}`, `The exponent ${exponent} is odd, so use one base now.`, show([0]), { result, base, exponent }, ask(`The exponent is ${exponent}. What comes first?`, ["Use one base", "Square base"], "Use one base"));
         }
+        const half = exponent;
         base *= base;
         exponent = Math.floor(exponent / 2);
-        step("exponent = Math.floor", `Square the base: ${base}`, `Half as many are needed now, so the exponent becomes ${exponent}.`, show([1, 2]), { result, base, exponent });
+        step("exponent = Math.floor", `Square the base: ${base}`, `Half as many are needed now, so the exponent becomes ${exponent}.`, show([1, 2]), { result, base, exponent }, isOdd ? undefined : ask(`The exponent is ${half}. What comes first?`, ["Use one base", "Square base"], "Square base"));
       }
       step("return result", `The answer is ${result}`, "The exponent reached 0, so nothing is left to multiply.", [{ ...show()[0], done: [0] }], { result, base, exponent });
       return result;
@@ -107,7 +110,7 @@ export const math = {
       values.forEach((value, i) => {
         const before = result;
         result ^= value;
-        step("result ^ value", `${before} ^ ${value} = ${result}`, "Bits that differ become 1. Bits that match become 0.", rows(value, i), { value, result });
+        step("result ^ value", `${before} ^ ${value} = ${result}`, "Bits that differ become 1. Bits that match become 0.", rows(value, i), { value, result }, ask(`What is ${before} ^ ${value}? Bits that differ become 1.`, [result, before + value, Math.abs(before - value)], result));
       });
       step("return result", `${result} has no pair`, "Every other number cancelled itself out.", rows(null), { result });
       return result;

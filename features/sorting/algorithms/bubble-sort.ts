@@ -1,4 +1,5 @@
 import { findLine } from "../../../lib/find-line.ts";
+import { askCompare } from "../ask-compare.ts";
 import { createRecorder } from "../recorder.ts";
 import type { SortAlgorithm } from "../step";
 
@@ -70,4 +71,7 @@ function createSteps(values: number[], code: string[]) {
   return finish(findLine(code, "return values"));
 }
 
-export const bubbleSort: SortAlgorithm = { createSteps };
+export const bubbleSort: SortAlgorithm = {
+  createSteps,
+  askAbout: askCompare((left, right) => `${left} is left of ${right}.`, ["Swap", "Keep"]),
+};
