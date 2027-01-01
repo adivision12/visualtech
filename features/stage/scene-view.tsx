@@ -153,7 +153,7 @@ export function SceneView({ layout, previous, blocks, previousBlocks, bubble, st
       </svg>
       {bubble && (
         <div aria-hidden="true" className={`${glide} z-4 flex items-end justify-center`} style={{ ...at(layout.bubble), width: layout.bubble.width, height: layout.bubble.height }}>
-          <p key={bubble} className="pop rounded-2xl bg-stage-ink px-4 py-2 text-center text-lg leading-tight font-bold text-balance text-stage tabular-nums">
+          <p key={bubble} className="pop rounded-xl bg-stage-ink px-4 py-2 text-center text-lg leading-tight font-bold text-balance text-stage tabular-nums">
             {bubble}
           </p>
         </div>
@@ -165,7 +165,7 @@ export function SceneView({ layout, previous, blocks, previousBlocks, bubble, st
 function shapeOf(look: Row["look"]) {
   if (look === "bars") return "piece bar";
   if (look === "pegs") return "piece rounded-full!";
-  if (look === "nodes") return "piece rounded-2xl!";
+  if (look === "nodes") return "piece rounded-lg!";
   if (look === "graph") return "piece rounded-full!";
   return "piece";
 }

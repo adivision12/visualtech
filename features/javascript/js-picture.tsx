@@ -121,7 +121,7 @@ function Area({ name, title = areaTitles[name], box, isActive = false }: { name:
   return (
     <div
       aria-hidden="true"
-      className={`absolute top-0 left-0 rounded-2xl border-2 px-3 pt-1 transition-colors ${
+      className={`absolute top-0 left-0 rounded-xl border-2 px-3 pt-1 transition-colors ${
         name === "console" ? "border-transparent bg-stage-deep" : isActive ? "border-active bg-active/10" : "border-stage-line/50 bg-stage-deep/45"
       }`}
       style={at(box)}
@@ -216,8 +216,8 @@ function BoxCard({ box: { kind, title, rows, cells, look }, isTight, touched, st
   const style = isNames
     ? `border-2 bg-stage-deep ${look === "active" ? "border-active" : look === "kept" ? "border-done" : "border-stage-line"}`
     : look === "active"
-      ? "piece-active shadow-[0_4px_0_var(--edge)]"
-      : "piece-idle shadow-[0_4px_0_var(--edge)]";
+      ? "piece-active"
+      : "piece-idle";
   return (
     <div className={`relative size-full rounded-xl transition-colors ${style}`}>
       <p className={`absolute top-1 left-2 leading-6 ${isNames ? (look === "active" ? "text-active" : look === "kept" ? "text-done" : "text-stage-muted") : ""} ${kind === "object" || title === "program" ? "text-xs font-semibold sm:text-sm" : `${code} ${title.length > 12 ? "text-[0.6875rem]!" : "text-xs!"} font-bold sm:text-sm!`}`}>
@@ -244,7 +244,7 @@ function BoxCard({ box: { kind, title, rows, cells, look }, isTight, touched, st
               {value.text}
             </span>
           ) : (
-            <span className={`size-2 rounded-full ${name === "this" ? "bg-active" : isNames ? "bg-pointer" : "bg-[#4a86b8]"}`} />
+            <span className={`size-2 rounded-full ${name === "this" ? "bg-active" : isNames ? "bg-pointer" : "bg-[#8e76c4]"}`} />
           )}
         </div>
       ))}
@@ -359,7 +359,7 @@ function PagePicture({ steps, index, width }: JsPictureProps) {
       })}
       {active && (
         <div aria-hidden="true" className={`${glide} z-3`} style={{ transform: `translate(${spot(active).x - 10}px, ${spot(active).y - 11}px)` }}>
-          <span className="flex h-6 items-center rounded-full bg-active px-2 text-xs font-bold text-on-piece shadow-[0_3px_0_var(--edge)]">click</span>
+          <span className="flex h-6 items-center rounded-full bg-active px-2 text-xs font-bold text-on-piece">click</span>
         </div>
       )}
       <svg key={index} aria-hidden="true" className="pointer-events-none absolute inset-0 z-2 overflow-visible" width={width} height={layout.height}>

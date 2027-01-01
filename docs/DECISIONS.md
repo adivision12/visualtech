@@ -146,3 +146,15 @@ entry when a choice would be hard to guess from the code. Copy this format:
 - **How:** the browser saves, for each finished lesson, how often it was revised and the day it was last seen. The older
   format, a list without days, is still read. Those lessons are due at once, at most 5 shown at a time.
 - **Cost:** progress stays on one device, and is lost when the browser's data is deleted.
+
+## 2027-01-01: Pages about the product, and dummy data
+
+- **Decision:** each subject has a page that says why, for whom and how, before its levels. The texts are in `lib/landing.ts`.
+- **Dummy data:** missing links and facts are in `lib/to-update.ts` and [left to update](LEFT_TO_UPDATE.md). The footer leaves out an empty link.
+- **Why:** a wrong link or an invented number costs more trust than an empty place.
+
+## 2027-01-01: One brand colour
+
+- **Decision:** white pages, navy text, cobalt for actions. No colour for each subject, and no character with a face.
+- **Why:** three bright colours looked like a game. Professional platforms use one colour, so the lesson gets the attention.
+- **Cost:** subjects are told apart by name and icon only.

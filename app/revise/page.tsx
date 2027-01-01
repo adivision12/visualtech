@@ -11,8 +11,8 @@ export const metadata = pageMetadata({
 export default function RevisePage() {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
-      <h1 className="text-5xl font-bold text-balance sm:text-6xl">Revise today</h1>
-      <p className="mt-4 max-w-[60ch] text-xl text-muted">
+      <h1 className="text-4xl font-semibold text-balance sm:text-5xl">Revise today</h1>
+      <p className="mt-4 max-w-[60ch] text-lg text-muted">
         Finished lessons come back after 1, 3, 7 and 21 days. Open one, think before each step, and say whether you remember it.
       </p>
       <Revision lessons={lessonLinks} />

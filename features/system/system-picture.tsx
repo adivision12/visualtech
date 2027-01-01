@@ -52,7 +52,7 @@ export function SystemPicture({ parts, links, ring, width, displays = {}, step =
         return (
           <div key={name} className={`absolute ${add.includes(name) ? "arrive" : ""}`} style={box(name)}>
             <div className={`machine relative size-full ${big.includes(name) ? "scale-112" : ""}`} style={{ "--late": late } as CSSProperties}>
-              <div key={isDown ? "down" : isHot ? `hot ${stepKey}` : "well"} className={`piece late flex-col rounded-2xl! p-1 ${look} ${isDown || isHot ? "shake" : ""}`}>
+              <div key={isDown ? "down" : isHot ? `hot ${stepKey}` : "well"} className={`piece late flex-col rounded-lg! p-1 ${look} ${isDown || isHot ? "shake" : ""}`}>
                 <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1">
                   <PartIcon label={part.label} isBusy={isBusy} />
                   <span className="text-xs sm:text-base sm:leading-tight">{part.label}</span>

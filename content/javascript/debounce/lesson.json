@@ -13,7 +13,7 @@
   ],
   "intro": [
     ["Like a lift door", "Each time somebody walks in, the door waits again. It closes when nobody comes any more."],
-    ["How to read the picture", "Time goes from left to right. Blue: a key is pressed. Each bar is one timer."]
+    ["How to read the picture", "Time goes from left to right. Purple: a key is pressed. Each bar is one timer."]
   ],
   "ending": [
     ["Three keys, one search", "Two timers were stopped before their end. Only the last one could finish."]

@@ -13,9 +13,11 @@ Noted 2027-01-01. Ready: 97 DSA lessons, each in JavaScript, Python, Java and C+
 3. **JavaScript:** 35 lessons are ready, from values and references to the event loop. [The plan](JAVASCRIPT_PLAN.md).
 4. **Paths and revision:** done. Four paths (`lib/paths.ts`) and "Revise today" (`lib/progress.ts`).
    Left for later: two sorting algorithms that race on the same numbers.
-5. **React.**
-6. **AI, small and optional.**
-7. **What people open most**, or the lessons that are planned already: distributed systems and data at scale (15),
+5. **A real product, not only lessons:** new home page, subject pages, roadmap and theme. [The design](DESIGN.md).
+   Some content is still dummy: [left to update](LEFT_TO_UPDATE.md).
+6. **React.** Not now. The order of the other subjects is in `lib/coming.ts`.
+7. **AI, small and optional.**
+8. **What people open most**, or the lessons that are planned already: distributed systems and data at scale (15),
    case studies (8), trees and graphs (22), dynamic programming (8).
 
 ## Later

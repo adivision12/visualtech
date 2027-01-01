@@ -4,7 +4,7 @@
 export default function LessonError() {
   return (
     <div role="alert" className="max-w-[60ch]">
-      <h1 className="text-4xl font-bold tracking-tight">This lesson could not load</h1>
+      <h1 className="text-4xl font-semibold tracking-tight">This lesson could not load</h1>
       <p className="mt-3 text-lg text-muted">Check your connection, then reload.</p>
       <button
         type="button"

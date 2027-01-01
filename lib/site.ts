@@ -7,24 +7,23 @@ type Env = Record<string, string | undefined>;
 export function readSite(env: Env) {
   const host = env.VERCEL_PROJECT_PRODUCTION_URL;
   const { VERCEL_GIT_REPO_OWNER: owner, VERCEL_GIT_REPO_SLUG: repository } = env;
-  const code = owner && repository ? `https://github.com/${owner}/${repository}` : undefined;
+  const code = owner && repository ? `https://github.com/${owner}/${repository}` : "https://github.com/adivision12/visualtech";
   return {
     name: "VisualTech",
     url: env.SITE_URL || (host ? `https://${host}` : "http://localhost:3000"),
     code,
-    feedback: env.FEEDBACK_URL || (code && `${code}/issues/new`),
+    feedback: env.FEEDBACK_URL || `${code}/issues/new`,
   };
 }
 
 export const site = readSite(process.env);
 
 // Where to report a problem. On GitHub, the page is already filled in.
-export function feedbackLink({ feedback, url }: Pick<typeof site, "feedback" | "url">, page: { title: string; path: string }) {
-  if (!feedback) return undefined;
+export function feedbackLink({ feedback, url }: Pick<typeof site, "feedback" | "url">, page: { title: string; path: string; question?: string }) {
   const link = new URL(feedback);
   if (link.hostname === "github.com") {
     link.searchParams.set("title", `${page.title}: `);
-    link.searchParams.set("body", `Page: ${new URL(page.path, url)}\n\nWhat is wrong or hard to understand?\n`);
+    link.searchParams.set("body", `Page: ${new URL(page.path, url)}\n\n${page.question ?? "What is wrong or hard to understand?"}\n`);
   }
   return link.href;
 }

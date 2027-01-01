@@ -8,7 +8,7 @@ export type Row = {
   title?: string;
   cells: Cell[];
   ids?: number[]; // which block is which, when the lesson already knows
-  active?: number[]; // yellow
+  active?: number[]; // blue
   done?: number[]; // green
   range?: [number, number]; // a frame around these, the others are faded
   pointers?: Record<string, number>; // named arrows under blocks
@@ -23,7 +23,7 @@ export type Row = {
   out?: number[]; // faded
   focus?: number[]; // what the bubble points at, when it is not the marked blocks
   // For rows and tables that fill up: the blocks the active one was worked out from.
-  // They turn blue, and an arrow leads from each to the active block.
+  // They turn purple, and an arrow leads from each to the active block.
   from?: number[];
   names?: { rows: string[]; columns: string[] }; // written beside a board
   // For graphs and trees: where each node stands, in columns and levels.

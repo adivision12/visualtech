@@ -36,12 +36,12 @@ export function Revision({ lessons }: { lessons: Record<string, LessonLink> }) {
         </Note>
       ) : (
         <section className="mt-10">
-          <h2 className="text-3xl font-bold">
+          <h2 className="text-3xl font-semibold">
             Today: {today.length} {today.length === 1 ? "lesson" : "lessons"}
           </h2>
           <ul className="mt-5 space-y-4">
             {today.slice(0, MOST).map(({ slug, last }) => (
-              <li key={slug} className="grid gap-x-8 gap-y-4 rounded-2xl bg-surface p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+              <li key={slug} className="grid gap-x-8 gap-y-4 card p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
                 <div>
                   <Link href={lessons[slug].href} className="text-xl font-semibold underline decoration-line decoration-2 underline-offset-4 hover:decoration-accent">
                     {lessons[slug].title}
@@ -67,8 +67,8 @@ export function Revision({ lessons }: { lessons: Record<string, LessonLink> }) {
       )}
       {later.length > 0 && (
         <section className="mt-12">
-          <h2 className="text-3xl font-bold">Coming back later</h2>
-          <ul className="mt-4 divide-y-2 divide-line">
+          <h2 className="text-3xl font-semibold">Coming back later</h2>
+          <ul className="mt-4 divide-y divide-line">
             {later.map(({ slug, due }) => (
               <li key={slug} className="flex justify-between gap-4 py-3 text-lg">
                 <Link href={lessons[slug].href} className="font-medium underline-offset-4 hover:underline">
@@ -86,8 +86,8 @@ export function Revision({ lessons }: { lessons: Record<string, LessonLink> }) {
 
 function Note({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-10 rounded-2xl bg-surface p-6">
-      <h2 className="text-2xl font-bold">{title}</h2>
+    <section className="card mt-10 p-6">
+      <h2 className="text-2xl font-semibold">{title}</h2>
       <p className="mt-2 text-lg text-muted">{children}</p>
       <Link href="/paths" className="button mt-5">
         Choose a path

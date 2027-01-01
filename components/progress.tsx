@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { LessonLink } from "@/lib/paths";
 import { toggleFinished, useFinished } from "@/lib/progress";
 
 // A tick beside the title of a finished lesson.
@@ -51,5 +52,19 @@ export function FinishButton({ slug }: { slug: string }) {
         )}
       </p>
     </div>
+  );
+}
+
+type ContinueLinkProps = { lessons: LessonLink[]; startHref: string; startLabel: string };
+
+// The first step for newcomers, and the next open lesson for everyone else.
+export function ContinueLink({ lessons, startHref, startLabel }: ContinueLinkProps) {
+  const finished = useFinished();
+  const hasStarted = lessons.some(({ slug }) => finished.has(slug));
+  const next = hasStarted ? lessons.find(({ slug }) => !finished.has(slug)) : undefined;
+  return (
+    <Link href={next?.href ?? startHref} className="button button-main h-auto! min-h-11 max-w-full py-2 text-center whitespace-normal!">
+      {next ? `Continue: ${next.title}` : startLabel}
+    </Link>
   );
 }

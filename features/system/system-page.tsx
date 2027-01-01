@@ -20,12 +20,12 @@ function SystemFront(lesson: SystemLesson) {
   const { parts, ring, ideas, tradeoffs } = lesson;
   return (
     <div className="mt-6 grid items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-      <div className="stage-floor min-w-0 rounded-3xl p-5 sm:p-8">
+      <div className="stage-floor min-w-0 rounded-xl p-5 sm:p-8">
         <SystemDiagram parts={parts} links={finalLinks(lesson)} ring={ring} />
       </div>
       <div className="flex flex-col gap-8">
         <section>
-          <h2 className="text-2xl font-bold">Key ideas</h2>
+          <h2 className="text-2xl font-semibold">Key ideas</h2>
           <ul className="mt-3 list-disc space-y-2 pl-6 text-lg marker:text-muted">
             {ideas.map((idea) => (
               <li key={idea} className="pl-1">
@@ -35,7 +35,7 @@ function SystemFront(lesson: SystemLesson) {
           </ul>
         </section>
         <section>
-          <h2 className="text-2xl font-bold">What to weigh up</h2>
+          <h2 className="text-2xl font-semibold">What to weigh up</h2>
           <dl className="mt-3 space-y-4">
             {tradeoffs.map(([label, text]) => (
               <div key={label}>

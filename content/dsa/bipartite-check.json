@@ -1,6 +1,6 @@
 {
   "how": [
-    "Put the first node in team yellow.",
+    "Put the first node in team blue.",
     "Put all its neighbours in the other team, green.",
     "Carry on from each neighbour in the same way.",
     "If two neighbours end up in the same team, it cannot be done."

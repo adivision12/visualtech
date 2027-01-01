@@ -51,10 +51,10 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
       aria-labelledby="search-title"
       onClose={onClose}
       onClick={handleClick}
-      className="mx-auto mt-4 mb-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl flex-col overflow-hidden rounded-3xl bg-surface text-ink open:flex sm:mt-20 sm:max-h-[calc(100dvh-10rem)]"
+      className="mx-auto mt-4 mb-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl flex-col overflow-hidden rounded-xl bg-surface text-ink open:flex sm:mt-20 sm:max-h-[calc(100dvh-10rem)]"
     >
       <div className="px-5 pt-5 sm:px-7">
-        <h1 id="search-title" className="text-2xl font-bold">
+        <h1 id="search-title" className="text-2xl font-semibold">
           Search lessons
         </h1>
         <form onSubmit={handleSubmit} role="search" className="mt-3 flex gap-3">
@@ -66,7 +66,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
             enterKeyHint="go"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="h-12 min-w-0 flex-1 rounded-xl border-2 border-line bg-canvas px-4 text-lg"
+            className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-canvas px-4 text-lg"
           />
           <button
             type="button"

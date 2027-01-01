@@ -11,5 +11,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...readyLessons(level).map((lesson) => `/${slug}/${level.slug}/${lesson.slug}`),
     ]),
   ]);
-  return ["/", "/about", "/paths", "/revise", ...learningPaths.map(({ slug }) => `/paths/${slug}`), ...paths].map((path) => ({ url: new URL(path, site.url).href }));
+  return ["/", "/about", "/roadmap", "/privacy", "/paths", "/revise", ...learningPaths.map(({ slug }) => `/paths/${slug}`), ...paths].map((path) => ({ url: new URL(path, site.url).href }));
 }

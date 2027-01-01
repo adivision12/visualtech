@@ -17,16 +17,23 @@ export default async function PathPage({ params }: PageProps<"/paths/[path]">) {
   const path = findPath((await params).path)!;
   const lessons = slugsOf(path).map((slug) => lessonLinks[slug]);
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-6 sm:px-8 sm:py-10">
-      <Breadcrumbs links={[{ name: "Learning paths", href: "/paths" }]} />
-      <h1 className="text-5xl font-bold text-balance sm:text-6xl">{path.name}</h1>
-      <p className="mt-4 max-w-[60ch] text-xl text-muted">{path.about}</p>
-      <div className="mt-8 rounded-3xl bg-surface p-6">
-        <p className="text-lg">
-          <strong>For you if:</strong> {path.forWhom}
+    <main className="flex-1">
+      <header className="border-b border-line bg-soft">
+        <div className="mx-auto w-full max-w-4xl px-5 pt-5 pb-10 sm:px-8">
+          <div>
+            <Breadcrumbs links={[{ name: "Learning paths", href: "/paths" }]} />
+            <h1 className="text-4xl font-semibold sm:text-5xl">{path.name}</h1>
+            <p className="mt-4 max-w-[52ch] text-lg text-muted">{path.about}</p>
+          </div>
+        </div>
+      </header>
+      <div className="mx-auto w-full max-w-4xl px-5 pb-20 sm:px-8">
+      <div className="card mt-8 p-6">
+        <p>
+          <strong className="font-semibold">For you if:</strong> {path.forWhom}
         </p>
-        <p className="mt-1 mb-5 text-lg">
-          <strong>Time:</strong> {path.time}
+        <p className="mt-1 mb-5">
+          <strong className="font-semibold">Time:</strong> {path.time}
         </p>
         <PathBar lessons={lessons} />
         <div className="mt-6">
@@ -34,6 +41,7 @@ export default async function PathPage({ params }: PageProps<"/paths/[path]">) {
         </div>
       </div>
       <PathMap path={path.slug} lessons={lessons} parts={path.parts} />
+      </div>
     </main>
   );
 }

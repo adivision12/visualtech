@@ -13,7 +13,7 @@
   ],
   "intro": [
     ["A function with a memory", "A function can use names from outside. It keeps them, even when the outer call has ended."],
-    ["How to read the arrows", "Blue: a name points to a function. Green: a function remembers a box."]
+    ["How to read the arrows", "Purple: a name points to a function. Green: a function remembers a box."]
   ],
   "ending": [
     ["One call, one box", "a and b came from two calls, so each has its own count. That is why b starts again at 1."]

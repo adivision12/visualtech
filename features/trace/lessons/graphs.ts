@@ -121,13 +121,13 @@ export const graphs = {
     run({ graph }, step) {
       const neighbours = toNeighbours(graph);
       const team = neighbours.map((): number | null => null);
-      const teamName = (node: number) => (team[node] === 0 ? "yellow" : "green");
+      const teamName = (node: number) => (team[node] === 0 ? "blue" : "green");
       const membersOf = (which: number) => team.flatMap((value, node) => (value === which ? [node] : []));
       const show = (focus: number[], path: number[][] = []) => [graphRow(graph, { active: membersOf(0), done: membersOf(1), focus, path })];
       for (let start = 0; start < neighbours.length; start++) {
         if (team[start] !== null) continue;
         team[start] = 0;
-        step("team[start] = 0", `${start} goes to team yellow`, start === 0 ? "The first team is a free choice." : "Nothing connects it to the others so far, so the choice is free.", show([start]), { start });
+        step("team[start] = 0", `${start} goes to team blue`, start === 0 ? "The first team is a free choice." : "Nothing connects it to the others so far, so the choice is free.", show([start]), { start });
         const queue = [start];
         while (queue.length > 0) {
           const node = queue.shift()!;
@@ -145,7 +145,7 @@ export const graphs = {
             team[next] = 1 - team[node]!;
             queue.push(next);
           }
-          step("team[next] = 1 - team[node]", `${names(fresh)} ${fresh.length === 1 ? "goes" : "go"} to team ${teamName(fresh[0])}`, `${node} is ${teamName(node)}, so its neighbours cannot be.`, show(fresh, fresh.map((next) => [node, next])), { node }, ask(`${node} is ${teamName(node)}. Which team for ${names(fresh)}?`, ["Yellow", "Green"], teamName(node) === "yellow" ? "Green" : "Yellow"));
+          step("team[next] = 1 - team[node]", `${names(fresh)} ${fresh.length === 1 ? "goes" : "go"} to team ${teamName(fresh[0])}`, `${node} is ${teamName(node)}, so its neighbours cannot be.`, show(fresh, fresh.map((next) => [node, next])), { node }, ask(`${node} is ${teamName(node)}. Which team for ${names(fresh)}?`, ["Blue", "Green"], teamName(node) === "blue" ? "Green" : "Blue"));
         }
       }
       step("return true", "Two teams are enough", "No line connects two nodes of the same colour.", show([0]));

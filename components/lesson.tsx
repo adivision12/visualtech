@@ -61,20 +61,20 @@ function LessonContent({
   return (
     <div className="max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-        <h1 ref={headingRef} tabIndex={-1} className="text-4xl font-bold outline-none sm:text-5xl">
+        <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-semibold outline-none sm:text-4xl">
           {title}
         </h1>
-        <nav aria-label="Ways to learn" className="flex rounded-2xl bg-soft p-1 max-sm:w-full">
+        <nav aria-label="Ways to learn" className="flex rounded-xl bg-soft p-1 max-sm:w-full">
           {views.map(({ name, href, label, short }) => (
             <Link
               key={name}
               href={`${path}${href}`}
               aria-current={name === view ? "page" : undefined}
-              className={`flex min-h-11 items-center justify-center rounded-xl px-3 font-semibold whitespace-nowrap max-sm:flex-1 sm:px-4 ${
+              className={`flex min-h-11 items-center justify-center rounded-lg px-3 font-medium whitespace-nowrap max-sm:flex-1 sm:px-4 ${
                 name === view
-                  ? "bg-surface"
+                  ? "bg-surface ring-1 ring-line"
                   : name === "watch"
-                    ? "bg-active text-on-piece hover:bg-[#ffc557]"
+                    ? "bg-accent text-on-accent hover:bg-accent-strong"
                     : "text-muted hover:text-ink"
               }`}
             >

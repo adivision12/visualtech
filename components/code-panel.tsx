@@ -35,7 +35,7 @@ const tokensOf = (language: Language) =>
       String.raw`)|\b(${keywords[language].replaceAll(" ", "|")})\b|\b(\d+)\b|([A-Za-z_$][\w$]*)(?=\()`,
     "g",
   );
-const colours = ["text-stage-muted", "text-done", "text-pointer", "text-active", "text-[#ffd9a0]"];
+const colours = ["text-stage-muted", "text-done", "text-pointer", "text-active", "text-[#f2c4b4]"];
 
 function highlight(line: string, tokens: RegExp) {
   const parts = [];

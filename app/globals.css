@@ -3,25 +3,31 @@
 :root {
   color-scheme: light dark;
 
-  --canvas: #f2f7f4;
+  --canvas: #ffffff;
   --surface: #ffffff;
-  --ink: #0b2b2a;
-  --muted: #4a6562;
-  --line: #c9dad4;
-  --accent: #0a7467;
-  --soft: #dcece6;
+  --soft: #f4f6fa;
+  --ink: #0c1526;
+  --muted: #52607a;
+  --line: #dfe4ed;
+  --accent: #2450d8;
+  --accent-strong: #1a3fb4;
+  --on-accent: #ffffff;
+  --tint: #edf2ff;
   --error: #b3261e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #061b1b;
-    --surface: #0c2928;
-    --ink: #e8f5f0;
-    --muted: #9dbab3;
-    --line: #284946;
-    --accent: #74dcc6;
-    --soft: #143a38;
+    --canvas: #0a0f1a;
+    --surface: #101726;
+    --soft: #141c2d;
+    --ink: #eef2f9;
+    --muted: #9ba8bf;
+    --line: #263149;
+    --accent: #8cabff;
+    --accent-strong: #adc3ff;
+    --on-accent: #0c1526;
+    --tint: #182544;
     --error: #ff9d94;
   }
 }
@@ -34,26 +40,28 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-tint: var(--tint);
   --color-soft: var(--soft);
   --color-error: var(--error);
 
-  --color-stage: #0f3d3c;
-  --color-stage-deep: #0a2f2f;
-  --color-stage-line: #4f8a83;
-  --color-stage-muted: #a5c9c1;
-  --color-stage-ink: #f4fbf8;
-  --color-on-piece: #0b2b2a;
-  --color-idle: #dceee8;
-  --color-active: #ffb62e;
-  --color-done: #5fdda2;
-  --color-pointer: #8ccbff;
-  --color-water: #43aef5;
+  --color-stage: #111a2e;
+  --color-stage-deep: #0b1222;
+  --color-stage-line: #55678c;
+  --color-stage-muted: #a4b2cd;
+  --color-stage-ink: #f3f6fc;
+  --color-on-piece: #0c1526;
+  --color-idle: #e2e8f4;
+  --color-active: #6590ff;
+  --color-done: #5fc9a5;
+  --color-pointer: #d6bbff;
+  --color-water: #3f7fc4;
   --color-fail: #ff9384;
-  --color-fail-deep: #5e1a15;
+  --color-fail-deep: #551c20;
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-gabarito);
 
   /* Goes a little past the end and settles, like a pushed wooden block. */
   --ease-spring: linear(0, 0.18 7%, 0.62 20%, 0.92 32%, 1.05 43%, 1.075 52%, 1.04 66%, 1.005 82%, 1);
@@ -65,8 +73,10 @@ body {
 }
 
 h1,
-h2 {
-  font-family: var(--font-display);
+h2,
+h3 {
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 :focus-visible {
@@ -82,33 +92,31 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(4 24 24 / 0.6);
+  background: rgb(12 21 38 / 0.5);
 }
 
 @layer components {
   .stage-floor {
     color: var(--color-stage-ink);
-    background: radial-gradient(circle, rgb(165 201 193 / 0.16) 1.5px, transparent 1.6px) 0 0 / 22px 22px
-      var(--color-stage);
+    background: var(--color-stage);
 
     :focus-visible {
       outline-color: var(--color-active);
     }
   }
 
-  /* A value as a thing you could pick up: a flat face on a thicker edge. */
+  /* A value: a flat block, and its colour says what happens to it. */
   .piece {
     display: flex;
     width: 100%;
     height: 100%;
     align-items: center;
     justify-content: center;
-    border-radius: 0.6rem;
-    font-weight: 700;
+    border-radius: 0.375rem;
+    font-weight: 600;
     line-height: 1.1;
     text-align: center;
     font-variant-numeric: tabular-nums;
-    box-shadow: 0 4px 0 var(--edge);
     transition:
       background-color calc(300ms * var(--pace, 1)),
       color calc(300ms * var(--pace, 1)),
@@ -119,43 +127,35 @@ dialog::backdrop {
     padding-bottom: 0.3rem;
   }
   .piece-idle {
-    --edge: #96bdb3;
     background: var(--color-idle);
     color: var(--color-on-piece);
   }
   .piece-active {
-    --edge: #c47f06;
     background: var(--color-active);
     color: var(--color-on-piece);
   }
   .piece-done {
-    --edge: #279a65;
     background: var(--color-done);
     color: var(--color-on-piece);
   }
   .piece-source {
-    --edge: #4a86b8;
     background: var(--color-pointer);
     color: var(--color-on-piece);
   }
   .piece-out {
-    --edge: transparent;
-    background: #1a4b49;
+    background: #1d2942;
     color: var(--color-stage-muted);
   }
 
   .piece-water {
-    --edge: #1d5f8d;
-    background: #2b7fb8;
+    background: #2b62a3;
     color: #cfe9fb;
   }
   .piece-hot {
-    --edge: #b04a3c;
     background: var(--color-fail);
     color: var(--color-on-piece);
   }
   .piece-down {
-    --edge: #35100d;
     background: var(--color-fail-deep);
     color: #ffd8d2;
   }
@@ -167,39 +167,84 @@ dialog::backdrop {
 
   .button {
     display: inline-flex;
-    height: 3rem;
+    height: 2.75rem;
     align-items: center;
     justify-content: center;
-    border-radius: 0.75rem;
-    padding-inline: 1.4rem;
-    font-size: 1.125rem;
-    font-weight: 600;
+    border-radius: 0.5rem;
+    padding-inline: 1.125rem;
+    font-size: 1rem;
+    font-weight: 500;
     white-space: nowrap;
-    border: 2px solid var(--line);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    transition: background-color 120ms, border-color 120ms;
 
     /* Small enough for three beside each other on a phone. */
     @media (width < 40rem) {
       padding-inline: 0.75rem;
-      font-size: 1rem;
     }
     &:hover {
       background: var(--soft);
     }
   }
-  /* The main button of a page sits on an edge like the blocks and can be pressed. */
+  /* The one main action of a page. */
   .button-main {
     border-color: transparent;
-    background: var(--color-active);
-    color: var(--color-on-piece);
-    box-shadow: 0 4px 0 #c47f06;
+    background: var(--accent);
+    color: var(--on-accent);
 
     &:hover {
-      background: #ffc557;
+      background: var(--accent-strong);
     }
-    &:active {
-      box-shadow: 0 1px 0 #c47f06;
-      translate: 0 3px;
+  }
+
+  /* The place of a step in an order. */
+  .number {
+    display: flex;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    background: var(--tint);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+  a.card,
+  .card:has(a.cover) {
+    transition: border-color 120ms;
+
+    &:hover {
+      border-color: var(--accent);
     }
+  }
+  /* Makes a whole card one target, while its link keeps a short name. */
+  .cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  /* The panels of the header. They lie over the page, below the header. */
+  .menu-panel {
+    position: absolute;
+    inset: 4rem 0 auto;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 16px 32px -12px rgb(12 21 38 / 0.18);
   }
 
   .arrow {
@@ -209,6 +254,13 @@ dialog::backdrop {
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    /* The sign of the one who explains: its bars find a new order with each sentence. */
+    .guide > span {
+      animation: guide 420ms var(--ease-spring) both;
+    }
+    .menu-panel:popover-open {
+      animation: menu-open 180ms ease-out;
+    }
     .draw {
       stroke-dasharray: 1;
       animation: draw calc(450ms * var(--pace, 1)) ease-out both;
@@ -249,7 +301,7 @@ dialog::backdrop {
     .travel-lost {
       animation:
         travel calc(700ms * var(--pace, 1)) calc(var(--leave) * var(--pace, 1)) ease-out both,
-        pop calc(200ms * var(--pace, 1)) calc(var(--leave) * var(--pace, 1)) both;
+        appear calc(200ms * var(--pace, 1)) calc(var(--leave) * var(--pace, 1)) both;
     }
     /* Transitions, because an animation would run again each time --late changes. */
     .arrive {
@@ -306,6 +358,17 @@ dialog::backdrop {
   }
 }
 
+@keyframes guide {
+  from {
+    scale: 1 0.35;
+  }
+}
+@keyframes menu-open {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
 @keyframes draw {
   from {
     stroke-dashoffset: 1;
@@ -377,19 +440,25 @@ dialog::backdrop {
     offset-distance: 0%;
   }
 }
-/* It comes out of the first part and goes into the second. */
+/* It comes out of the first part and goes into the second. `transform` and not `scale`, which
+   would also shrink the way along the line. */
 @keyframes deliver {
   0% {
-    scale: 0.4;
+    transform: scale(0.4);
     opacity: 0;
   }
   15%,
   82% {
-    scale: 1;
+    transform: scale(1);
     opacity: 1;
   }
   100% {
-    scale: 0.4;
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes appear {
+  from {
     opacity: 0;
   }
 }

@@ -45,7 +45,7 @@ export function TextField({
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className="mt-2 block h-12 w-full rounded-xl border-2 border-line bg-surface px-3 text-lg tabular-nums aria-invalid:border-error"
+        className="mt-2 block h-12 w-full rounded-xl border border-line bg-surface px-3 text-lg tabular-nums aria-invalid:border-error"
       />
       {error && (
         <p id={`${id}-error`} className="mt-2 font-medium text-error">

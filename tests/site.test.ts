@@ -69,7 +69,7 @@ const pages = [
 ]),
 ];
 
-const allPaths = ["/", "/about", "/paths", "/revise", ...pages.map(({ path }) => path)];
+const allPaths = ["/", "/about", "/roadmap", "/privacy", "/paths", "/revise", ...pages.map(({ path }) => path)];
 
 test("every page opens with its own heading, title and description", async () => {
   const titles = new Set<string>();

@@ -13,7 +13,7 @@
   ],
   "intro": [
     ["Two kinds of values", "Small values are written in the name's row. Objects have a box of their own."],
-    ["How to read the arrows", "A blue arrow means: this name leads to that object. Count the arrows, not the names."]
+    ["How to read the arrows", "A purple arrow means: this name leads to that object. Count the arrows, not the names."]
   ],
   "ending": [
     ["Values are copied, objects are shared", "b was a copy, so a stayed 5. other was the same object, so user changed too."]

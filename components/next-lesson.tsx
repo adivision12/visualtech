@@ -16,7 +16,7 @@ export function NextLesson({ next, paths }: NextLessonProps) {
   const shown = path ? path.next : next;
   if (!path && !shown) return null;
   return (
-    <p className="sm:text-lg">
+    <div className="sm:text-lg">
       {path && (
         <span className="block text-base text-muted">
           <Link href={`/paths/${path.slug}`} className="inline-block py-1 underline underline-offset-4">
@@ -26,15 +26,12 @@ export function NextLesson({ next, paths }: NextLessonProps) {
         </span>
       )}
       {shown ? (
-        <>
-          Next:{" "}
-          <Link href={shown.href} className="inline-block py-2 font-medium underline underline-offset-4">
-            {shown.title}
-          </Link>
-        </>
+        <Link href={shown.href} className="button button-main mt-1 h-auto! min-h-12 py-2 whitespace-normal!">
+          Next: {shown.title}
+        </Link>
       ) : (
         "This was the last lesson of the path."
       )}
-    </p>
+    </div>
   );
 }

@@ -39,7 +39,7 @@ export function TryJs({ versions }: Pick<JsLesson, "versions">) {
           {versions.map(({ label }, i) => (
             <label
               key={label}
-              className="flex min-h-11 cursor-pointer items-center rounded-xl border-2 border-line bg-surface px-4 font-medium hover:bg-soft has-checked:border-accent has-checked:bg-soft has-checked:font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent"
+              className="flex min-h-11 cursor-pointer items-center rounded-xl border border-line bg-surface px-4 font-medium hover:bg-soft has-checked:border-accent has-checked:bg-soft has-checked:font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent"
             >
               <input type="radio" name="version" checked={i === chosen} onChange={() => setChosen(i)} className="sr-only" />
               {label}
@@ -58,7 +58,7 @@ function PlayVersion({ code, output, steps }: JsLesson["versions"][number]) {
   return (
     <>
       {/* On a phone the program comes first, because the learner has to read it before the guess. */}
-      <div className="mt-4 overflow-clip rounded-2xl bg-stage-deep xl:hidden">
+      <div className="mt-4 overflow-clip rounded-xl bg-stage-deep xl:hidden">
         <CodePanel lines={code} activeLine={steps[player.shownIndex].line} output={output} shownOutput={steps[player.shownIndex].prints.length} />
       </div>
       <div className="max-xl:[&_section[aria-label=Code]]:hidden">

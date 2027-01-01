@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LevelProgress } from "@/components/progress";
+import { ContinueLink, LevelProgress } from "@/components/progress";
+import { QuestionsList } from "@/components/questions-list";
+import { StructuredData } from "@/components/structured-data";
+import { SubjectIcon } from "@/components/subject-icon";
+import { LiveShow } from "@/features/home/live-show";
+import { createShows, showsOf } from "@/features/home/shows";
 import { LessonPicture } from "@/features/lesson-picture";
-import { findSubject, readyLessons, subjects } from "@/lib/catalog";
-import { pageMetadata } from "@/lib/site";
+import { findSubject, readyLessons, subjects, type Level } from "@/lib/catalog";
+import { landings } from "@/lib/landing";
+import { lessonLinks } from "@/lib/paths";
+import { pageMetadata, site } from "@/lib/site";
 
 // The catalog knows every address, so any other one is a 404.
 export const dynamicParams = false;
@@ -13,57 +20,155 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/[subject]">): Promise<Metadata> {
-  const { name, about } = findSubject((await params).subject)!;
-  return pageMetadata({ title: name, description: about, path: `/${(await params).subject}` });
+  const { slug, name, levels } = findSubject((await params).subject)!;
+  const count = levels.flatMap(readyLessons).length;
+  return pageMetadata({ title: name, description: `${count} free visual lessons. ${landings[slug].promise}`, path: `/${slug}` });
 }
+
+const wide = "mx-auto w-full max-w-7xl px-5 sm:px-8";
 
 export default async function SubjectPage({ params }: PageProps<"/[subject]">) {
   const subject = findSubject((await params).subject)!;
+  const { promise, start, why, aiTitle, ai, gives, forYou, notYet, questions } = landings[subject.slug];
+  const shows = showsOf[subject.slug];
+  const lessons = subject.levels.flatMap(readyLessons).map(({ slug }) => lessonLinks[slug!]);
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-      <h1 className="text-5xl font-bold text-balance sm:text-6xl">{subject.name}</h1>
-      <p className="mt-4 max-w-[60ch] text-xl text-muted">{subject.about}</p>
+    <main className="flex-1">
+      <StructuredData
+        data={{
+          "@type": "Course",
+          name: `${subject.name}, visually`,
+          description: subject.about,
+          url: new URL(`/${subject.slug}`, site.url).href,
+          provider: { "@type": "Organization", name: site.name, url: site.url },
+        }}
+      />
 
-      <ol className="mt-10 flex flex-col gap-8">
-        {subject.levels.map((level) => {
-          const ready = readyLessons(level).flatMap(({ slug }) => slug ?? []);
-          // Three from different parts of the level, to show what it is about.
-          const pictures = [0.1, 0.45, 0.8].map((part) => ready[Math.floor(ready.length * part)]);
-          return (
-            <li key={level.slug}>
-              <Link
-                href={`/${subject.slug}/${level.slug}`}
-                className="group block overflow-clip rounded-3xl bg-surface outline-offset-4"
-              >
-                {ready.length > 2 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 [&>*:nth-child(n+2)]:max-sm:hidden [&>*:nth-child(3)]:max-lg:hidden">
-                    {pictures.map((slug) => (
-                      <LessonPicture key={slug} slug={slug} />
-                    ))}
-                  </div>
-                )}
-                <div className="grid gap-x-10 gap-y-3 px-6 py-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-                  <div>
-                    <h2 className="text-3xl font-bold decoration-active decoration-4 underline-offset-6 group-hover:underline">
-                      {level.name}
-                    </h2>
-                    <p className="mt-2 text-lg">{level.about}</p>
-                  </div>
-                  <div className="lg:pt-1.5">
-                    <p className="font-semibold">
-                      {ready.length ? <LevelProgress slugs={ready} /> : "Coming soon"}
-                    </p>
-                    <p className="mt-1 text-muted">
-                      {level.topics.map(({ name }) => name).join(", ")}
-                    </p>
-                  </div>
-                </div>
-              </Link>
+      <section className="border-b border-line">
+        <div className={`${wide} grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16`}>
+          <div>
+            <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl xl:text-6xl">{subject.name}</h1>
+            <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted">{promise}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ContinueLink lessons={lessons} startHref={`/paths/${start.path}`} startLabel={start.label} />
+              <a href="#lessons" className="button">
+                See {lessons.length} lessons
+              </a>
+            </div>
+          </div>
+          <LiveShow shows={createShows(shows)} hrefs={Object.fromEntries(shows.map((slug) => [slug, lessonLinks[slug].href]))} />
+        </div>
+      </section>
+
+      <section id="lessons" className={`${wide} scroll-mt-4 pt-16 lg:pt-24`}>
+        <h2 className="text-3xl font-semibold sm:text-4xl">Your way through</h2>
+        <p className="mt-4 max-w-[60ch] text-lg text-muted">Three levels. Start where you feel at home, every lesson is open.</p>
+        <ol className="mt-8 space-y-5">
+          {subject.levels.map((level, i) => (
+            <LevelRow key={level.slug} level={level} number={i + 1} href={`/${subject.slug}/${level.slug}`} />
+          ))}
+        </ol>
+      </section>
+
+      <section className={`${wide} grid grid-cols-1 gap-x-14 gap-y-8 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:py-24`}>
+        <h2 className="text-3xl font-semibold sm:text-4xl">Why learn this?</h2>
+        <dl className="divide-y divide-line border-y border-line">
+          {why.map(({ title, text }) => (
+            <div key={title} className="grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+              <dt className="text-lg font-semibold">{title}</dt>
+              <dd className="text-muted">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="stage-floor">
+        <div className={`${wide} grid grid-cols-1 gap-x-14 gap-y-5 py-14 lg:grid-cols-2 lg:py-20`}>
+          <h2 className="max-w-[20ch] text-3xl font-semibold sm:text-4xl">{aiTitle}</h2>
+          <p className="max-w-[65ch] text-lg leading-relaxed text-stage-muted">{ai}</p>
+        </div>
+      </section>
+
+      <section className={`${wide} py-16 lg:py-24`}>
+        <h2 className="text-3xl font-semibold sm:text-4xl">What every lesson gives you</h2>
+        <ul className="mt-8 grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {gives.map(({ title, text }) => (
+            <li key={title} className="border-t-2 border-accent pt-4">
+              <h3 className="text-lg font-semibold">{title}</h3>
+              <p className="mt-1 max-w-[46ch] text-muted">{text}</p>
             </li>
-          );
-        })}
-      </ol>
+          ))}
+        </ul>
+      </section>
+
+      <section className="border-y border-line bg-soft">
+        <div className={`${wide} grid grid-cols-1 gap-x-14 gap-y-8 py-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:py-24`}>
+          <div>
+            <h2 className="text-3xl font-semibold sm:text-4xl">This is for you if</h2>
+            <ul className="mt-6 space-y-3 text-lg">
+              {forYou.map((text) => (
+                <li key={text} className="flex gap-3">
+                  <span aria-hidden="true" className="font-bold text-accent">
+                    ✓
+                  </span>
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="card self-end p-6">
+            <h3 className="text-lg font-semibold">Not yet, if</h3>
+            <p className="mt-2 text-muted">{notYet}</p>
+          </div>
+        </div>
+      </section>
+
+      <QuestionsList items={questions} />
+
+      <nav aria-label="Other subjects" className={`${wide} grid grid-cols-1 gap-5 pb-20 sm:grid-cols-2`}>
+        {subjects
+          .filter((other) => other !== subject)
+          .map((other) => (
+            <Link key={other.slug} href={`/${other.slug}`} className="card flex items-start gap-4 p-5">
+              <SubjectIcon slug={other.slug} />
+              <span>
+                <span className="block text-lg font-semibold">{other.name}</span>
+                <span className="mt-1 block text-muted">{other.about}</span>
+              </span>
+            </Link>
+          ))}
+      </nav>
     </main>
+  );
+}
+
+function LevelRow({ level, number, href }: { level: Level; number: number; href: string }) {
+  const ready = readyLessons(level).flatMap(({ slug }) => slug ?? []);
+  // Two from different parts of the level, to show what it is about.
+  const pictures = [0.15, 0.7].map((part) => ready[Math.floor(ready.length * part)]);
+  return (
+    <li className="card relative grid grid-cols-1 overflow-clip lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="p-6 sm:p-8">
+        <h3 className="flex items-center gap-3 text-2xl font-semibold">
+          <span aria-hidden="true" className="number text-base tracking-normal">
+            {number}
+          </span>
+          <Link href={href} className="cover">
+            {level.name}
+          </Link>
+        </h3>
+        <p className="mt-4">{level.about}</p>
+        <p className="mt-3 text-sm text-muted">{level.topics.map(({ name }) => name).join(", ")}</p>
+        <p className="mt-5 font-medium">
+          <LevelProgress slugs={ready} />
+        </p>
+      </div>
+      <div className="stage-floor grid grid-cols-1 content-center sm:grid-cols-2 max-sm:*:nth-2:hidden">
+        {pictures.map((slug) => (
+          <LessonPicture key={slug} slug={slug} />
+        ))}
+      </div>
+    </li>
   );
 }

@@ -23,15 +23,15 @@ function JsFront({ code, output, ideas, uses }: Pick<JsLesson, "code" | "output"
   return (
     <div className="mt-6 grid items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <section className="min-w-0">
-        <h2 className="mb-3 text-2xl font-bold">What does it print?</h2>
-        <div className="min-w-0 overflow-clip rounded-3xl bg-stage-deep">
+        <h2 className="mb-3 text-2xl font-semibold">What does it print?</h2>
+        <div className="min-w-0 overflow-clip rounded-xl bg-stage-deep">
           <CodePanel lines={code} output={output} />
         </div>
         <p className="mt-3 text-lg text-muted">Take a guess first. Then open the output, or watch it run.</p>
       </section>
       <div className="flex flex-col gap-8">
         <section>
-          <h2 className="text-2xl font-bold">Key ideas</h2>
+          <h2 className="text-2xl font-semibold">Key ideas</h2>
           <ul className="mt-3 list-disc space-y-2 pl-6 text-lg marker:text-muted">
             {ideas.map((idea) => (
               <li key={idea} className="pl-1">
@@ -41,7 +41,7 @@ function JsFront({ code, output, ideas, uses }: Pick<JsLesson, "code" | "output"
           </ul>
         </section>
         <section>
-          <h2 className="text-2xl font-bold">In real code</h2>
+          <h2 className="text-2xl font-semibold">In real code</h2>
           <dl className="mt-3 space-y-4">
             {uses.map(([label, text]) => (
               <div key={label}>

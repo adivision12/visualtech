@@ -13,7 +13,7 @@
   ],
   "intro": [
     ["Borrow a function", "A method can work for another object. You only have to say who this is."],
-    ["Watch the yellow arrow", "It shows what this is during a call."]
+    ["Watch the blue arrow", "It shows what this is during a call."]
   ],
   "ending": [
     ["call is for now, bind is for later", "call lent the function to other once. bind fixed this for ever, so the dot did not count."]

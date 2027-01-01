@@ -16,8 +16,8 @@ export function PathBar({ lessons }: Pick<PathProps, "lessons">) {
   const { count } = useNext(lessons);
   return (
     <div>
-      <p className="font-semibold">{count > 0 ? `${count} of ${lessons.length} lessons finished` : `${lessons.length} lessons`}</p>
-      <div aria-hidden="true" className="mt-2 h-2.5 overflow-clip rounded-full bg-soft">
+      <p className="font-medium">{count > 0 ? `${count} of ${lessons.length} lessons finished` : `${lessons.length} lessons`}</p>
+      <div aria-hidden="true" className="mt-2 h-1.5 overflow-clip rounded-full bg-line">
         <div className="h-full origin-left rounded-full bg-accent motion-safe:transition-transform motion-safe:duration-500" style={{ transform: `scaleX(${count / lessons.length})` }} />
       </div>
     </div>
@@ -28,7 +28,7 @@ export function PathStart({ path, lessons }: PathProps) {
   const { count, next } = useNext(lessons);
   const { href, title } = next ?? lessons[0];
   return (
-    <Link href={href} onClick={() => choosePath(path)} className="button button-main h-auto! min-h-12 max-w-full py-2 text-center whitespace-normal!">
+    <Link href={href} onClick={() => choosePath(path)} className="button button-main h-auto! min-h-11 max-w-full py-2 text-center whitespace-normal!">
       {!next ? "Start again" : count > 0 ? `Continue: ${title}` : `Start with ${title}`}
     </Link>
   );
@@ -42,7 +42,7 @@ export function PathMap({ path, lessons, parts }: PathProps & { parts: PathPart[
     <ol className="mt-12 space-y-12">
       {parts.map(({ name, about, lessons: slugs }, i) => (
         <li key={name}>
-          <h2 className="text-3xl font-bold">
+          <h2 className="text-2xl font-semibold">
             {i + 1}. {name}
           </h2>
           <p className="mt-1 text-lg text-muted">{about}</p>
@@ -56,7 +56,7 @@ export function PathMap({ path, lessons, parts }: PathProps & { parts: PathPart[
                   <span
                     aria-hidden="true"
                     className={`flex size-11 shrink-0 items-center justify-center rounded-full border-2 font-bold ${
-                      isDone ? "border-accent bg-accent text-surface" : isNext ? "border-active bg-active text-on-piece" : "border-line bg-canvas text-muted"
+                      isDone ? "border-accent bg-accent text-on-accent" : isNext ? "border-accent bg-tint text-accent" : "border-line bg-canvas text-muted"
                     }`}
                   >
                     {isDone ? "✓" : isNext ? "▶" : ""}
@@ -64,7 +64,7 @@ export function PathMap({ path, lessons, parts }: PathProps & { parts: PathPart[
                   <Link
                     href={href}
                     onClick={() => choosePath(path)}
-                    className={`min-w-0 flex-1 rounded-2xl border-2 bg-surface px-5 py-3 hover:border-accent ${isNext ? "border-active" : "border-transparent"}`}
+                    className={`min-w-0 flex-1 rounded-lg border bg-surface px-5 py-3 hover:border-accent ${isNext ? "border-accent" : "border-line"}`}
                   >
                     <span className="text-lg font-semibold">{title}</span>
                     {isDone && <span className="sr-only"> (finished)</span>}

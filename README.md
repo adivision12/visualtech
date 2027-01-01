@@ -31,7 +31,7 @@ npm run test:site   # visits every page of the built site
 | `features` | One folder per topic: the programs that make the steps and draw them |
 | `lib` | Shared helpers with no UI, and the catalog of all lessons |
 | `tests` | Checks of the whole built site and of the code in other languages |
-| `docs` | Roadmap, plans and decisions |
+| `docs` | Roadmap, plans, decisions, and [what is left to update](docs/LEFT_TO_UPDATE.md) |
 
 ## Adding a lesson
 

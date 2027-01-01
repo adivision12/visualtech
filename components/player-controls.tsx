@@ -7,7 +7,7 @@ type PlayerControlsProps = Pick<
 > & { stepCount: number };
 
 const small =
-  "flex h-12 items-center justify-center rounded-xl border-2 border-line font-semibold hover:bg-soft disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent";
+  "flex h-12 items-center justify-center rounded-xl border border-line font-semibold hover:bg-soft disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent";
 
 export function PlayerControls({
   index,

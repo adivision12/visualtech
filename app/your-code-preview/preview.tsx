@@ -54,7 +54,7 @@ export function Preview({ shownCode }: { shownCode: Record<string, string> }) {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
-      <h1 className="text-3xl font-bold sm:text-4xl">Preview: drawing code we have never seen</h1>
+      <h1 className="text-3xl font-semibold sm:text-4xl">Preview: drawing code we have never seen</h1>
       <p className="mt-3 max-w-[65ch] text-lg text-muted">
         Everything on the stage comes from the code alone. Pick a solution, or change the code below and run it.
       </p>
@@ -86,7 +86,7 @@ export function Preview({ shownCode }: { shownCode: Record<string, string> }) {
       )}
 
       <form onSubmit={handleSubmit} className="mt-8 grid max-w-3xl gap-4">
-        <h2 className="text-2xl font-bold">Try your own code</h2>
+        <h2 className="text-2xl font-semibold">Try your own code</h2>
         <label className="grid gap-1.5 font-medium">
           Code for {samples[slug].title}
           <textarea
@@ -94,12 +94,12 @@ export function Preview({ shownCode }: { shownCode: Record<string, string> }) {
             onChange={(event) => setCode(event.target.value)}
             spellCheck={false}
             rows={14}
-            className="rounded-xl border-2 border-line bg-surface p-4 font-mono text-sm leading-6"
+            className="rounded-xl border border-line bg-surface p-4 font-mono text-sm leading-6"
           />
         </label>
         <label className="grid gap-1.5 font-medium">
           Array, up to 8 numbers
-          <input value={numbers} onChange={(event) => setNumbers(event.target.value)} className="h-12 rounded-xl border-2 border-line bg-surface px-4" />
+          <input value={numbers} onChange={(event) => setNumbers(event.target.value)} className="h-12 rounded-xl border border-line bg-surface px-4" />
         </label>
         <button type="submit" className="button button-main justify-self-start">Run this code</button>
       </form>

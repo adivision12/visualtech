@@ -51,7 +51,7 @@ export function PlayerLayout({
       {quiz && <PredictionSwitch />}
       <div
         style={pace}
-        className={`${quiz ? "mt-3" : "mt-5"} grid overflow-clip rounded-3xl bg-stage-deep ${
+        className={`${quiz ? "mt-3" : "mt-5"} grid overflow-clip rounded-xl border border-line bg-stage-deep ${
           code ? "xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" : "max-w-4xl"
         }`}
       >
@@ -109,7 +109,7 @@ export function StageCaption({ children }: { children: string }) {
     <div aria-hidden="true" className="flex min-h-15 items-start justify-center">
       <p
         key={children}
-        className="pop rounded-2xl bg-stage-ink px-4 py-2 text-center text-lg leading-tight font-bold text-balance text-stage"
+        className="pop rounded-xl bg-stage-ink px-4 py-2 text-center text-lg leading-tight font-bold text-balance text-stage"
       >
         {children}
       </p>

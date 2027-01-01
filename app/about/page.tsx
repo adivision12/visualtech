@@ -8,52 +8,72 @@ export const metadata = pageMetadata({
   path: "/about",
 });
 
-const count = (slug: string) =>
-  subjects.find((subject) => subject.slug === slug)!.levels.flatMap(readyLessons).length;
-
 const sections = [
   {
     title: "The problem",
-    text: "Code and system design are hard to learn from text alone. You read that a pointer moves or that a queue fills up, and you have to imagine the rest.",
+    text: "Code and system design are hard to learn from text alone. You read that a pointer moves or that a queue fills up, and you have to imagine the rest. Videos show it, but they play while your mind is somewhere else.",
   },
   {
     title: "The idea",
-    text: `Show it. ${count("dsa")} algorithm lessons, ${count("javascript")} JavaScript lessons and ${count("system-design")} system design lessons play step by step, and say why each step happens. In the algorithm lessons you can also enter your own input, and in the JavaScript lessons you can change the program.`,
-  },
-  {
-    title: "How it is built",
-    text: "With Next.js, React and TypeScript. Every lesson is a file with content and, for algorithms, a small program that records each step. One shared stage turns those steps into moving blocks and arrows. All pages are built in advance, so there is no database and no login.",
+    text: "Show it, and ask. Every lesson plays step by step and says why each step happens. Before the important steps it stops, and you answer first. In the algorithm lessons you can also enter your own input, and in the JavaScript lessons you can change the program.",
   },
   {
     title: "How the lessons are checked",
     text: "Each algorithm is shown in JavaScript, Python, Java and C++. Tests run all four versions with many inputs and compare the answers. The animation has to give the same answer too. The programs of the JavaScript lessons are run for real, and the animation has to print the same.",
   },
   {
-    title: "Your data",
-    text: "Finished lessons and your chosen language are saved in your own browser. They are not sent to us.",
+    title: "How it is built",
+    text: "With Next.js, React and TypeScript. Every lesson is a file with content and, for algorithms, a small program that records each step. One shared stage turns those steps into moving blocks and arrows. All pages are built in advance, so there is no database and no login.",
+  },
+  {
+    title: "Who makes it",
+    text: "VisualTech is made by one developer, who also learns with it. The code is public, and every message helps to decide what comes next.",
   },
 ];
 
 export default function AboutPage() {
-  const feedback = feedbackLink(site, { title: "Feedback", path: "/" });
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
-      <h1 className="text-5xl font-bold text-balance sm:text-6xl">About VisualTech</h1>
-      {sections.map(({ title, text }) => (
-        <section key={title} className="mt-10">
-          <h2 className="text-3xl font-bold">{title}</h2>
-          <p className="mt-2 text-lg leading-relaxed text-muted">{text}</p>
-        </section>
-      ))}
-      <div className="mt-12 flex flex-wrap gap-4">
-        <Link href="/dsa" className="button button-main">
-          Learn algorithms
-        </Link>
-        {feedback && (
-          <a href={feedback} className="button">
+    <main className="flex-1">
+      <section className="border-b border-line bg-soft">
+        <div className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
+          <div>
+            <h1 className="text-4xl font-semibold sm:text-5xl">About VisualTech</h1>
+            <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted">A place to see how tech works. For people who understand a thing when they can watch it move.</p>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
+        <dl className="grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-2">
+          {sections.map(({ title, text }) => (
+            <div key={title}>
+              <dt className="text-xl font-semibold">{title}</dt>
+              <dd className="mt-2 max-w-[60ch] leading-relaxed text-muted">{text}</dd>
+            </div>
+          ))}
+          <div className="card p-6">
+            <dt className="text-xl font-semibold">Today</dt>
+            <dd className="mt-3">
+              <ul className="space-y-1">
+                {subjects.map((subject) => (
+                  <li key={subject.slug}>
+                    <Link href={`/${subject.slug}`} className="inline-block py-1 text-accent underline-offset-4 hover:underline">
+                      {subject.levels.flatMap(readyLessons).length} lessons: {subject.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+        <div className="mt-14 flex flex-wrap gap-4">
+          <Link href="/paths" className="button button-main">
+            Choose a path
+          </Link>
+          <a href={feedbackLink(site, { title: "Feedback", path: "/" })} className="button">
             Send feedback
           </a>
-        )}
+        </div>
       </div>
     </main>
   );

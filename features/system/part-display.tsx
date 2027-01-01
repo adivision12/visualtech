@@ -53,7 +53,7 @@ function content(state: PartState, label: string): ReactNode {
       <div className="flex h-full items-center justify-center gap-1">
         {[0, 1, 2].map((i) => (
           <div key={i} className="size-4.5 rounded-full border-2 border-dashed border-stage-line sm:size-6">
-            <div className={`token -m-0.5 size-4.5 rounded-full border-3 border-[#c47f06] bg-active sm:size-6 ${i < state.tokens ? "" : "scale-0"}`} />
+            <div className={`token -m-0.5 size-4.5 rounded-full border-3 border-[#2f57c4] bg-active sm:size-6 ${i < state.tokens ? "" : "scale-0"}`} />
           </div>
         ))}
       </div>

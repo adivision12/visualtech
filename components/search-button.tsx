@@ -25,7 +25,7 @@ export function SearchButton() {
         type="button"
         aria-haspopup="dialog"
         onClick={open}
-        className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl font-medium hover:bg-stage sm:px-3"
+        className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg font-medium hover:bg-soft sm:px-3"
       >
         <svg
           aria-hidden="true"

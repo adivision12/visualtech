@@ -9,7 +9,7 @@ test("on Vercel, the address and the repository are known", () => {
   const site = readSite(vercel);
   assert.equal(site.url, "https://a.vercel.app");
   assert.equal(site.code, "https://github.com/me/site");
-  const link = new URL(feedbackLink(site, page)!);
+  const link = new URL(feedbackLink(site, page));
   assert.equal(link.origin + link.pathname, "https://github.com/me/site/issues/new");
   assert.equal(link.searchParams.get("title"), "Two sum: ");
   assert.match(link.searchParams.get("body")!, /https:\/\/a\.vercel\.app\/dsa\/important\/two-sum/);
@@ -21,8 +21,8 @@ test("own settings win, and a form gets no GitHub fields", () => {
   assert.equal(feedbackLink(site, page), "https://forms.example/1");
 });
 
-test("without a repository there is no feedback link", () => {
+test("on your own computer, the links still lead to the repository", () => {
   const site = readSite({});
   assert.equal(site.url, "http://localhost:3000");
-  assert.equal(feedbackLink(site, page), undefined);
+  assert.equal(new URL(feedbackLink(site, page)).hostname, "github.com");
 });

@@ -13,7 +13,7 @@
   ],
   "intro": [
     ["One function, many callers", "The same function can be called in different ways. this tells it who is calling."],
-    ["How to read the arrows", "Blue: a name points to an object or a function. Yellow: what this is during a call."]
+    ["How to read the arrows", "Purple: a name points to an object or a function. Blue: what this is during a call."]
   ],
   "ending": [
     ["Look at the call, not at the function", "Both calls ran the same function. Only the dot made the difference."]

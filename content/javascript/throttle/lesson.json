@@ -13,7 +13,7 @@
   ],
   "intro": [
     ["A door with a timer", "One person goes in, and then the door stays locked for a while."],
-    ["How to read the picture", "Time goes from left to right. Blue: a click. A bar is a pause in which nothing runs."]
+    ["How to read the picture", "Time goes from left to right. Purple: a click. A bar is a pause in which nothing runs."]
   ],
   "ending": [
     ["Five clicks, two saves", "1 and 4 got through. 2, 3 and 5 came during a pause."]

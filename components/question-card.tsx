@@ -1,6 +1,6 @@
 import type { Question, Questions } from "@/lib/questions";
 
-const option = "flex min-h-12 items-center justify-center rounded-xl px-1 py-1 text-center text-sm leading-tight font-semibold min-[375px]:text-base";
+const option = "flex min-h-12 items-center justify-center rounded-lg border border-accent px-1 py-1 text-center text-sm leading-tight font-semibold min-[375px]:text-base";
 
 type QuestionOptionsProps = { question: Question; onChoose: (option: string) => void };
 
@@ -14,7 +14,7 @@ export function QuestionOptions({ question: { options }, onChoose }: QuestionOpt
   return (
     <div role="group" aria-label="Your answer" className={`mt-3 ${answers(options)}`}>
       {options.map((text) => (
-        <button key={text} type="button" onClick={() => onChoose(text)} className={`${option} bg-active text-on-piece shadow-[0_4px_0_#c47f06] hover:bg-[#ffc557] active:translate-y-0.75 active:shadow-[0_1px_0_#c47f06]`}>
+        <button key={text} type="button" onClick={() => onChoose(text)} className={`${option} bg-tint text-accent hover:bg-accent hover:text-on-accent`}>
           {text}
         </button>
       ))}
@@ -65,7 +65,7 @@ function QuestionRoom({ text, options }: Question) {
   return (
     <div aria-hidden="true" className="invisible">
       <p className="max-w-[65ch] font-semibold">{text}</p>
-      <div className={`mt-3 pb-1 ${answers(options)}`}>
+      <div className={`mt-3 ${answers(options)}`}>
         {options.map((text) => (
           <span key={text} className={option}>
             {text}
