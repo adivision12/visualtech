@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Start with a queue that holds only the root.",
+    "Look at each node in the queue and collect its children.",
+    "Save the finished level.",
+    "The children become the next queue. Stop when there are none."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Every node is in the queue once."],
+    ["Extra space", "O(w)", "The queue holds one level, so it depends on the widest one."]
+  ],
+  "example": { "root": [5, 3, 8, 1, 4, 7, 9] },
+  "intro": [
+    [
+      "Floor by floor",
+      "The other walks dive deep into one side. This one reads the tree like a building, one floor at a time."
+    ],
+    ["Children wait in line", "While you read one floor, note who is on the next one."]
+  ],
+  "ending": [
+    [
+      "Also called breadth-first search",
+      "It finds the closest things first. The same idea works on any graph, as you will see soon."
+    ]
+  ]
+}

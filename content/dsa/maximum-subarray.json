@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Walk through the array and keep the best sum that ends here.",
+    "At each number, either join the part before it or start again.",
+    "Starting again is better when the sum so far is negative.",
+    "Remember the best sum ever seen."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Checking every part would be O(n²)."],
+    ["Extra space", "O(1)", "It keeps two sums."]
+  ],
+  "example": { "values": [-2, 1, -3, 4, -1, 2, 1, -5] },
+  "intro": [
+    [
+      "Which neighbours add up to the most?",
+      "Negative numbers make this tricky. Sometimes it pays to pass through a small loss."
+    ],
+    [
+      "Drop what holds you back",
+      "If everything before you adds up to less than 0, you are better off without it."
+    ]
+  ],
+  "ending": [
+    [
+      "Kadane's algorithm",
+      "One simple question at each number, join or restart, solves a problem that looks much harder."
+    ]
+  ]
+}

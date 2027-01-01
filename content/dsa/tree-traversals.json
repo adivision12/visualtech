@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Start at the top node, the root.",
+    "Visit the whole left side, then the whole right side.",
+    "Preorder writes a node down on arrival, before both sides.",
+    "Inorder writes it between the sides, and postorder after both."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Every node is visited once."],
+    ["Extra space", "O(h)", "The calls that wait, one for each level of the tree."]
+  ],
+  "example": { "root": [4, 2, 6, 1, 3, null, 7] },
+  "intro": [
+    [
+      "A tree in three orders",
+      "A list has one natural order. In a tree you can write a node down before, between or after its two sides."
+    ],
+    ["One walk is enough", "The path is always the same. Only the moment of writing changes."]
+  ],
+  "ending": [
+    [
+      "Which one do I need?",
+      "Preorder copies a tree. Inorder gives a search tree in sorted order. Postorder handles children before their parent, for example to delete."
+    ]
+  ]
+}

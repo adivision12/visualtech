@@ -1,0 +1,235 @@
+{
+  "parts": {
+    "asha": { "label": "Asha", "at": [0, 0] },
+    "ben": { "label": "Ben", "at": [0, 2] },
+    "one": { "label": "Server 1", "at": [1, 0] },
+    "router": { "label": "Router", "at": [1, 1] },
+    "two": { "label": "Server 2", "at": [1, 2] },
+    "db": { "label": "Messages", "at": [2, 1] },
+    "push": { "label": "Push", "at": [2, 2] }
+  },
+  "links": [
+    ["asha", "one"],
+    ["ben", "one"],
+    ["ben", "two"],
+    ["one", "router"],
+    ["router", "two"],
+    ["one", "db"],
+    ["two", "db"],
+    ["one", "push"]
+  ],
+  "ideas": [
+    "Keep a line open to each phone, so the server can speak first.",
+    "Save every message before you deliver it. Then nothing is lost when a phone is offline.",
+    "Number the messages of each chat. A phone asks for everything after the last number it has.",
+    "With many servers, remember which one holds the line to each person.",
+    "When the app is closed, a push notification wakes it up."
+  ],
+  "tradeoffs": [
+    [
+      "Open line or asking",
+      "An open line is instant, but every line costs memory on a server. Asking now and then is simpler, and fine when a delay is no problem."
+    ],
+    [
+      "Whose clock decides the order",
+      "Clocks on phones can be wrong. Let the server number the messages, so everyone sees the same order."
+    ]
+  ],
+  "start": {
+    "asha": { "rows": [] },
+    "ben": { "rows": [] },
+    "one": { "load": 0.2 },
+    "two": { "load": 0.1 },
+    "router": { "rows": [] },
+    "db": { "rows": [] }
+  },
+  "intro": [
+    ["A message should arrive at once", "Asha writes to Ben. He should see it right away, without refreshing."],
+    ["Start small", "Two phones and one server. A phone sends a request, and the server answers."]
+  ],
+  "running": [
+    [
+      "Problem: asking again and again",
+      "The server cannot speak first, so Ben's phone keeps asking for news. Most answers are no, and real news still comes late.",
+      {
+        "send": [["ben", "one", "New?"], ["one", "ben", "No"], ["ben", "one", "New?"], ["one", "ben", "No"]],
+        "hot": ["one"],
+        "state": { "one": { "load": 0.7 } },
+        "notes": { "ben": "Asks every 3 s" }
+      }
+    ],
+    [
+      "Solution: keep a line open",
+      "Each phone opens one connection and leaves it open. This is called a WebSocket.",
+      {
+        "on": ["asha", "ben", "one"],
+        "open": [["asha", "one"], ["ben", "one"]],
+        "state": { "one": { "load": 0.2 } },
+        "notes": { "one": "Lines open" }
+      }
+    ],
+    [
+      "Now the server can speak first",
+      "Asha sends Hi. The server passes it on at once, without being asked.",
+      {
+        "send": [["asha", "one", "Hi"], ["one", "ben", "Hi"]],
+        "open": [["asha", "one"], ["ben", "one"]],
+        "state": { "ben": { "rows": ["Hi"] } }
+      }
+    ],
+    [
+      "Problem: Ben is in a tunnel",
+      "His phone has no signal. The server cannot deliver the message, and nobody keeps it.",
+      {
+        "send": [["asha", "one", "Lunch?"], ["one", "ben", "", "lost"]],
+        "open": [["asha", "one"]],
+        "down": ["ben"],
+        "notes": { "ben": "Offline" }
+      }
+    ],
+    [
+      "Solution: save first, then deliver",
+      "Every message gets a number and is stored. Asha sees one tick: the server has it.",
+      {
+        "add": ["db"],
+        "send": [["asha", "one", "Lunch?"], ["one", "db", "Lunch?"], ["db", "one", "Saved"], ["one", "asha", "✓"]],
+        "open": [["asha", "one"]],
+        "down": ["ben"],
+        "state": { "db": { "rows": ["1 Hi", "2 Lunch?"] }, "asha": { "rows": ["Lunch? ✓"] } },
+        "notes": { "db": "New", "ben": "Offline" }
+      }
+    ],
+    [
+      "Ben is back",
+      "His phone says which number it has. The server sends everything after that, in the right order.",
+      {
+        "send": [
+          ["ben", "one", "After 1?"],
+          ["one", "db", "After 1?"],
+          ["db", "one", "Lunch?"],
+          ["one", "ben", "Lunch?"]
+        ],
+        "open": [["asha", "one"], ["ben", "one"]],
+        "state": { "ben": { "rows": ["Hi", "Lunch?"] } }
+      }
+    ],
+    [
+      "Problem: too many open lines",
+      "Every phone keeps its line open all day. One server can only hold so many.",
+      { "on": ["one"], "open": [["asha", "one"], ["ben", "one"]], "state": { "one": { "load": 1.3 } } }
+    ],
+    [
+      "Solution: a second server",
+      "Phones spread over both servers. Ben's line now ends at server 2.",
+      {
+        "add": ["two"],
+        "send": [["ben", "two", "Hello"]],
+        "open": [["asha", "one"], ["ben", "two"]],
+        "state": { "one": { "load": 0.5 }, "two": { "load": 0.5 } },
+        "notes": { "two": "New" }
+      }
+    ],
+    [
+      "Problem: where is Ben?",
+      "Asha's message reaches server 1. But server 1 has no line to Ben, and does not know who has.",
+      {
+        "send": [["asha", "one", "Where?"]],
+        "hot": ["one"],
+        "open": [["asha", "one"], ["ben", "two"]],
+        "notes": { "one": "Ben? Not here" }
+      }
+    ],
+    [
+      "Solution: remember who is where",
+      "The router knows which server holds each line, and passes the message on. It is saved first, as always.",
+      {
+        "add": ["router"],
+        "send": [
+          ["asha", "one", "Where?"],
+          ["one", "db", "Where?"],
+          ["one", "router", "To Ben"],
+          ["router", "two", "To Ben"],
+          ["two", "ben", "Where?"]
+        ],
+        "open": [["asha", "one"], ["ben", "two"]],
+        "state": {
+          "router": { "rows": ["Asha: 1", "Ben: 2"] },
+          "db": { "rows": ["1 Hi", "2 Lunch?", "3 Where?"] },
+          "ben": { "rows": ["Hi", "Lunch?", "Where?"] },
+          "asha": { "rows": ["Where? ✓"] }
+        },
+        "notes": { "router": "New" }
+      }
+    ],
+    [
+      "Two ticks",
+      "Ben's phone confirms the message, and the answer travels back to Asha. Now she knows it arrived.",
+      {
+        "send": [
+          ["ben", "two", "Got it"],
+          ["two", "router", "Got it"],
+          ["router", "one", "Got it"],
+          ["one", "asha", "✓✓"]
+        ],
+        "open": [["asha", "one"], ["ben", "two"]],
+        "state": { "asha": { "rows": ["Where? ✓✓"] } }
+      }
+    ],
+    [
+      "Problem: Ben closes the app",
+      "Now there is no line at all. The next message is saved, but Ben has no idea.",
+      {
+        "send": [["asha", "one", "Hurry!"], ["one", "db", "Hurry!"], ["one", "router", "To Ben"]],
+        "open": [["asha", "one"]],
+        "off": ["ben"],
+        "state": {
+          "router": { "rows": ["Asha: 1"] },
+          "db": { "rows": ["2 Lunch?", "3 Where?", "4 Hurry!"] },
+          "asha": { "rows": ["Hurry! ✓"] }
+        },
+        "notes": { "ben": "App closed", "router": "Ben? No line" }
+      }
+    ],
+    [
+      "Solution: a push notification",
+      "Without a line, server 1 asks Apple or Google to show a notification. They keep their own line to every phone.",
+      {
+        "add": ["push"],
+        "send": [["one", "push", "For Ben"]],
+        "open": [["asha", "one"]],
+        "notes": { "push": "New", "ben": "Phone rings" }
+      }
+    ],
+    [
+      "Test it: server 2 fails",
+      "Ben opens the app. His phone cannot reach server 2, so it connects to server 1 and asks for what it missed.",
+      {
+        "send": [
+          ["ben", "one", "After 3?"],
+          ["one", "db", "After 3?"],
+          ["db", "one", "Hurry!"],
+          ["one", "ben", "Hurry!"]
+        ],
+        "open": [["asha", "one"], ["ben", "one"]],
+        "down": ["two"],
+        "state": {
+          "two": { "load": 0 },
+          "one": { "load": 0.8 },
+          "router": { "rows": ["Asha: 1", "Ben: 1"] },
+          "ben": { "rows": ["Lunch?", "Where?", "Hurry!"] }
+        }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "Every part has a reason",
+      "Late news: an open line. Offline phones: saved messages. Many phones: more servers and a router. Closed apps: a push.",
+      { "state": { "one": { "load": 0.5 }, "two": { "load": 0.5 } } }
+    ],
+    [
+      "What would break next?",
+      "Group chats: one message to 500 people means 500 deliveries. The messages also have to be split over many databases."
+    ]
+  ]
+}

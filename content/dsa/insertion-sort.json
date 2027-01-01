@@ -1,0 +1,38 @@
+{
+  "description": "Take one number at a time and slide it into place among the numbers already in order.",
+  "how": [
+    "Treat the first number as a sorted part of one.",
+    "Pick up the next number.",
+    "Shift bigger numbers in the sorted part one place right.",
+    "Drop the number into the gap, then repeat with the next one."
+  ],
+  "costs": [
+    ["Time", "O(n²)", "It is close to O(n) when the array is almost in order."],
+    ["Extra memory", "O(1)", "It moves numbers inside the same array."]
+  ],
+  "example": { "values": [5, 2, 8, 1] },
+  "tryExample": { "values": [5, 2, 8, 1, 9, 3] },
+  "intro": [
+    [
+      "Like sorting playing cards",
+      "You hold sorted cards in one hand and slide each new card into the right spot."
+    ],
+    [
+      "Start with one number",
+      "One number alone is always in order, so 5 is our sorted part.",
+      { "sorted": [0] }
+    ],
+    [
+      "Add the next one",
+      "2 is smaller than 5, so 5 has to make room for it.",
+      { "sorted": [0], "active": [1] }
+    ]
+  ],
+  "ending": [
+    ["The sorted part grows", "After each round, one more number stands in order on the left."],
+    [
+      "Good for small or nearly sorted arrays",
+      "If a number is already in place, one comparison is enough. Real sorting libraries often use it for short pieces."
+    ]
+  ]
+}

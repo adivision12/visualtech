@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Sort the array.",
+    "Fix one number.",
+    "Use two pointers in the rest to find pairs that bring the sum to 0.",
+    "Skip equal numbers so the same three are not listed twice."
+  ],
+  "costs": [
+    ["Time", "O(n²)", "One pass of two pointers for each fixed number. Trying all triples is O(n³)."],
+    ["Extra space", "O(1)", "Besides the answers and what sorting needs."]
+  ],
+  "example": { "values": [-1, 0, 1, 2, -1] },
+  "intro": [
+    ["Three numbers that make 0", "Three loops would try every combination. That gets slow very quickly."],
+    [
+      "Turn it into a problem you know",
+      "If one number is fixed, the other two must add up to its opposite. That is the pair problem again."
+    ]
+  ],
+  "ending": [
+    [
+      "Reuse what you know",
+      "Many hard problems become easy after fixing one part and solving the rest with a known method."
+    ]
+  ]
+}

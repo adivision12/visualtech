@@ -1,0 +1,23 @@
+{
+  "how": [
+    "Start at the first number.",
+    "If it is the target, return its index.",
+    "Otherwise move to the next one.",
+    "If you pass the end, the target is not there, so return -1."
+  ],
+  "costs": [
+    ["Time", "O(n)", "1,000 numbers can need 1,000 checks."],
+    ["Extra space", "O(1)", "It only remembers its position."]
+  ],
+  "example": { "values": [7, 3, 9, 4, 6], "target": 4 },
+  "intro": [
+    ["Find a number in a mess", "These numbers are in no order, so nothing tells us where 4 could be."],
+    ["Just look at each one", "It is like checking every pocket for your keys, one after another."]
+  ],
+  "ending": [
+    [
+      "Simple, and it always works",
+      "It needs no order. If the array is sorted, binary search needs far fewer checks."
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Each square compares the start of one word with the start of the other.",
+    "Same letter: take the number diagonally above and add 1.",
+    "Different letters: take the bigger number from above or from the left.",
+    "Walk back from the last square to collect the letters."
+  ],
+  "costs": [
+    ["Time", "O(n × m)", "One square for each pair of letters."],
+    ["Extra space", "O(n × m)", "The whole table, because the way back needs it."]
+  ],
+  "example": { "a": "stone", "b": "song" },
+  "intro": [
+    [
+      "What do two words share?",
+      "Find letters that appear in both words in the same order. They do not have to be next to each other."
+    ],
+    ["Compare only the starts", "If you know the answer for shorter starts, one more letter is a small step."]
+  ],
+  "ending": [
+    [
+      "Where you meet it",
+      "Tools that show what changed between two files look for the lines both files share."
+    ]
+  ]
+}

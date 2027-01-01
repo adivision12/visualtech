@@ -1,0 +1,34 @@
+{
+  "description": "Count how often each number appears, then write the numbers out in order. Nothing is compared.",
+  "how": [
+    "Find the smallest and biggest number.",
+    "Make one counter for every number between them.",
+    "Go through the array once and count each number.",
+    "Read the counters in order and write each number that many times."
+  ],
+  "costs": [
+    ["Time", "O(n + k)", "k is the number of counters. It is fast when the numbers are close together."],
+    ["Extra memory", "O(n + k)", "It stores the counters and a result array."]
+  ],
+  "example": { "values": [4, 2, 5, 2, 0, 4] },
+  "tryExample": { "values": [4, 2, 5, 2, 0, 4] },
+  "intro": [
+    [
+      "Sort without comparing",
+      "Think of counting votes. You do not compare the votes, you count how many each person got."
+    ],
+    [
+      "Some numbers repeat",
+      "2 appears twice. We do not need to know where, only how many times.",
+      { "active": [1, 3] }
+    ],
+    [
+      "Counters are already in order",
+      "The counters run from 0 to 5, so reading them from left to right gives sorted numbers."
+    ]
+  ],
+  "ending": [
+    ["No number was compared with another", "We went through the array once and through the counters once."],
+    ["Best for a small range", "Sorting just 1 and 1,000,000 this way would need a million counters."]
+  ]
+}

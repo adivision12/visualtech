@@ -1,0 +1,71 @@
+{
+  "parts": {
+    "app": { "label": "App", "at": [0, 1] },
+    "cache": { "label": "Cache", "at": [1, 0] },
+    "db": { "label": "Database", "at": [2, 1] }
+  },
+  "links": [["app", "cache"], ["app", "db"], ["cache", "db"]],
+  "ideas": [
+    "Cache aside: write to the database, then delete the cached copy.",
+    "Write through: write to the cache, which writes to the database at once.",
+    "Write back: write to the cache now and to the database later.",
+    "A full cache removes something, often what was used longest ago."
+  ],
+  "tradeoffs": [
+    ["Safest start", "Cache aside with a time limit. Any mistake disappears by itself."],
+    ["Fastest writes", "Write back. But if the cache is lost, the newest changes are lost too."]
+  ],
+  "start": { "cache": { "rows": ["Price 50"] }, "db": { "rows": ["Price 50"] } },
+  "intro": [
+    ["Reading was the easy part", "Now the data changes. The cache and the database must not disagree for long."],
+    ["Three ways to write", "They differ in who is updated first, and when."]
+  ],
+  "running": [
+    [
+      "Cache aside: update the database",
+      "The database always has the truth.",
+      {
+        "send": [["app", "db", "60"]],
+        "state": { "cache": { "rows": [{ "old": "Price 50" }] }, "db": { "rows": ["Price 60"] } }
+      }
+    ],
+    [
+      "Then delete the copy",
+      "The next read will miss and load the new value.",
+      { "send": [["app", "cache", "Delete"]], "state": { "cache": { "rows": [] } }, "notes": { "cache": "Deleted" } }
+    ],
+    [
+      "Write through: the cache first",
+      "The app writes only to the cache.",
+      {
+        "send": [["app", "cache", "70"]],
+        "state": { "cache": { "rows": ["Price 70"] }, "db": { "rows": [{ "old": "Price 60" }] } }
+      }
+    ],
+    [
+      "It passes the change on at once",
+      "Both are right, but each write takes longer.",
+      { "send": [["cache", "db", "70"]], "state": { "db": { "rows": ["Price 70"] } }, "notes": { "db": "Same" } }
+    ],
+    [
+      "Write back: the cache only",
+      "The write is finished immediately.",
+      {
+        "send": [["app", "cache", "80"], ["app", "cache", "85"], ["app", "cache", "90"]],
+        "state": { "cache": { "rows": ["Price 90"] }, "db": { "rows": [{ "old": "Price 70" }] } },
+        "notes": { "cache": "3 changes" }
+      }
+    ],
+    [
+      "Save them later, together",
+      "This means less work for the database, but there is a risk until then.",
+      { "send": [["cache", "db", "90"]], "state": { "db": { "rows": ["Price 90"] } }, "notes": { "db": "1 write" } }
+    ]
+  ],
+  "ending": [
+    [
+      "Delete, do not update",
+      "In cache aside, deleting is safer than writing the new value. Two updates at the same time could leave the wrong one behind."
+    ]
+  ]
+}

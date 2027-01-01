@@ -1,0 +1,41 @@
+{
+  "description": "Sort by the last digit, then the next one, until no digits are left. Nothing is compared.",
+  "how": [
+    "Make ten buckets, one for each digit from 0 to 9.",
+    "Drop every number into the bucket for its last digit.",
+    "Collect the buckets from 0 to 9, keeping the order inside each one.",
+    "Repeat with the next digit to the left until none remain."
+  ],
+  "costs": [
+    ["Time", "O(d × n)", "d is the number of digits in the biggest number."],
+    ["Extra memory", "O(n)", "Every number sits in a bucket for a moment."]
+  ],
+  "example": { "values": [45, 12, 5, 42, 23] },
+  "tryExample": { "values": [170, 45, 75, 90, 2, 24, 802, 66] },
+  "intro": [
+    [
+      "Look at one digit at a time",
+      "Comparing whole numbers is not needed. There are only ten digits, so ten buckets are enough."
+    ],
+    [
+      "Start with the last digit",
+      "45 ends in 5 and 42 ends in 2, so 42 is collected before 45.",
+      { "active": [0, 3] }
+    ],
+    [
+      "Then the next digit",
+      "Both start with 4, so they will share a bucket. They keep their earlier order, and 42 stays first.",
+      { "active": [0, 3] }
+    ]
+  ],
+  "ending": [
+    [
+      "Two digits, two rounds",
+      "The biggest number, 45, has two digits. More numbers would not add more rounds."
+    ],
+    [
+      "Order inside a bucket matters",
+      "Each round trusts the one before it. Mixing up a bucket would undo that work."
+    ]
+  ]
+}

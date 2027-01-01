@@ -1,0 +1,56 @@
+{
+  "parts": {
+    "client": { "label": "Browser", "at": [0, 0] },
+    "server": { "label": "Server", "at": [1, 0] },
+    "db": { "label": "Database", "at": [2, 0] }
+  },
+  "links": [["client", "server"], ["server", "db"]],
+  "ideas": [
+    "The client asks and the server answers.",
+    "The server checks who you are and applies the rules.",
+    "The database keeps data after the server restarts.",
+    "The client never talks to the database directly."
+  ],
+  "tradeoffs": [
+    ["Good for", "Almost every website and app. One place holds the rules and the data."],
+    ["Watch out", "If the only server stops, everyone is stuck. Later lessons fix that."]
+  ],
+  "start": { "client": { "rows": [] }, "server": { "load": 0.1 }, "db": { "rows": ["6 Ravi", "7 Asha"] } },
+  "intro": [
+    ["You open your profile page", "It feels instant, but several machines work together to show it."],
+    ["Three roles", "The browser shows things, the server decides things, and the database remembers things."]
+  ],
+  "running": [
+    [
+      "The browser asks",
+      "It sends a request: please give me the profile of user 7.",
+      { "send": [["client", "server", "GET /user/7"]], "state": { "server": { "load": 0.4 } } }
+    ],
+    [
+      "The server checks",
+      "Is this person logged in? May they see this profile?",
+      { "on": ["server"], "state": { "server": { "load": 0.6 } }, "notes": { "server": "Allowed?" } }
+    ],
+    ["The server asks the database", "It needs the stored data for user 7.", { "send": [["server", "db", "Find 7"]] }],
+    [
+      "The database answers",
+      "It sends back the matching row.",
+      { "send": [["db", "server", "Asha"]], "notes": { "server": "Got data" } }
+    ],
+    [
+      "The server responds",
+      "It turns the row into a response and sends it to the browser.",
+      {
+        "send": [["server", "client", "Page"]],
+        "state": { "client": { "rows": ["Hi, Asha"] }, "server": { "load": 0.1 } },
+        "notes": { "client": "Page shown" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "Why not skip the server?",
+      "If browsers could reach the database, anyone could read or change everything. The server is the guard."
+    ]
+  ]
+}

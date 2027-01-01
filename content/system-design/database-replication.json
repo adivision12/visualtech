@@ -1,0 +1,69 @@
+{
+  "parts": {
+    "app": { "label": "App", "at": [0, 1] },
+    "leader": { "label": "Leader", "at": [1, 1] },
+    "one": { "label": "Replica 1", "at": [2, 0] },
+    "two": { "label": "Replica 2", "at": [2, 2] }
+  },
+  "links": [["app", "leader"], ["leader", "one"], ["leader", "two"], ["app", "one"], ["app", "two"]],
+  "ideas": [
+    "All writes go to one database, the leader.",
+    "The leader sends each change to its replicas.",
+    "Reads can be shared between the replicas.",
+    "If the leader fails, a replica can take its place."
+  ],
+  "tradeoffs": [
+    ["Good for", "Systems that read far more than they write, which is most of them."],
+    ["Watch out", "Replicas can be slightly behind. A user may not see their own change at once."]
+  ],
+  "start": { "leader": { "rows": ["Anna"] }, "one": { "rows": ["Anna"] }, "two": { "rows": ["Anna"] } },
+  "intro": [
+    ["Too many reads", "One database answers every question, and it cannot keep up."],
+    ["Hand out copies", "One teacher writes on the board. Many students copy it and can answer questions."]
+  ],
+  "running": [
+    [
+      "Write to the leader",
+      "Change the name to Asha.",
+      {
+        "send": [["app", "leader", "Asha"]],
+        "state": {
+          "leader": { "rows": ["Asha"] },
+          "one": { "rows": [{ "old": "Anna" }] },
+          "two": { "rows": [{ "old": "Anna" }] }
+        }
+      }
+    ],
+    [
+      "Copy to replica 1",
+      "The leader sends the change on.",
+      { "send": [["leader", "one", "Asha"]], "state": { "one": { "rows": ["Asha"] } } }
+    ],
+    [
+      "Read too early",
+      "Replica 2 has not received the change yet, so it returns the old name. This is replication lag.",
+      {
+        "send": [["app", "two", "Name?"], ["two", "app", "Anna", "bad"]],
+        "notes": { "app": "Old name", "two": "Behind" }
+      }
+    ],
+    [
+      "Copy to replica 2",
+      "Now all three agree.",
+      { "send": [["leader", "two", "Asha"]], "state": { "two": { "rows": ["Asha"] } } }
+    ],
+    [
+      "Share the reads",
+      "Any replica can answer, so the leader has time for writes.",
+      { "send": [["one", "app", "Asha"], ["two", "app", "Asha"]], "notes": { "leader": "Free to write" } }
+    ],
+    [
+      "The leader fails",
+      "Replica 1 is promoted and accepts the writes.",
+      { "send": [["app", "one", "Write"]], "down": ["leader"], "notes": { "one": "New leader" } }
+    ]
+  ],
+  "ending": [
+    ["Read your own writes", "A common fix for lag: for a moment after a change, let that user read from the leader."]
+  ]
+}

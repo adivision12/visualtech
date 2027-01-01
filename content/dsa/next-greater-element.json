@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Walk from left to right.",
+    "Keep a stack of positions that still wait for a bigger number.",
+    "When a bigger number comes, it answers everyone on top who is smaller.",
+    "Whoever is still waiting at the end gets -1."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each position enters and leaves the stack once."],
+    ["Extra space", "O(n)", "Every position could be waiting."]
+  ],
+  "example": { "values": [4, 2, 1, 5, 3] },
+  "intro": [
+    [
+      "Who is the next bigger one?",
+      "For 4, the next bigger number to its right is 5. Searching again for each number would be slow."
+    ],
+    [
+      "Let them wait in line",
+      "Picture people looking right. A tall person answers all the shorter ones waiting in front of them."
+    ]
+  ],
+  "ending": [
+    [
+      "A monotonic stack",
+      "The waiting numbers never grow from bottom to top. The same trick finds the next warmer day or the next higher price."
+    ]
+  ]
+}

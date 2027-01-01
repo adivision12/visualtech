@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Look at every square, row by row.",
+    "Land you have not seen before is a new island.",
+    "Walk over the whole island and mark it, so it is not counted again.",
+    "Carry on with the next square."
+  ],
+  "costs": [
+    ["Time", "O(rows × columns)", "Every square is marked at most once."],
+    ["Extra space", "O(rows × columns)", "One big island could keep many calls waiting."]
+  ],
+  "example": { "grid": ["11000", "11010", "00010", "10011"] },
+  "intro": [
+    [
+      "How many islands are there?",
+      "Squares of land that touch at a side belong together. Corners do not count."
+    ],
+    ["A map is a graph too", "Every square of land is a node, and it is connected to the land beside it."]
+  ],
+  "ending": [
+    [
+      "Find one, mark all of it",
+      "The same idea fills an area in a paint program, or finds groups of friends in a network."
+    ]
+  ]
+}

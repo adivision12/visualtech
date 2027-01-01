@@ -1,0 +1,39 @@
+{
+  "description": "Compare neighbours and swap them when they are in the wrong order. Big numbers move to the end.",
+  "how": [
+    "Compare the first two neighbours. Swap them if the left one is bigger.",
+    "Move one place right and do the same until the end. The biggest number is now last.",
+    "Repeat for the numbers before it.",
+    "Stop early if a whole pass makes no swaps."
+  ],
+  "costs": [
+    [
+      "Time",
+      "O(n²)",
+      "1,000 numbers can need about 500,000 comparisons. An array already in order needs one pass."
+    ],
+    ["Extra memory", "O(1)", "It moves numbers inside the same array."]
+  ],
+  "example": { "values": [5, 2, 8, 1] },
+  "tryExample": { "values": [5, 2, 8, 1, 9, 3] },
+  "intro": [
+    ["Put these in order", "We want the smallest number on the left and the biggest on the right."],
+    [
+      "Look at two neighbours",
+      "5 is bigger than 2 but stands on its left. That is the wrong way round, so they should swap.",
+      { "active": [0, 1] }
+    ],
+    [
+      "Big numbers move right",
+      "Do this along the whole array and the biggest number, 8, is carried to the end.",
+      { "active": [2] }
+    ]
+  ],
+  "ending": [
+    ["One pass, one number", "Each pass put the biggest remaining number in its final place."],
+    [
+      "Easy, but slow",
+      "Twice as many numbers means about four times the work. Use it for learning, not for big arrays."
+    ]
+  ]
+}

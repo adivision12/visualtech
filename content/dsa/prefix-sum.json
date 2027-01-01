@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Build a second array of running totals, starting with 0.",
+    "Each total is the one before it plus the next number.",
+    "The sum of a part is the total at its end minus the total before its start.",
+    "Once built, every question needs a single subtraction."
+  ],
+  "costs": [
+    ["Time", "O(n) to build, O(1) to ask", "Adding the numbers again would cost O(n) for every question."],
+    ["Extra space", "O(n)", "One total for each number."]
+  ],
+  "example": { "values": [3, 1, 4, 1, 5], "from": 1, "to": 3 },
+  "intro": [
+    [
+      "Many sums, one array",
+      "What is the sum from index 1 to 3? And from 2 to 4? Adding again for every question repeats work."
+    ],
+    [
+      "Like a distance sign",
+      "If a town is at kilometre 90 and another at 60, they are 30 apart. You do not measure the road again."
+    ]
+  ],
+  "ending": [
+    [
+      "Prepare once, answer fast",
+      "Doing work ahead of time pays off when there are many questions about data that does not change."
+    ]
+  ]
+}

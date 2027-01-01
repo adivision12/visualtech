@@ -1,0 +1,23 @@
+{
+  "how": [
+    "Go through the days in order.",
+    "Remember the lowest price so far.",
+    "Ask what you would earn by selling today.",
+    "Remember the biggest profit."
+  ],
+  "costs": [
+    ["Time", "O(n)", "One look at each day."],
+    ["Extra space", "O(1)", "The lowest price and the best profit."]
+  ],
+  "example": { "prices": [7, 1, 5, 3, 6, 4] },
+  "intro": [
+    [
+      "Buy once, sell later",
+      "You must buy before you sell, so the biggest and smallest price are not always the answer."
+    ],
+    ["Pretend to sell every day", "For each day, the best day to have bought is the cheapest one before it."]
+  ],
+  "ending": [
+    ["Best so far, again", "This is the maximum lesson with one extra number to remember."]
+  ]
+}

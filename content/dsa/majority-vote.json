@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Keep one candidate and a number of votes.",
+    "The same number adds a vote. A different one takes a vote away.",
+    "When the votes reach 0, the next number becomes the candidate.",
+    "A number that fills more than half always survives."
+  ],
+  "costs": [
+    ["Time", "O(n)", "One pass."],
+    ["Extra space", "O(1)", "No map of counts is needed."]
+  ],
+  "example": { "values": [2, 2, 1, 1, 2, 3, 2] },
+  "intro": [
+    [
+      "Who has more than half?",
+      "Counting every number in a map works, but it needs memory for each different one."
+    ],
+    [
+      "Cancel in pairs",
+      "Remove two different numbers at a time. The majority cannot run out, because it has more than all others together."
+    ]
+  ],
+  "ending": [
+    [
+      "It relies on a promise",
+      "If no number fills more than half, the result means nothing. Then you need a second pass to check it."
+    ]
+  ]
+}

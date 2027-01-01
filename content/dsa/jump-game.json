@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Remember the furthest index you can reach.",
+    "Visit each index in order.",
+    "If an index is beyond your reach, you are stuck.",
+    "Otherwise its jump may extend your reach."
+  ],
+  "costs": [
+    ["Time", "O(n)", "One look at each place."],
+    ["Extra space", "O(1)", "Only the furthest reach."]
+  ],
+  "example": { "jumps": [2, 3, 1, 0, 4] },
+  "intro": [
+    [
+      "Can you get to the end?",
+      "Each number is the longest jump you may take from that place. Shorter jumps are fine too."
+    ],
+    ["Do not try every route", "There are far too many. It is enough to know how far you could get."]
+  ],
+  "ending": [
+    [
+      "One number replaces many routes",
+      "If you can reach an index, you can reach every index before it. So the furthest one says it all."
+    ]
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Sort the letters of a word. This is its key.",
+    "Words with the same letters get the same key.",
+    "Put each word into the group for its key.",
+    "Return the groups."
+  ],
+  "costs": [
+    ["Time", "O(n × k log k)", "n words, each with up to k letters to sort."],
+    ["Extra space", "O(n × k)", "Every word is stored in a group."]
+  ],
+  "example": { "words": ["eat", "tea", "tan", "ate", "nat"] },
+  "intro": [
+    [
+      "Put matching words together",
+      "eat, tea and ate use the same letters. Comparing every word with every other word would be slow."
+    ],
+    [
+      "Give each group a name",
+      "Sort the letters: eat, tea and ate all become aet. That name tells you the group at once."
+    ]
+  ],
+  "ending": [
+    [
+      "Choose a good key",
+      "Many grouping problems are solved by finding a key that is equal exactly when two things belong together."
+    ]
+  ]
+}

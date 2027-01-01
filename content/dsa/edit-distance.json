@@ -1,0 +1,26 @@
+{
+  "how": [
+    "The edges are easy: remove every letter, or add every letter.",
+    "Same letter: nothing to do, so copy the number diagonally above.",
+    "Different letters: look at three neighbours and take the smallest, plus 1.",
+    "Diagonal means swap a letter, above means remove one, left means add one."
+  ],
+  "costs": [
+    ["Time", "O(n × m)", "One square for each pair of letters."],
+    ["Extra space", "O(n × m)", "The table. Two rows are enough if you only need the number."]
+  ],
+  "example": { "from": "boat", "to": "oats" },
+  "intro": [
+    [
+      "How different are two words?",
+      "Count the fewest changes that turn one into the other. You may add, remove or swap one letter at a time."
+    ],
+    [
+      "Three ways to get closer",
+      "Every change leaves a smaller problem, and its answer is right next door in the table."
+    ]
+  ],
+  "ending": [
+    ["Where you meet it", "Spell checkers use this to find the closest known word to the one you typed."]
+  ]
+}

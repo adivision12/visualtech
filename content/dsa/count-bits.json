@@ -1,0 +1,23 @@
+{
+  "how": [
+    "Computers store numbers as bits: 0s and 1s.",
+    "n & (n - 1) switches off the last 1.",
+    "Count how often you can do that.",
+    "When n is 0, no 1s are left."
+  ],
+  "costs": [
+    ["Time", "O(k)", "k is the number of 1s, not the number of bits."],
+    ["Extra space", "O(1)", "It keeps one counter."]
+  ],
+  "example": { "n": 44 },
+  "intro": [
+    ["How many 1s?", "44 is stored as 101100. We want to count the 1s without looking at every bit."],
+    [
+      "A small trick",
+      "Subtracting 1 changes the last 1 and everything after it. Combining both numbers with & clears that last 1."
+    ]
+  ],
+  "ending": [
+    ["Only as many rounds as 1s", "A number with a single 1 needs one round, however large it is."]
+  ]
+}

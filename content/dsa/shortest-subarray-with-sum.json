@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Add numbers on the right until the sum is big enough.",
+    "Now remove numbers from the left while it stays big enough.",
+    "Remember the shortest window that worked.",
+    "Continue to the end."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each number enters once and leaves at most once."],
+    ["Extra space", "O(1)", "It keeps the sum and two positions."]
+  ],
+  "example": { "values": [2, 3, 1, 2, 4, 3], "target": 7 },
+  "intro": [
+    [
+      "Reach 7 with as few as possible",
+      "They must stand next to each other. The numbers are all positive, so more numbers always mean a bigger sum."
+    ],
+    ["Stretch, then squeeze", "Grow until it is enough. Then make it as short as you can."]
+  ],
+  "ending": [
+    [
+      "Why positive numbers matter",
+      "With negative numbers, removing one could make the sum bigger, and squeezing would no longer be safe."
+    ]
+  ]
+}

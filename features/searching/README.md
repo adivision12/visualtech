@@ -1,0 +1,1 @@
+Binary search. `binary-search.ts` creates the steps and `search-panels.tsx` draws them. `content.ts` loads the texts and the example, and `story.ts` turns them into what `watch-search.tsx` plays. `try-search.tsx` takes the learner's own input.

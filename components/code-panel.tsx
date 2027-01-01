@@ -1,0 +1,121 @@
+"use client";
+
+import { languages, nameIn, type Language, type Section } from "@/lib/program";
+import { LanguageSwitch, useProgram } from "./programs";
+
+export type Variables = Record<string, number | string | null>;
+
+type CodePanelProps = {
+  lines: string[]; // in JavaScript
+  section?: Section; // when only one method of the program is shown
+  activeLine?: number;
+  variables?: Variables;
+  allVariables?: Variables[]; // of every step, to keep room for the most
+};
+
+const keywords: Record<Language, string> = {
+  javascript:
+    "function return const let if else for while of in new break continue class constructor this null true false throw typeof",
+  python:
+    "def return if elif else for while in not and or is None True False break continue class self lambda import from pass",
+  java:
+    "return if else for while new break continue class this null true false int long boolean char void final",
+  cpp: "return if else for while new delete break continue class struct public private this nullptr true false int long bool char void const auto",
+};
+
+// A comment, a text, a keyword, a number or the name of a called function.
+const tokensOf = (language: Language) =>
+  new RegExp(
+    String.raw`(${language === "python" ? "#" : "//"}.*)|("[^"]*"|'[^']*'|` +
+      "`[^`]*`" +
+      String.raw`)|\b(${keywords[language].replaceAll(" ", "|")})\b|\b(\d+)\b|([A-Za-z_$][\w$]*)(?=\()`,
+    "g",
+  );
+const colours = ["text-stage-muted", "text-done", "text-pointer", "text-active", "text-[#ffd9a0]"];
+
+function highlight(line: string, tokens: RegExp) {
+  const parts = [];
+  let end = 0;
+  for (const match of line.matchAll(tokens)) {
+    const kind = match.slice(1).findIndex((group) => group !== undefined);
+    parts.push(line.slice(end, match.index));
+    parts.push(
+      <span key={match.index} className={colours[kind]}>
+        {match[0]}
+      </span>,
+    );
+    end = match.index + match[0].length;
+  }
+  return [...parts, line.slice(end)];
+}
+
+export function CodePanel({ lines: javascript, section, activeLine, variables = {}, allVariables = [variables] }: CodePanelProps) {
+  const { language, program, hasChoice } = useProgram(section);
+  const lines = program?.lines ?? javascript;
+  const active = activeLine ? (program ? program.marks[activeLine] : [activeLine, activeLine]) : undefined;
+  const tokens = tokensOf(language);
+  const note = languages.find(({ id }) => id === language);
+  const rename = (name: string) => (program ? nameIn(language, program, name) : name);
+  const size = (some: Variables) => Object.entries(some).join("").length;
+  const most = allVariables.toSorted((a, b) => size(b) - size(a)).slice(0, 3);
+  return (
+    <section aria-label="Code" className="flex min-w-0 flex-col bg-stage-deep text-stage-ink">
+      {hasChoice && <LanguageSwitch language={language} />}
+      <pre className="flex-1 overflow-x-auto py-5 font-mono text-sm leading-7">
+        <code className="relative block w-max min-w-full">
+          {active ? (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 border-l-4 border-active bg-active/20 motion-safe:transition-[transform,height] motion-safe:duration-300"
+              style={{
+                transform: `translateY(${(active[0] - 1) * 1.75}rem)`,
+                height: `${(active[1] - active[0] + 1) * 1.75}rem`,
+              }}
+            />
+          ) : null}
+          {lines.map((line, index) => (
+            <span
+              key={index}
+              data-active={(active && index + 1 >= active[0] && index + 1 <= active[1]) || undefined}
+              className="relative block min-h-7 pr-5 pl-3"
+            >
+              <span aria-hidden="true" className="mr-4 inline-block w-6 text-right text-stage-line select-none">
+                {index + 1}
+              </span>
+              {highlight(line, tokens)}
+            </span>
+          ))}
+        </code>
+      </pre>
+      {activeLine === undefined && note && "note" in note && hasChoice && (
+        <p className="px-5 pb-5 text-stage-muted">{note.note}</p>
+      )}
+      {most.length > 0 && size(most[0]) > 0 && (
+        <div className="grid border-t-2 border-stage *:col-start-1 *:row-start-1">
+          <VariableList variables={variables} rename={rename} />
+          {/* Hidden, so the panel does not grow when more variables appear. */}
+          {most.map((some, i) => (
+            <div key={i} aria-hidden="true" className="invisible">
+              <VariableList variables={some} rename={rename} />
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function VariableList({ variables, rename }: { variables: Variables; rename: (name: string) => string }) {
+  return (
+    <dl className="flex flex-wrap gap-x-7 gap-y-3 px-5 py-4">
+      {Object.entries(variables).map(([name, value]) => (
+        <div key={name}>
+          <dt className="font-mono text-sm text-stage-muted">{rename(name)}</dt>
+          <dd key={String(value)} className="pop text-xl font-bold tabular-nums">
+            {value ?? "none"}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

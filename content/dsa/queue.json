@@ -1,0 +1,35 @@
+{
+  "description": "The first number in is the first one out, like a line at a shop. Print jobs and message queues work this way.",
+  "how": [
+    "Enqueue adds a number at the back.",
+    "Dequeue takes the number at the front and returns it.",
+    "Peek returns the front number and leaves it there.",
+    "Numbers leave in the same order they arrived."
+  ],
+  "costs": [
+    ["Enqueue and peek", "O(1)", "Only one end is touched."],
+    [
+      "Dequeue with shift()",
+      "O(n)",
+      "The numbers behind it may all have to move up one place. A linked list avoids this."
+    ]
+  ],
+  "example": { "actions": [3, 8, 5, "peek", "remove", 9, "remove", "remove"] },
+  "intro": [
+    ["A line at a shop", "New people join at the back. The person at the front is served next."],
+    [
+      "First in, first out",
+      "Whoever has waited longest leaves first. Watch the same thing happen with numbers."
+    ]
+  ],
+  "ending": [
+    [
+      "The oldest left first",
+      "We added 3, 8 and 5, then 9. They left in the order they came: 3, then 8, then 5."
+    ],
+    [
+      "Where you already use it",
+      "A printer handles documents in the order they were sent. Servers often keep waiting jobs in a queue too."
+    ]
+  ]
+}

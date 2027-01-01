@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Keep a running total.",
+    "If an earlier total was exactly k smaller, the numbers since then add up to k.",
+    "Count how often each total was seen.",
+    "Look up total - k at every step and add that count."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Checking every start and end would be O(n²)."],
+    ["Extra space", "O(n)", "One entry for each different total."]
+  ],
+  "example": { "values": [1, 2, 3, -3, 3], "k": 3 },
+  "intro": [
+    [
+      "How many parts add up to 3?",
+      "A part means neighbours. Some numbers are negative, so a sliding window does not work."
+    ],
+    [
+      "Two totals, one difference",
+      "If the total was 3 before and is 6 now, whatever came between adds up to 3."
+    ]
+  ],
+  "ending": [
+    [
+      "Prefix sums plus a map",
+      "Prefix sums turn a part into a difference. The map finds the matching earlier total at once."
+    ]
+  ]
+}

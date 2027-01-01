@@ -1,0 +1,68 @@
+{
+  "parts": {
+    "app": { "label": "App", "at": [0, 1] },
+    "sql": { "label": "SQL tables", "at": [2, 0] },
+    "doc": { "label": "Documents", "at": [2, 2] }
+  },
+  "links": [["app", "sql"], ["app", "doc"]],
+  "ideas": [
+    "SQL databases store rows in tables with fixed columns.",
+    "Tables can be joined, and several changes can succeed or fail together.",
+    "Document databases store whole objects, and each one may look different.",
+    "Choose by how you read and change the data, not by fashion."
+  ],
+  "tradeoffs": [
+    ["SQL", "Strong rules and flexible questions. A good first choice for most apps."],
+    ["NoSQL", "Flexible shape, and many are built to spread over many machines. You often give up joins."]
+  ],
+  "start": { "sql": { "rows": ["Asha"] }, "doc": { "rows": [] } },
+  "intro": [
+    ["Where should the data live?", "An online shop has customers, orders and products with very different details."],
+    [
+      "Forms or folders",
+      "SQL is like a form where every field has a place. Documents are like folders you can fill freely."
+    ]
+  ],
+  "running": [
+    [
+      "Store an order in SQL",
+      "The customer goes in one table and the order in another. Each fact is stored once.",
+      {
+        "send": [["app", "sql", "Order 6"]],
+        "state": { "sql": { "rows": ["Asha", "Order 6"] } },
+        "notes": { "sql": "2 tables" }
+      }
+    ],
+    [
+      "Ask across tables",
+      "Which customers spent the most in May? A join answers it.",
+      { "send": [["app", "sql", "Top in May?"], ["sql", "app", "Asha"]], "notes": { "sql": "Join" } }
+    ],
+    [
+      "Pay and reduce stock",
+      "Both must happen, or neither. A transaction guarantees that.",
+      {
+        "send": [["app", "sql", "Pay"], ["app", "sql", "Stock - 1"]],
+        "state": { "sql": { "rows": ["Paid", "Stock - 1"] } },
+        "notes": { "sql": "All or none" }
+      }
+    ],
+    [
+      "Store products as documents",
+      "A shirt has sizes, and a phone has memory. Each document has its own fields.",
+      {
+        "send": [["app", "doc", "Shirt"], ["app", "doc", "Phone"]],
+        "state": { "doc": { "rows": ["Shirt S, M", "Phone 8 GB"] } },
+        "notes": { "doc": "Any shape" }
+      }
+    ],
+    [
+      "Read one product",
+      "Everything about it is in one place, so a single read is enough.",
+      { "send": [["app", "doc", "Phone?"], ["doc", "app", "Phone"]], "notes": { "doc": "1 read" } }
+    ]
+  ],
+  "ending": [
+    ["You can use both", "Many systems keep orders in SQL and other data elsewhere. If you are unsure, begin with SQL."]
+  ]
+}

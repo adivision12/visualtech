@@ -1,0 +1,20 @@
+{
+  "how": [
+    "Push every opening bracket on a stack.",
+    "For a closing bracket, pop the top.",
+    "If they do not belong together, the text is not valid.",
+    "At the end the stack must be empty."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each bracket is pushed and popped at most once."],
+    ["Extra space", "O(n)", "All brackets could be opening ones."]
+  ],
+  "example": { "text": "{[()]}" },
+  "intro": [
+    ["Do the brackets match?", "The last bracket you opened must be the first one you close."],
+    ["Last in, first out", "That is exactly what a stack does, so let it remember what is still open."]
+  ],
+  "ending": [
+    ["Your editor does this", "Code editors use the same idea to point out a missing bracket."]
+  ]
+}

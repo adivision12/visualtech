@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Visit a node and mark it as seen.",
+    "Go to the first neighbour that was not seen, and do the same there.",
+    "When there is none, go back one step and try the next neighbour.",
+    "Finish when you are back at the start with nothing left."
+  ],
+  "costs": [
+    ["Time", "O(V + E)", "Every node (V) and every connection (E) is looked at a fixed number of times."],
+    ["Extra space", "O(V)", "The way back can be as long as the whole graph."]
+  ],
+  "example": { "graph": [[0, 1], [0, 2], [1, 3], [2, 4], [1, 4], [3, 5], [4, 6], [5, 6]], "start": 0 },
+  "intro": [
+    ["Go as far as you can", "BFS explores in rings. DFS follows one way to its end before it tries another."],
+    [
+      "Like walking through a maze",
+      "At a dead end you go back to the last junction and take a way you have not tried."
+    ]
+  ],
+  "ending": [
+    [
+      "The stack is hidden",
+      "The waiting function calls remember the way back. With your own stack you could write it without recursion."
+    ]
+  ]
+}

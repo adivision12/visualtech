@@ -1,0 +1,26 @@
+{
+  "how": [
+    "To get 4!, first get 3! and multiply it by 4.",
+    "To get 3!, first get 2!, and so on.",
+    "1! is simply 1. This is where the calls stop.",
+    "Then every waiting call finishes, from the last to the first."
+  ],
+  "costs": [
+    ["Time", "O(n)", "One call for each number."],
+    ["Extra space", "O(n)", "Every waiting call stays in memory."]
+  ],
+  "example": { "n": 4 },
+  "intro": [
+    ["A function that calls itself", "4! means 4 × 3 × 2 × 1. That is the same as 4 × 3!."],
+    [
+      "Like nested boxes",
+      "You open box after box until the smallest one. Then you close them again in reverse."
+    ]
+  ],
+  "ending": [
+    [
+      "Always have a way to stop",
+      "Without the first line, the calls would never end and the program would crash with a stack overflow."
+    ]
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "parts": {
+    "app": { "label": "Shop app", "at": [0, 0] },
+    "settings": { "label": "Settings", "at": [0, 1] },
+    "log": { "label": "Sent log", "at": [0, 2] },
+    "notifier": { "label": "Notifier", "at": [1, 0] },
+    "queue": { "label": "Queue", "at": [1, 1] },
+    "workers": { "label": "Workers", "at": [1, 2] },
+    "push": { "label": "Push", "at": [2, 0] },
+    "email": { "label": "Email", "at": [2, 1] },
+    "sms": { "label": "SMS", "at": [2, 2] }
+  },
+  "links": [
+    ["app", "notifier"],
+    ["notifier", "push"],
+    ["notifier", "email"],
+    ["notifier", "sms"],
+    ["notifier", "settings"],
+    ["notifier", "queue"],
+    ["queue", "workers"],
+    ["workers", "log"],
+    ["workers", "push"],
+    ["workers", "email"],
+    ["workers", "sms"]
+  ],
+  "ideas": [
+    "One event, such as a shipped order, can reach people by push, email or SMS.",
+    "Other companies deliver the messages. They can be slow or down, so never make the shop wait for them.",
+    "Ask first what each person wants to receive.",
+    "Put the work in a queue, and let workers send it and try again when it fails.",
+    "Login codes must not wait behind adverts."
+  ],
+  "tradeoffs": [
+    [
+      "Twice or never",
+      "Trying again may send a message twice. Not trying again may lose it. For an order update, twice is better than never."
+    ],
+    ["At once or bundled", "One message about ten likes annoys less than ten messages, but the news arrives later."]
+  ],
+  "start": { "settings": { "rows": [] }, "log": { "rows": [] }, "queue": { "queue": [] }, "workers": { "count": 1 } },
+  "intro": [
+    [
+      "Your order has shipped",
+      "One event should reach the customer by push, email or SMS. For a big shop, that is millions of messages a day."
+    ],
+    ["Start small", "The shop tells one service, the notifier. It asks other companies to deliver the messages."]
+  ],
+  "running": [
+    [
+      "An order ships",
+      "The shop only says what happened. How to tell the customer is not its job.",
+      { "send": [["app", "notifier", "Order 6"]] }
+    ],
+    [
+      "Send it everywhere",
+      "The notifier asks one company for each way: push, email and SMS.",
+      { "send": [["notifier", "push", "Shipped"], ["notifier", "email", "Shipped"], ["notifier", "sms", "Shipped"]] }
+    ],
+    [
+      "Problem: one company is slow",
+      "The email company needs 10 seconds to answer. The notifier waits for it, and the shop waits for the notifier.",
+      {
+        "send": [["app", "notifier", "Order 7"], ["notifier", "email", "Shipped"]],
+        "hot": ["email"],
+        "notes": { "app": "Waiting", "notifier": "Waiting", "email": "10 seconds" }
+      }
+    ],
+    [
+      "Solution: a queue and workers",
+      "The notifier only writes the job down and answers at once. The slow part happens later.",
+      {
+        "add": ["queue", "workers"],
+        "unlink": [["notifier", "push"], ["notifier", "email"], ["notifier", "sms"]],
+        "send": [["app", "notifier", "Order 7"], ["notifier", "queue", "7"], ["notifier", "app", "OK"]],
+        "state": { "queue": { "queue": ["7"] } },
+        "notes": { "app": "No waiting", "queue": "New", "workers": "New" }
+      }
+    ],
+    [
+      "Workers do the slow part",
+      "A worker takes the job and sends the messages. If a company is slow, only the worker waits.",
+      {
+        "send": [["queue", "workers", "7"], ["workers", "push", "Shipped"], ["workers", "email", "Shipped"]],
+        "state": { "queue": { "queue": [] } }
+      }
+    ],
+    [
+      "Problem: unwanted messages",
+      "Asha turned emails off, but still gets one. People leave because of that, and in many countries adverts need permission.",
+      { "send": [["workers", "email", "To Asha", "bad"]], "hot": ["email"], "notes": { "email": "Not wanted" } }
+    ],
+    [
+      "Solution: check the settings",
+      "Before a job goes into the queue, look up what this person wants. Asha only gets a push.",
+      {
+        "add": ["settings"],
+        "send": [
+          ["app", "notifier", "Order 8"],
+          ["notifier", "settings", "Asha?"],
+          ["settings", "notifier", "Push only"],
+          ["notifier", "queue", "8"]
+        ],
+        "state": { "settings": { "rows": ["Push: yes", "Email: no"] }, "queue": { "queue": ["8"] } },
+        "notes": { "settings": "New" }
+      }
+    ],
+    [
+      "Problem: the same message twice",
+      "A worker sends the push, but crashes before it can say so. The queue gives the job out again, and Asha's phone rings twice.",
+      {
+        "send": [["workers", "push", "Order 8"], ["queue", "workers", "8 again"], ["workers", "push", "Order 8"]],
+        "hot": ["push"],
+        "state": { "queue": { "queue": [] } },
+        "notes": { "push": "Sent twice" }
+      }
+    ],
+    [
+      "Solution: remember what was sent",
+      "Workers write down each message they send and skip it the next time. Only a crash at exactly the wrong moment can still cause a double.",
+      {
+        "add": ["log"],
+        "send": [["queue", "workers", "8 again"], ["workers", "log", "8?"], ["log", "workers", "Sent"]],
+        "state": { "log": { "rows": ["Order 7", "Order 8"] } },
+        "notes": { "log": "New", "workers": "Skips it" }
+      }
+    ],
+    [
+      "Problem: a big sale",
+      "An advert goes to every customer and fills the queue. Someone who wants to log in now waits for the code behind all of that.",
+      {
+        "send": [["app", "notifier", "Sale!"], ["notifier", "queue"], ["notifier", "queue"], ["notifier", "queue"]],
+        "hot": ["queue"],
+        "state": { "queue": { "queue": { "from": 9, "to": 508 } } },
+        "notes": { "queue": "500 waiting" }
+      }
+    ],
+    [
+      "Solution: urgent ones go first",
+      "Codes and order updates get a queue of their own, which workers empty first. More workers handle the rest.",
+      {
+        "send": [
+          ["app", "notifier", "Login code"],
+          ["notifier", "queue", "Urgent"],
+          ["queue", "workers", "Urgent"],
+          ["workers", "sms", "4821"]
+        ],
+        "state": { "workers": { "count": 4 }, "queue": { "queue": { "from": 30, "to": 508 } } },
+        "notes": { "queue": "Urgent first", "workers": "4 workers" }
+      }
+    ],
+    [
+      "Test it: SMS is down",
+      "Its messages stay in the queue, and workers try again a little later. Push and email carry on as if nothing happened.",
+      {
+        "send": [["workers", "sms", "", "lost"], ["workers", "push", "Sale!"], ["workers", "email", "Sale!"]],
+        "down": ["sms"],
+        "state": { "queue": { "queue": { "from": 60, "to": 508 } } },
+        "notes": { "queue": "Try again later", "sms": "Down" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "Every part has a reason",
+      "Slow companies: a queue and workers. Unwanted messages: settings. Doubles: a log. Rush hours: urgent ones first.",
+      { "state": { "queue": { "queue": [] } } }
+    ],
+    [
+      "What would break next?",
+      "If SMS stays down for hours, ask a second company. And count how many messages arrive, or you will not notice that they stopped."
+    ]
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "how": [
+    "Turn the pattern into one number, its hash.",
+    "Do the same for the first window of the text.",
+    "Slide the window and update its number instead of recalculating it.",
+    "Only compare letters when the numbers are equal."
+  ],
+  "costs": [
+    [
+      "Time",
+      "O(n + m) on average",
+      "Many false matches can make it O(n × m). Real versions use a stronger hash than a simple sum."
+    ],
+    ["Extra space", "O(1)", "Two numbers."]
+  ],
+  "example": { "text": "bcaabc", "pattern": "abc" },
+  "intro": [
+    [
+      "Compare numbers, not words",
+      "Comparing two numbers is one step. Comparing two words takes one step for each letter."
+    ],
+    ["Letters become numbers", "Here a is 1, b is 2 and c is 3, and we add them up. abc becomes 6."]
+  ],
+  "ending": [
+    [
+      "Equal numbers are only a hint",
+      "bca also adds up to 6. That is why the letters must still be checked when the numbers match."
+    ]
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "parts": {
+    "app": { "label": "App", "at": [0, 1] },
+    "gate": { "label": "Gateway", "at": [1, 1] },
+    "users": { "label": "Users", "at": [2, 0] },
+    "orders": { "label": "Orders", "at": [2, 1] },
+    "pay": { "label": "Payments", "at": [2, 2] }
+  },
+  "links": [["app", "gate"], ["gate", "users"], ["gate", "orders"], ["gate", "pay"]],
+  "ideas": [
+    "The gateway is the single front door to many services.",
+    "It sends each request to the right service.",
+    "It handles shared jobs such as login checks and rate limits.",
+    "Services can move or split without the app noticing."
+  ],
+  "tradeoffs": [
+    ["Good for", "Systems with several services behind one app."],
+    ["Watch out", "Everything passes through it. Keep it simple, and run more than one."]
+  ],
+  "start": { "app": { "rows": [] }, "gate": { "rows": [] } },
+  "intro": [
+    ["Many services, one app", "Should the app know the address of each service and log in to every one of them?"],
+    ["A reception desk", "You say what you need, and they check your badge and send you to the right room."]
+  ],
+  "running": [
+    ["One request comes in", "The app only knows the gateway.", { "send": [["app", "gate", "/orders/5"]] }],
+    [
+      "Check the login once",
+      "Bad requests stop here, so services do not each need this code.",
+      { "on": ["gate"], "notes": { "gate": "Login OK" } }
+    ],
+    [
+      "Send it on",
+      "The path starts with /orders, so it goes to the order service.",
+      {
+        "send": [["gate", "orders", "5?"], ["orders", "gate", "Order 5"]],
+        "state": { "gate": { "rows": ["Order 5"] } }
+      }
+    ],
+    [
+      "Collect more",
+      "The screen also shows the customer name, so the gateway asks the user service too.",
+      {
+        "send": [["gate", "users", "Name?"], ["users", "gate", "Asha"]],
+        "state": { "gate": { "rows": ["Order 5", "Asha"] } }
+      }
+    ],
+    [
+      "One answer",
+      "The app gets everything with a single request. On a slow phone network, that matters.",
+      {
+        "send": [["gate", "app", "All of it"]],
+        "state": { "app": { "rows": ["Order 5", "Asha"] }, "gate": { "rows": [] } },
+        "notes": { "app": "Complete" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "Different from a load balancer",
+      "A load balancer picks between equal servers. A gateway picks between different services."
+    ]
+  ]
+}

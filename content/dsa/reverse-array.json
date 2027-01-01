@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Point at the first and the last number.",
+    "Swap them.",
+    "Move both pointers one step towards the middle.",
+    "Stop when they meet."
+  ],
+  "costs": [
+    ["Time", "O(n)", "It makes half as many swaps as there are numbers."],
+    ["Extra space", "O(1)", "No second array is needed."]
+  ],
+  "example": { "values": [1, 2, 3, 4, 5] },
+  "intro": [
+    [
+      "Turn it around",
+      "We could copy the numbers backwards into a new array, but that needs twice the space."
+    ],
+    [
+      "Work from both ends",
+      "The first and last numbers simply trade places. Then the next pair does the same."
+    ]
+  ],
+  "ending": [
+    [
+      "Your first two-pointer algorithm",
+      "Two positions moving towards each other solve many array problems in one pass."
+    ]
+  ]
+}

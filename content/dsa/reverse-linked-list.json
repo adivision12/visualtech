@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Remember the node before the current one. At the start there is none.",
+    "Save the next node, or you would lose the rest of the list.",
+    "Turn the current arrow around so it points back.",
+    "Move both positions one step forward."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each arrow is turned once."],
+    ["Extra space", "O(1)", "Three positions, whatever the length."]
+  ],
+  "example": { "values": [1, 2, 3, 4] },
+  "intro": [
+    [
+      "Turn every arrow around",
+      "The nodes stay where they are. Only the arrows between them change direction."
+    ],
+    [
+      "Careful with the rest",
+      "When an arrow turns back, nothing leads forward any more. So first remember where to go next."
+    ]
+  ],
+  "ending": [
+    [
+      "Three names, one loop",
+      "previous, current and next are all you need. Many linked list tasks use this same set."
+    ]
+  ]
+}

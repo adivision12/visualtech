@@ -1,0 +1,22 @@
+{
+  "how": [
+    "Walk down as if you were searching for the new number.",
+    "Go left if it is smaller, right if it is bigger.",
+    "The first empty place on that way is where it belongs."
+  ],
+  "costs": [
+    ["Time", "O(h)", "One step per level."],
+    ["Extra space", "O(1)", "One new node."]
+  ],
+  "example": { "values": [8, 3, 12, 1, 6, 14], "value": 10 },
+  "intro": [
+    ["Where does a new number go?", "The tree must stay in order: smaller on the left, bigger on the right."],
+    ["Search for it first", "The place where you would have found it is exactly the place to put it."]
+  ],
+  "ending": [
+    [
+      "Nothing else moves",
+      "In a sorted array you would shift other numbers. Here only one empty place gets filled."
+    ]
+  ]
+}

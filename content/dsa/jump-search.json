@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Choose a jump of about the square root of the length.",
+    "Jump ahead while the number you land on is not too big.",
+    "The target must now be within the next jump.",
+    "Check that small part one by one."
+  ],
+  "costs": [
+    ["Time", "O(√n)", "1,000,000 numbers need about 2,000 checks at most."],
+    ["Extra space", "O(1)", "It only remembers where it is."]
+  ],
+  "example": { "values": [1, 3, 5, 8, 11, 14, 18, 21, 25], "target": 18 },
+  "intro": [
+    [
+      "Skip pages, then read",
+      "To find a word in a dictionary, you flip several pages at a time and then read one page closely."
+    ],
+    [
+      "Order makes jumping safe",
+      "If the number we land on is still small enough, nothing before it needs a look, except equal copies."
+    ]
+  ],
+  "ending": [
+    [
+      "Between the two searches",
+      "It is faster than linear search and slower than binary search. It helps when going backwards is costly."
+    ]
+  ]
+}

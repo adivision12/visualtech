@@ -1,0 +1,59 @@
+import { fail, list, named, number, object, oneOf, text, tuple, type Check } from "../../lib/check.ts";
+import type { SystemLesson } from "./system.ts";
+
+// A lesson as it is written in its file.
+
+const link = tuple([text, text]);
+
+const entry: Check = (value, place) => (typeof value === "string" ? undefined : object({ old: text })(value, place));
+
+const displays: Record<string, Check> = {
+  load: number,
+  queue: list(text), // ranges are already written out
+  rows: list(entry),
+  table: list(number),
+  tokens: number,
+  count: number,
+  switch: oneOf("closed", "half", "open"),
+};
+
+const partState: Check = (value, place) => {
+  object({}, displays)(value, place);
+  if (Object.keys(value as object).length !== 1) fail(place, "must show exactly one thing");
+};
+
+const names = list(text);
+
+const change = object({}, {
+  send: list(tuple([text, text, text, oneOf("bad", "lost")], 2)),
+  state: named(partState),
+  on: names,
+  off: names,
+  down: names,
+  hot: names,
+  big: names,
+  cut: link,
+  open: list(link),
+  notes: named(text),
+  add: names,
+  unlink: list(link),
+} satisfies Record<keyof NonNullable<SystemLesson["running"][number][2]>, Check>);
+
+const frames = list(tuple([text, text, change], 2), 1);
+
+const lesson = object(
+  {
+    parts: named(object({ label: text, at: tuple([number, number]) })),
+    links: list(link),
+    ideas: list(text, 1),
+    tradeoffs: list(tuple([text, text]), 1),
+    intro: frames,
+    running: frames,
+    ending: frames,
+  },
+  { ring: oneOf(true), start: named(partState) },
+);
+
+export function checkLesson(value: unknown, file: string) {
+  lesson(value, file);
+}

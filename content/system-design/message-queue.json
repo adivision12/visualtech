@@ -1,0 +1,90 @@
+{
+  "parts": {
+    "app": { "label": "Web app", "at": [0, 1] },
+    "queue": { "label": "Queue", "at": [1, 1] },
+    "one": { "label": "Worker 1", "at": [2, 0] },
+    "two": { "label": "Worker 2", "at": [2, 2] }
+  },
+  "links": [["app", "queue"], ["queue", "one"], ["queue", "two"]],
+  "ideas": [
+    "Do slow work later, not while the user waits.",
+    "The app puts a message in the queue and answers at once.",
+    "Workers take messages when they are free.",
+    "If a worker crashes, the message is given to another one."
+  ],
+  "tradeoffs": [
+    ["Good for", "Emails, video processing, reports, and sudden peaks of traffic."],
+    ["Watch out", "A message may be delivered twice, so handling it twice must do no harm."]
+  ],
+  "start": { "queue": { "queue": [] }, "one": { "rows": [] }, "two": { "rows": [] } },
+  "intro": [
+    ["Uploading a video takes a minute", "Should the user stare at a loading screen while it is converted?"],
+    ["Take a ticket", "The shop accepts your order and gives you a number. The kitchen works through the tickets."]
+  ],
+  "running": [
+    [
+      "Add a job",
+      "The app writes a message: convert video 1.",
+      {
+        "send": [["app", "queue", "1"]],
+        "off": ["two"],
+        "state": { "queue": { "queue": ["1"] } },
+        "notes": { "queue": "1 job" }
+      }
+    ],
+    [
+      "Answer the user",
+      "Upload complete, we are processing it. The user can carry on.",
+      { "on": ["app"], "off": ["two"], "notes": { "app": "Done", "queue": "1 job" } }
+    ],
+    [
+      "A worker takes it",
+      "It works in the background.",
+      {
+        "send": [["queue", "one", "1"]],
+        "off": ["two"],
+        "state": { "queue": { "queue": [] }, "one": { "rows": ["Video 1"] } },
+        "notes": { "one": "Working" }
+      }
+    ],
+    [
+      "A rush of uploads",
+      "Many jobs arrive at once. The queue holds them, and nothing breaks.",
+      {
+        "send": [["app", "queue", "2"], ["app", "queue", "3"], ["app", "queue", "4"], ["app", "queue", "5"]],
+        "off": ["two"],
+        "state": { "queue": { "queue": { "from": 2, "to": 51 } } },
+        "notes": { "queue": "50 jobs", "one": "Working" }
+      }
+    ],
+    [
+      "Add a worker",
+      "More workers empty the queue faster.",
+      {
+        "send": [["queue", "one", "2"], ["queue", "two", "3"]],
+        "state": {
+          "queue": { "queue": { "from": 4, "to": 51 } },
+          "one": { "rows": ["Video 2"] },
+          "two": { "rows": ["Video 3"] }
+        },
+        "notes": { "queue": "48 jobs" }
+      }
+    ],
+    [
+      "Worker 1 crashes",
+      "It never confirmed video 2, so the queue gives that job to someone else.",
+      {
+        "send": [["queue", "two", "2"]],
+        "down": ["one"],
+        "state": { "one": { "rows": [] }, "two": { "rows": ["Video 2"] } },
+        "notes": { "queue": "Try 2 again", "two": "Takes over" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "The parts no longer wait for each other",
+      "The app can be fast while workers are slow or even down for a while. This is called decoupling."
+    ]
+  ]
+}

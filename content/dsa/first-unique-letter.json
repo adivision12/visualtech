@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Read the word once and count each letter.",
+    "Read it again from the start.",
+    "The first letter with a count of 1 is the answer.",
+    "If there is none, return -1."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Two passes are still O(n)."],
+    ["Extra space", "O(k)", "One counter for each different letter."]
+  ],
+  "example": { "word": "madam" },
+  "intro": [
+    [
+      "Which letter appears once?",
+      "When you read a letter for the first time, you cannot know if it comes again later."
+    ],
+    ["Read twice", "The first pass collects the facts. The second pass uses them."]
+  ],
+  "ending": [
+    [
+      "Two passes are fine",
+      "Comparing every letter with every other one would be O(n²). Two simple passes are much faster."
+    ]
+  ]
+}

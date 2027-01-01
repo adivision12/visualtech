@@ -1,0 +1,73 @@
+{
+  "parts": {
+    "users": { "label": "Users", "at": [0, 0] },
+    "server": { "label": "Server", "at": [1, 0] },
+    "done": { "label": "Finished", "at": [2, 0] }
+  },
+  "links": [["users", "server"], ["server", "done"]],
+  "ideas": [
+    "Latency is how long one request takes.",
+    "Throughput is how many requests finish each second.",
+    "When requests arrive faster than they finish, they wait in line.",
+    "Look at the slowest requests too, not just the average."
+  ],
+  "tradeoffs": [
+    ["Lower latency", "Do less work, move closer to users, or cache the answer."],
+    ["Higher throughput", "Work on more requests at the same time, or add machines."]
+  ],
+  "start": { "server": { "queue": [] }, "done": { "count": 0 } },
+  "intro": [
+    ["Is your system fast?", "That question has two meanings. How long do I wait? And how many people can it serve?"],
+    ["Think of a road", "Latency is the time to drive it. Throughput is the number of cars that arrive each minute."]
+  ],
+  "running": [
+    [
+      "One request",
+      "It takes 100 ms. That is its latency.",
+      { "send": [["users", "server", "1"]], "state": { "server": { "queue": ["1"] } }, "notes": { "server": "100 ms" } }
+    ],
+    [
+      "Ten each second",
+      "Working on one at a time, the server finishes 10 requests a second. That is its throughput.",
+      {
+        "send": [["server", "done", "1"]],
+        "state": { "server": { "queue": [] }, "done": { "count": 1 } },
+        "notes": { "done": "10 / s" }
+      }
+    ],
+    [
+      "Twenty arrive each second",
+      "Only 10 can finish, so the others wait.",
+      {
+        "send": [["users", "server", "2"], ["users", "server", "3"], ["users", "server", "4"], ["users", "server", "5"]],
+        "state": { "server": { "queue": { "from": 2, "to": 5 } } },
+        "notes": { "users": "20 / s", "server": "Line grows" }
+      }
+    ],
+    [
+      "Waiting adds latency",
+      "The work still takes 100 ms, but users also wait in line.",
+      {
+        "on": ["server"],
+        "hot": ["server"],
+        "state": { "server": { "queue": { "from": 2, "to": 13 } } },
+        "notes": { "users": "20 / s", "server": "Wait + 100 ms" }
+      }
+    ],
+    [
+      "Handle two at a time",
+      "Now 20 finish each second and the line stops growing. Each one still takes 100 ms.",
+      {
+        "send": [["server", "done", "2"], ["server", "done", "3"]],
+        "state": { "server": { "queue": ["4", "5"] }, "done": { "count": 2 } },
+        "notes": { "server": "2 × 100 ms", "done": "20 / s" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "Averages can hide pain",
+      "If 99 users wait 100 ms and one waits 10 seconds, the average looks fine. That is why teams watch the slowest 1%."
+    ]
+  ]
+}

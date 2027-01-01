@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Every node must lie between two limits. At the root there are none.",
+    "Going left, the current value becomes the upper limit.",
+    "Going right, it becomes the lower limit.",
+    "One node outside its limits is enough to say no."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Every node is checked at most once."],
+    ["Extra space", "O(h)", "One waiting call for each level."]
+  ],
+  "example": { "root": [8, 3, 12, 1, 9, 10, 14] },
+  "intro": [
+    [
+      "Is this really a search tree?",
+      "It is tempting to compare each node only with its two children. That is not enough."
+    ],
+    ["Rules from above", "A node must respect every ancestor, not just its parent. So pass the limits down."]
+  ],
+  "ending": [
+    [
+      "Think in ranges",
+      "A small mistake can hide deep in the tree, where it only breaks a rule from far above. Limits catch it."
+    ]
+  ]
+}

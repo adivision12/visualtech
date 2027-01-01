@@ -1,0 +1,23 @@
+{
+  "how": [
+    "Go from house to house and keep the best total so far.",
+    "Skip this house: the total stays the same as before.",
+    "Take this house: add its money to the total from two houses ago.",
+    "Write down the bigger of the two."
+  ],
+  "costs": [
+    ["Time", "O(n)", "One decision for each house."],
+    ["Extra space", "O(n)", "The row of totals. Only the last two are really needed."]
+  ],
+  "example": { "money": [2, 7, 9, 3, 1, 8] },
+  "intro": [
+    [
+      "Never take two neighbours",
+      "Taking two houses next to each other sets off the alarm. What is the most you can get?"
+    ],
+    ["Only one question per house", "Is it worth more to take it, or to leave it and keep what you have?"]
+  ],
+  "ending": [
+    ["Skip or take", "Many problems come down to this choice. The row remembers what each choice is worth."]
+  ]
+}

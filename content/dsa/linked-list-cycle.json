@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Start slow and fast at the head.",
+    "Move slow one step and fast two steps.",
+    "If fast reaches null, there is no loop.",
+    "If they meet, there is a loop."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Inside a loop, fast comes one step closer to slow each time."],
+    ["Extra space", "O(1)", "Remembering visited nodes would need O(n)."]
+  ],
+  "example": { "values": [1, 2, 3, 4, 5], "loop": 2 },
+  "intro": [
+    [
+      "Does this list ever end?",
+      "If the last node points back to an earlier one, a normal walk would go round forever."
+    ],
+    [
+      "Runners on a track",
+      "On a round track, a faster runner always catches the slower one. On a straight road, never."
+    ]
+  ],
+  "ending": [
+    [
+      "Floyd's cycle detection",
+      "Meeting proves there is a loop, because on a straight list fast only gets further ahead."
+    ]
+  ]
+}

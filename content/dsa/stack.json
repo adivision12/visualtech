@@ -1,0 +1,31 @@
+{
+  "description": "The last number in is the first one out, like a pile of plates. Undo buttons and function calls work this way.",
+  "how": [
+    "Push puts a number on top.",
+    "Pop takes the top number off and returns it.",
+    "Peek returns the top number and leaves it there.",
+    "You can never take a number from the middle or the bottom."
+  ],
+  "costs": [
+    ["Push, pop and peek", "O(1)", "Only the top is touched, so the size does not matter."],
+    ["Memory", "O(n)", "One place for each number stored."]
+  ],
+  "example": { "actions": [3, 8, 5, "peek", "remove", 9, "remove", "remove"] },
+  "intro": [
+    ["A pile of plates", "You put a new plate on top, and you also take plates from the top."],
+    [
+      "Last in, first out",
+      "The plate you added last is the first one you take. Watch the same thing happen with numbers."
+    ]
+  ],
+  "ending": [
+    [
+      "The newest left first",
+      "We added 3, 8 and 5, and 5 came out first. Later we added 9, and 9 left before 8."
+    ],
+    [
+      "Where you already use it",
+      "Undo reverses your latest change first. A program also uses a stack to remember which function to return to."
+    ]
+  ]
+}

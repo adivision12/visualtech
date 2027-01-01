@@ -1,0 +1,23 @@
+{
+  "how": [
+    "Point at the first and last letter.",
+    "If they differ, the word is not a palindrome.",
+    "If they match, move both pointers inwards.",
+    "If they meet, every pair matched."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each letter is looked at once."],
+    ["Extra space", "O(1)", "No reversed copy is made."]
+  ],
+  "example": { "word": "racecar" },
+  "intro": [
+    ["The same both ways", "A palindrome reads the same forwards and backwards, such as level or noon."],
+    [
+      "Compare in pairs",
+      "The first letter must equal the last, the second must equal the second last, and so on."
+    ]
+  ],
+  "ending": [
+    ["One mismatch is enough", "It can stop at the first pair that differs, without looking at the rest."]
+  ]
+}

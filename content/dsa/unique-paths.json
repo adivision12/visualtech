@@ -1,0 +1,26 @@
+{
+  "how": [
+    "You may only move right or down.",
+    "Every square on the top and left edge can be reached in one way.",
+    "Any other square is entered from above or from the left.",
+    "So add those two numbers, row by row."
+  ],
+  "costs": [
+    ["Time", "O(rows × columns)", "One addition for each square."],
+    ["Extra space", "O(rows × columns)", "One number for each square."]
+  ],
+  "example": { "rows": 4, "columns": 5 },
+  "intro": [
+    [
+      "From the top left to the bottom right",
+      "Each move goes one square right or one square down. How many different ways are there?"
+    ],
+    ["Now the answers need a table", "Each square stores how many ways lead to it."]
+  ],
+  "ending": [
+    [
+      "Arrows show the order",
+      "A square needs the ones above and to the left, so fill the table row by row. By then both are always ready."
+    ]
+  ]
+}

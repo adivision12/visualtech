@@ -1,0 +1,1 @@
+Stack and queue. `structures.ts` holds the rules as a pure reducer and `structure-panels.tsx` draws them. `content.ts` loads the texts and the example actions, and `story.ts` turns them into what `watch-structure.tsx` plays. `try-structure.tsx` connects the buttons.

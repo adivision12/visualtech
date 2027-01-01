@@ -1,0 +1,28 @@
+{
+  "how": [
+    "Swap the two children of the root. Everything below them moves along.",
+    "Do the same for the left child, then for the right child.",
+    "Stop at empty places."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Every node swaps its children once."],
+    ["Extra space", "O(h)", "One waiting call for each level."]
+  ],
+  "example": { "root": [4, 2, 7, 1, 3, 6, 9] },
+  "intro": [
+    [
+      "Turn the tree into its mirror image",
+      "Everything on the left goes to the right, and the other way round."
+    ],
+    [
+      "One small swap, many times",
+      "No node needs to know the whole tree. It only swaps its own two children."
+    ]
+  ],
+  "ending": [
+    [
+      "Trust the recursion",
+      "Swap here, then let the same function handle both sides. That is often all a tree task needs."
+    ]
+  ]
+}

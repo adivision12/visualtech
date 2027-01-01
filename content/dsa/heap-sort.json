@@ -1,0 +1,41 @@
+{
+  "description": "Arrange the numbers as a tree with the biggest on top. Take the top, repair the tree, and repeat.",
+  "how": [
+    "Read the array as a tree: the number at index i has children at 2i + 1 and 2i + 2.",
+    "Rearrange it so every parent is at least as big as its children. This is a heap.",
+    "The biggest number is now on top. Swap it with the last number.",
+    "Repair the smaller heap and repeat."
+  ],
+  "costs": [
+    ["Time", "O(n log n)", "The starting order hardly matters, so there is no slow case."],
+    ["Extra memory", "O(1)", "It moves numbers inside the same array."]
+  ],
+  "example": { "values": [5, 2, 8, 1] },
+  "tryExample": { "values": [5, 2, 8, 1, 9, 3] },
+  "intro": [
+    [
+      "Same numbers, drawn as a tree",
+      "Index 0 is the top. Its children are index 1 and index 2. Nothing has moved in the array."
+    ],
+    [
+      "One rule",
+      "A parent must be at least as big as its children. 5 is above 8, so this tree breaks the rule.",
+      { "active": [0, 2] }
+    ],
+    [
+      "Why it helps",
+      "Once the rule holds everywhere, the biggest number is always on top, ready to take.",
+      { "active": [2] }
+    ]
+  ],
+  "ending": [
+    [
+      "Take the top, repair, repeat",
+      "Each repair follows one path down the tree, so it is quick even when the array is long."
+    ],
+    [
+      "Fast without extra space",
+      "Merge sort needs a second array. Heap sort does its work inside the first one."
+    ]
+  ]
+}

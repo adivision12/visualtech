@@ -1,0 +1,29 @@
+{
+  "how": [
+    "For each number, ask: how long is the best rising line that ends here?",
+    "Look back at all smaller numbers before it.",
+    "Extend the longest line among them by 1.",
+    "If there is no smaller number, a new line of length 1 starts."
+  ],
+  "costs": [
+    ["Time", "O(n²)", "Each number looks back at all the ones before it."],
+    ["Extra space", "O(n)", "One length for each number."]
+  ],
+  "example": { "numbers": [4, 2, 5, 3, 6, 1, 8] },
+  "intro": [
+    [
+      "Find the longest rising line",
+      "You may skip numbers, but you may not change their order. Each number has to be bigger than the last one."
+    ],
+    [
+      "Let every number end a line",
+      "If you know the best line that ends on each number, the longest of them is the answer."
+    ]
+  ],
+  "ending": [
+    [
+      "Choose what to write down",
+      "\"The best line that ends here\" can be built from earlier answers. Finding such a sentence is the hard part of dynamic programming."
+    ]
+  ]
+}

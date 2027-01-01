@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Start with a result of 1.",
+    "If the exponent is odd, multiply the result by the base.",
+    "Square the base and halve the exponent, rounding down.",
+    "Stop when the exponent is 0."
+  ],
+  "costs": [
+    ["Time", "O(log n)", "3 to the power 1,000 needs 10 rounds instead of 1,000 multiplications."],
+    ["Extra space", "O(1)", "It keeps three numbers."]
+  ],
+  "example": { "base": 3, "exponent": 5 },
+  "intro": [
+    [
+      "Multiply 3 by itself 5 times",
+      "The simple way multiplies again and again. For large exponents that is slow."
+    ],
+    ["Use squares", "3⁵ is 3⁴ × 3, and 3⁴ is just 3² squared. Squaring lets us skip ahead."]
+  ],
+  "ending": [
+    [
+      "Used in real security",
+      "Encryption such as RSA needs powers with huge exponents. This method makes them possible."
+    ]
+  ]
+}

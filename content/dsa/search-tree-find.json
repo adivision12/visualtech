@@ -1,0 +1,26 @@
+{
+  "how": [
+    "In a search tree, smaller numbers are on the left and bigger ones on the right.",
+    "Compare the target with the current node.",
+    "Go left if it is smaller, right if it is bigger.",
+    "Stop when you find it or reach an empty place."
+  ],
+  "costs": [
+    ["Time", "O(h)", "One step per level. In a balanced tree that is about log n."],
+    ["Extra space", "O(1)", "Only the current position."]
+  ],
+  "example": { "values": [8, 3, 12, 1, 6, 10, 14, 5, 7], "target": 7 },
+  "intro": [
+    [
+      "A tree that is always in order",
+      "Left of every node are only smaller numbers. Right of it are only bigger ones."
+    ],
+    ["Binary search as a tree", "Each comparison tells you which side to ignore completely."]
+  ],
+  "ending": [
+    [
+      "Shape matters",
+      "If numbers were added in sorted order, the tree would be one long line, and searching would be slow. Balanced trees prevent that."
+    ]
+  ]
+}

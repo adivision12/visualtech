@@ -1,0 +1,26 @@
+{
+  "how": [
+    "XOR (^) compares two numbers bit by bit. Equal bits give 0, different bits give 1.",
+    "A number XOR itself is 0.",
+    "XOR all the numbers together, in any order.",
+    "Pairs cancel out, and the single number remains."
+  ],
+  "costs": [
+    ["Time", "O(n)", "One pass over the array."],
+    ["Extra space", "O(1)", "One number, with no map of what was seen."]
+  ],
+  "example": { "values": [4, 1, 2, 1, 2] },
+  "intro": [
+    [
+      "Every number has a twin, except one",
+      "We could count them in a map. There is a way that needs almost no memory."
+    ],
+    [
+      "Twins cancel out",
+      "XOR is like a light switch. Pressing the same switch twice leaves the light as it was."
+    ]
+  ],
+  "ending": [
+    ["Order does not matter", "4 ^ 1 ^ 2 ^ 1 ^ 2 is the same as 4 ^ (1 ^ 1) ^ (2 ^ 2), which is just 4."]
+  ]
+}

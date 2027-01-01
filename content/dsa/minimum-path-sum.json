@@ -1,0 +1,26 @@
+{
+  "how": [
+    "You may only move right or down, and you pay for every square you enter.",
+    "Look at the totals above and to the left.",
+    "Take the smaller one and add the cost of this square.",
+    "The last square holds the cheapest total."
+  ],
+  "costs": [
+    ["Time", "O(rows × columns)", "One decision for each square."],
+    ["Extra space", "O(1)", "The totals replace the costs in the same grid."]
+  ],
+  "example": { "grid": ["1312", "1514", "4211"] },
+  "intro": [
+    ["Find the cheapest way", "Go from the top left to the bottom right. Every square has a price."],
+    [
+      "Turn prices into totals",
+      "Faded squares still show their price. Bright ones show the cheapest total to get there."
+    ]
+  ],
+  "ending": [
+    [
+      "Same table, other question",
+      "Unique paths added both sides. Here you keep the smaller one. The table and the order stay the same."
+    ]
+  ]
+}

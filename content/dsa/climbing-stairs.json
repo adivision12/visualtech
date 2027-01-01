@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Write down the smallest answers: one way to stand still, one way to reach stair 1.",
+    "The last move to any stair came from one below or two below.",
+    "So add those two answers.",
+    "Go up until you reach the top."
+  ],
+  "costs": [
+    ["Time", "O(n)", "One addition for each stair."],
+    ["Extra space", "O(n)", "The row of answers. Only the last two are really needed."]
+  ],
+  "example": { "n": 7 },
+  "intro": [
+    [
+      "How many ways lead to the top?",
+      "You climb 1 or 2 stairs at a time. The order matters, so 1 + 2 and 2 + 1 are different ways."
+    ],
+    ["Think about the last move", "You arrive from one stair below or from two below. There is no other way."]
+  ],
+  "ending": [
+    [
+      "From the bottom up",
+      "No recursion is needed when you fill the row in the right order. This is called tabulation."
+    ]
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Keep a stack of bars that can still grow to the right.",
+    "When a lower bar comes, the taller ones on the stack must end.",
+    "Each one reaches from just after the bar below it in the stack up to here.",
+    "A bar of height 0 at the end closes everything that is left."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each bar is pushed and popped once."],
+    ["Extra space", "O(n)", "All bars could be waiting."]
+  ],
+  "example": { "heights": [2, 1, 5, 6, 2, 3] },
+  "intro": [
+    [
+      "Fit the biggest rectangle",
+      "These are heights of bars that stand side by side. A rectangle can only be as tall as its lowest bar."
+    ],
+    [
+      "Ask each bar",
+      "How far left and right could a rectangle go at my height? It stops at the first lower bar on each side."
+    ]
+  ],
+  "ending": [
+    [
+      "Both borders for free",
+      "When a bar is popped, the new bar is its right border and the one below it in the stack is its left border."
+    ]
+  ]
+}

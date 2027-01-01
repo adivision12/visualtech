@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Put the first node in team yellow.",
+    "Put all its neighbours in the other team, green.",
+    "Carry on from each neighbour in the same way.",
+    "If two neighbours end up in the same team, it cannot be done."
+  ],
+  "costs": [
+    ["Time", "O(V + E)", "Every node (V) gets one team, and every connection (E) is checked from both ends."],
+    ["Extra space", "O(V)", "The teams and the queue."]
+  ],
+  "example": { "graph": [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 6], [1, 4]] },
+  "intro": [
+    [
+      "Can we make two teams?",
+      "A line means these two do not get along. Nobody may share a team with a neighbour."
+    ],
+    [
+      "There is no real choice",
+      "Once one person has a team, all neighbours must be in the other one, and so on."
+    ]
+  ],
+  "ending": [
+    [
+      "It is about circles",
+      "It fails exactly when the graph has a circle with an odd number of nodes, such as a triangle."
+    ]
+  ]
+}

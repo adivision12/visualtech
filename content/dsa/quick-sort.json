@@ -1,0 +1,43 @@
+{
+  "description": "Pick a pivot, move smaller numbers to its left, then do the same for each side.",
+  "how": [
+    "Choose one number as the pivot. Here it is the last one.",
+    "Move every smaller number to the left.",
+    "Put the pivot right after them. That is its final place.",
+    "Do the same for the part on each side of the pivot."
+  ],
+  "costs": [
+    [
+      "Time",
+      "O(n log n) on average",
+      "It becomes O(n²) when the pivot is always the smallest or biggest number."
+    ],
+    [
+      "Extra memory",
+      "O(log n) on average",
+      "It needs no second array, only a note of the parts still waiting."
+    ]
+  ],
+  "example": { "values": [5, 2, 8, 1, 4] },
+  "tryExample": { "values": [5, 2, 8, 1, 9, 3] },
+  "intro": [
+    ["Pick one number", "We take the last number, 4. It is called the pivot.", { "active": [4] }],
+    [
+      "Ask one question",
+      "Is each number smaller than 4? 2 and 1 are, so they go left. 5 and 8 are not, so they stay right.",
+      { "active": [4] }
+    ],
+    [
+      "The pivot is done",
+      "With smaller numbers before it and the rest after it, 4 can never need to move again.",
+      { "active": [4] }
+    ]
+  ],
+  "ending": [
+    ["One pivot, one final place", "Every round placed a pivot for good and left two smaller problems."],
+    [
+      "The pivot matters",
+      "A middle value splits the work evenly. With this version, an array already in order is the slowest case."
+    ]
+  ]
+}

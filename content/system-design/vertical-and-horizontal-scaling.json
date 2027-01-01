@@ -1,0 +1,98 @@
+{
+  "parts": {
+    "users": { "label": "Users", "at": [0, 1] },
+    "one": { "label": "Server 1", "at": [2, 0] },
+    "two": { "label": "Server 2", "at": [2, 1] },
+    "three": { "label": "Server 3", "at": [2, 2] }
+  },
+  "links": [["users", "one"], ["users", "two"], ["users", "three"]],
+  "ideas": [
+    "Vertical scaling makes one machine stronger.",
+    "Horizontal scaling adds more machines.",
+    "Start with the simple one. Most apps never outgrow it.",
+    "Several machines also protect you when one fails."
+  ],
+  "tradeoffs": [
+    [
+      "Vertical",
+      "Simple, with no code changes. But there is a biggest machine, and it is still a single point of failure."
+    ],
+    ["Horizontal", "Can grow much further. But you must share the work and keep data in step."]
+  ],
+  "start": { "users": { "count": 1 }, "one": { "load": 0.3 }, "two": { "load": 0 }, "three": { "load": 0 } },
+  "intro": [
+    ["More users than one server can take", "Pages become slow. You can buy a bigger machine or more machines."],
+    ["Like a busy shop", "Hire a faster cashier, or open more tills."]
+  ],
+  "running": [
+    [
+      "One server",
+      "It handles 100 users well.",
+      {
+        "send": [["users", "one"]],
+        "state": { "one": { "load": 0.5 } },
+        "off": ["two", "three"],
+        "notes": { "users": "100" }
+      }
+    ],
+    [
+      "Now 500 users come",
+      "It is overloaded.",
+      {
+        "send": [["users", "one"], ["users", "one"], ["users", "one"]],
+        "state": { "users": { "count": 3 }, "one": { "load": 1.4 } },
+        "off": ["two", "three"],
+        "notes": { "users": "500" }
+      }
+    ],
+    [
+      "Scale up",
+      "Give it more CPU and memory. Nothing else has to change.",
+      {
+        "on": ["one"],
+        "big": ["one"],
+        "state": { "one": { "load": 0.6 } },
+        "off": ["two", "three"],
+        "notes": { "users": "500", "one": "Bigger" }
+      }
+    ],
+    [
+      "5,000 users",
+      "At some point no bigger machine exists, or it costs far too much.",
+      {
+        "send": [["users", "one"], ["users", "one"], ["users", "one"], ["users", "one"]],
+        "big": ["one"],
+        "state": { "users": { "count": 5 }, "one": { "load": 1.6 } },
+        "off": ["two", "three"],
+        "notes": { "users": "5,000", "one": "Limit" }
+      }
+    ],
+    [
+      "Scale out",
+      "Add more servers and share the users between them.",
+      {
+        "send": [["users", "one"], ["users", "two"], ["users", "three"]],
+        "big": ["one", "two", "three"],
+        "state": { "one": { "load": 0.6 }, "two": { "load": 0.6 }, "three": { "load": 0.6 } },
+        "notes": { "users": "5,000", "one": "A third", "two": "A third", "three": "A third" }
+      }
+    ],
+    [
+      "One server fails",
+      "The other two carry on. With a single machine, everything would be down.",
+      {
+        "send": [["users", "one"], ["users", "three"], ["users", "two", "", "lost"]],
+        "big": ["one", "two", "three"],
+        "down": ["two"],
+        "state": { "one": { "load": 0.9 }, "two": { "load": 0 }, "three": { "load": 0.9 } },
+        "notes": { "users": "5,000", "one": "Half", "three": "Half" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "Who decides where users go?",
+      "Something must share the requests between the servers. That is the job of a load balancer, the next lesson."
+    ]
+  ]
+}

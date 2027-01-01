@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Add up the first window.",
+    "Slide it one place: add the number that enters and subtract the one that leaves.",
+    "Remember the biggest sum.",
+    "Stop when the window reaches the end."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Adding each window from scratch would be O(n × size)."],
+    ["Extra space", "O(1)", "It keeps two sums."]
+  ],
+  "example": { "values": [2, 1, 5, 1, 3, 2], "size": 3 },
+  "intro": [
+    [
+      "Best three in a row",
+      "Which 3 neighbours have the biggest sum? Neighbouring windows share most of their numbers."
+    ],
+    ["Do not add everything again", "When the window moves by one, only one number enters and one leaves."]
+  ],
+  "ending": [
+    [
+      "Look for fixed-size questions",
+      "Best week of sales, busiest hour, average of the last ten readings: all of them are sliding windows."
+    ]
+  ]
+}

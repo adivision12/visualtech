@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Look at the middle, as in binary search.",
+    "At least one side of it is still in order.",
+    "Check whether the target lies inside that ordered side.",
+    "If it does, search there. If not, search the other side."
+  ],
+  "costs": [
+    ["Time", "O(log n)", "Half of the range is dropped each time."],
+    ["Extra space", "O(1)", "Three positions."]
+  ],
+  "example": { "values": [15, 18, 2, 5, 7, 9, 12], "target": 5 },
+  "intro": [
+    [
+      "Sorted, then turned",
+      "The array 2, 5, 7, 9, 12, 15, 18 was cut and its end moved to the front. It is no longer fully sorted."
+    ],
+    [
+      "One half is always fine",
+      "There is only one break in the order. It cannot be on both sides of the middle."
+    ]
+  ],
+  "ending": [
+    [
+      "Ask what you can trust",
+      "Even when the whole is out of order, a part you can rely on is enough to drop half."
+    ]
+  ]
+}

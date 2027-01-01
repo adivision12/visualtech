@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Read from left to right.",
+    "Push every number.",
+    "At an operator, pop two numbers, calculate, and push the answer.",
+    "The one number left is the result."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each token is handled once."],
+    ["Extra space", "O(n)", "Numbers wait on the stack."]
+  ],
+  "example": { "tokens": ["2", "3", "+", "4", "*"] },
+  "intro": [
+    [
+      "Maths without brackets",
+      "2 3 + 4 * means (2 + 3) × 4. The operator comes after its numbers, so no brackets are needed."
+    ],
+    [
+      "Numbers wait their turn",
+      "An operator always uses the two most recent numbers. A stack has them on top."
+    ]
+  ],
+  "ending": [
+    [
+      "Inside real programs",
+      "Many language runtimes turn your formulas into steps like these before they run them."
+    ]
+  ]
+}

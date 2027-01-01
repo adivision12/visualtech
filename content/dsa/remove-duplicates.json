@@ -1,0 +1,29 @@
+{
+  "how": [
+    "The array is sorted, so equal numbers stand next to each other.",
+    "One pointer reads every number.",
+    "When the number is new, the other pointer writes it into the next free place.",
+    "Everything before the write pointer is the answer."
+  ],
+  "costs": [
+    ["Time", "O(n)", "One pass over the array."],
+    ["Extra space", "O(1)", "Unique numbers are collected at the front of the same array."]
+  ],
+  "example": { "values": [1, 1, 2, 3, 3, 4] },
+  "intro": [
+    [
+      "Keep one of each",
+      "In a sorted array, copies always stand side by side. A number is new if it differs from the one before it."
+    ],
+    [
+      "One reads, one writes",
+      "The reader runs ahead. The writer only moves when there is something worth keeping."
+    ]
+  ],
+  "ending": [
+    [
+      "Read and write pointers",
+      "The same idea removes zeros, spaces or anything else without a second array."
+    ]
+  ]
+}

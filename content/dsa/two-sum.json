@@ -1,0 +1,26 @@
+{
+  "how": [
+    "For each number, work out which partner it needs.",
+    "Check whether that partner was seen before.",
+    "If yes, return both positions.",
+    "If not, remember this number and its position."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Looking up a partner in a map takes about the same time however many numbers it holds."],
+    ["Extra space", "O(n)", "The map can hold every number."]
+  ],
+  "example": { "values": [3, 8, 11, 5, 4], "target": 9 },
+  "intro": [
+    ["Which two make 9?", "The numbers are not sorted, so two pointers would not work here."],
+    [
+      "Ask the right question",
+      "At each number, do not ask who comes next. Ask: have I already seen the partner I need?"
+    ]
+  ],
+  "ending": [
+    [
+      "Memory for speed",
+      "The map uses extra space and turns O(n²) into O(n). This trade appears everywhere in programming."
+    ]
+  ]
+}

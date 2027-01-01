@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Keep a queue of positions whose numbers could still become the maximum.",
+    "Drop the front if it has left the window.",
+    "Drop numbers from the back that are not bigger than the new one.",
+    "The front is always the maximum of the window."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each position enters and leaves the queue once."],
+    ["Extra space", "O(size)", "The queue never holds more than one window."]
+  ],
+  "example": { "values": [1, 3, -1, -3, 5, 3], "size": 3 },
+  "intro": [
+    ["The biggest in every window", "Checking all numbers of each window again would cost O(n × size)."],
+    [
+      "Who can still win?",
+      "If a bigger number arrives later, a smaller one before it can never be the maximum again. Forget it."
+    ]
+  ],
+  "ending": [
+    [
+      "A queue open at both ends",
+      "This is called a deque. Old numbers leave at the front, beaten numbers leave at the back."
+    ]
+  ]
+}

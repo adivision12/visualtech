@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Keep a range of possible answers. It may end just past the last number.",
+    "Look at the middle. If it is smaller than the target, the answer is to its right.",
+    "Otherwise the middle could be the answer, so keep it and drop what comes after.",
+    "When one position is left, that is the answer."
+  ],
+  "costs": [
+    ["Time", "O(log n)", "Each check halves the range."],
+    ["Extra space", "O(1)", "It only remembers low, high and mid."]
+  ],
+  "example": { "values": [2, 4, 4, 4, 7, 9], "target": 4 },
+  "intro": [
+    [
+      "Which 4 comes first?",
+      "Binary search may land on any 4. Here we want the first position that is not smaller than 4."
+    ],
+    ["Do not stop at a match", "A match may have an equal number before it, so we keep looking to the left."]
+  ],
+  "ending": [
+    [
+      "Also an insert position",
+      "If the target is missing, the answer is where it should be inserted to keep the order."
+    ]
+  ]
+}

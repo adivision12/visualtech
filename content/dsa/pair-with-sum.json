@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Add the smallest and the biggest number.",
+    "If the sum is too small, move the left pointer to a bigger number.",
+    "If it is too big, move the right pointer to a smaller number.",
+    "Stop when the sum fits or the pointers meet."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Trying every pair would take O(n²)."],
+    ["Extra space", "O(1)", "Two positions."]
+  ],
+  "example": { "values": [1, 3, 4, 6, 8, 11], "target": 10 },
+  "intro": [
+    ["Which two add up to 10?", "Six numbers make 15 different pairs. We do not want to try them all."],
+    [
+      "Use the order",
+      "Moving left makes the sum bigger or keeps it. Moving right makes it smaller or keeps it. So each step has a clear direction."
+    ]
+  ],
+  "ending": [
+    [
+      "Each step rules out many pairs",
+      "When 1 + 8 was too small, 1 could not work with any smaller number either. So 1 was dropped for good."
+    ]
+  ]
+}

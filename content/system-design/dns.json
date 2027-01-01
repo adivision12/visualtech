@@ -1,0 +1,75 @@
+{
+  "parts": {
+    "browser": { "label": "Browser", "at": [0, 1] },
+    "resolver": { "label": "Resolver", "at": [1, 1] },
+    "root": { "label": "Root", "at": [2, 0] },
+    "tld": { "label": ".com", "at": [2, 1] },
+    "auth": { "label": "Site's DNS", "at": [2, 2] }
+  },
+  "links": [["browser", "resolver"], ["resolver", "root"], ["resolver", "tld"], ["resolver", "auth"]],
+  "ideas": [
+    "People use names. Computers connect to IP addresses.",
+    "A resolver finds the address by asking step by step.",
+    "Each answer points to a server that knows more.",
+    "Answers are kept for a while, so most lookups are instant."
+  ],
+  "tradeoffs": [
+    ["Good for", "Moving a site to a new machine without changing its name."],
+    ["Watch out", "Old answers stay cached until their time runs out, so changes are not seen everywhere at once."]
+  ],
+  "start": { "browser": { "rows": [] }, "resolver": { "rows": [] } },
+  "intro": [
+    ["example.com is just a name", "To connect, your browser needs a number such as 192.0.2.10."],
+    ["Like a phone book", "Except it is split into many books, and each one tells you which to open next."]
+  ],
+  "running": [
+    [
+      "Ask the resolver",
+      "This is usually run by your internet provider or a public service.",
+      { "send": [["browser", "resolver", "example.com?"]] }
+    ],
+    [
+      "Ask a root server",
+      "It does not know the address, but it knows who handles .com.",
+      { "send": [["resolver", "root", "Where?"], ["root", "resolver", "Ask .com"]], "notes": { "root": "Knows .com" } }
+    ],
+    [
+      "Ask the .com server",
+      "It knows which server is responsible for example.com.",
+      { "send": [["resolver", "tld", "Where?"], ["tld", "resolver", "Ask site"]], "notes": { "tld": "Knows the site" } }
+    ],
+    [
+      "Ask the site's own server",
+      "This one has the real answer.",
+      {
+        "send": [["resolver", "auth", "Where?"], ["auth", "resolver", "192.0.2.10"]],
+        "state": { "resolver": { "rows": ["192.0.2.10"] } },
+        "notes": { "auth": "Has the answer" }
+      }
+    ],
+    [
+      "The address comes back",
+      "The resolver remembers it for next time and tells the browser.",
+      {
+        "send": [["resolver", "browser", "192.0.2.10"]],
+        "state": { "browser": { "rows": ["192.0.2.10"] } },
+        "notes": { "resolver": "Saved" }
+      }
+    ],
+    [
+      "The next visit is quick",
+      "The browser asks again and gets the saved answer. The other servers are not needed.",
+      {
+        "send": [["browser", "resolver", "example.com?"], ["resolver", "browser", "192.0.2.10"]],
+        "off": ["root", "tld", "auth"],
+        "notes": { "resolver": "From memory" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "How long to remember?",
+      "Each answer has a time to live. A short one allows quick changes, and a long one means fewer lookups."
+    ]
+  ]
+}

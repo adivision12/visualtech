@@ -1,0 +1,26 @@
+{
+  "how": [
+    "To move a tower of n discs, first move the smaller tower on top to the spare peg.",
+    "Move the biggest disc to the goal.",
+    "Move the smaller tower onto it.",
+    "Moving the smaller tower is the same problem with one disc less."
+  ],
+  "costs": [
+    ["Time", "O(2ⁿ)", "Each extra disc doubles the moves. 3 discs need 7, and 20 need over a million."],
+    ["Extra space", "O(n)", "One waiting call for each disc."]
+  ],
+  "example": { "n": 3 },
+  "intro": [
+    ["Move the tower from A to C", "Move one disc at a time. A bigger disc may never lie on a smaller one."],
+    [
+      "Trust the smaller problem",
+      "If you could move 2 discs, moving 3 would be easy: move 2 away, move the biggest, bring the 2 back."
+    ]
+  ],
+  "ending": [
+    [
+      "Recursion did the planning",
+      "We never listed the moves by hand. Each call only solved its own small part."
+    ]
+  ]
+}

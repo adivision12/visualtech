@@ -1,0 +1,23 @@
+{
+  "how": [
+    "Fill the places from left to right.",
+    "Try every number that is not used yet.",
+    "When all places are full, save the order.",
+    "Take the last number out and try the next one."
+  ],
+  "costs": [
+    ["Time", "O(n × n!)", "3 numbers have 6 orders. 10 numbers have over 3 million."],
+    ["Extra space", "O(n)", "Besides the answers."]
+  ],
+  "example": { "values": [1, 2, 3] },
+  "intro": [
+    ["Every possible order", "In how many ways can 1, 2 and 3 stand in a row? We want to list them all."],
+    [
+      "Fill one place at a time",
+      "Any number can go first. For the second place, any number that is left. And so on."
+    ]
+  ],
+  "ending": [
+    ["Same shape as subsets", "Choose, explore, undo. Only the rule for what you may choose has changed."]
+  ]
+}

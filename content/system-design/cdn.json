@@ -1,0 +1,69 @@
+{
+  "parts": {
+    "near": { "label": "User in India", "at": [0, 0] },
+    "other": { "label": "Neighbour", "at": [0, 2] },
+    "edge": { "label": "CDN Mumbai", "at": [1, 1] },
+    "origin": { "label": "Server in US", "at": [2, 1] }
+  },
+  "links": [["near", "edge"], ["other", "edge"], ["edge", "origin"]],
+  "ideas": [
+    "Distance costs time, even at the speed of light.",
+    "A CDN keeps copies of files in many cities.",
+    "Users get files from the closest one.",
+    "Only the first request has to travel to your own server."
+  ],
+  "tradeoffs": [
+    ["Good for", "Images, videos, styles and scripts: files that are the same for everyone."],
+    ["Watch out", "When a file changes, copies must be replaced. Giving each version a new name solves this."]
+  ],
+  "start": {
+    "near": { "rows": [] },
+    "other": { "rows": [] },
+    "edge": { "rows": [] },
+    "origin": { "rows": ["logo.png"] }
+  },
+  "intro": [
+    [
+      "Your server is far away",
+      "A round trip from India to the US takes roughly 200 to 300 ms, and a page needs many files."
+    ],
+    ["Open a branch nearby", "A shop with stores in many cities delivers faster than one big warehouse."]
+  ],
+  "running": [
+    ["Ask for logo.png", "The request goes to the closest CDN location.", { "send": [["near", "edge", "logo.png?"]] }],
+    [
+      "Not there yet",
+      "The CDN fetches it from your server once.",
+      { "send": [["edge", "origin", "logo.png?"]], "notes": { "edge": "Missing", "origin": "Far away" } }
+    ],
+    [
+      "Keep a copy",
+      "It stays in Mumbai from now on.",
+      {
+        "send": [["origin", "edge", "logo.png"]],
+        "state": { "edge": { "rows": ["logo.png"] } },
+        "notes": { "edge": "Copy kept" }
+      }
+    ],
+    [
+      "Send it to the user",
+      "This first visit was the slow one.",
+      {
+        "send": [["edge", "near", "logo.png"]],
+        "state": { "near": { "rows": ["logo.png"] } },
+        "notes": { "near": "Slow visit" }
+      }
+    ],
+    [
+      "A neighbour asks",
+      "The file is already nearby, so the answer is quick. Your server does nothing.",
+      {
+        "send": [["other", "edge", "logo.png?"], ["edge", "other", "logo.png"]],
+        "off": ["origin"],
+        "state": { "other": { "rows": ["logo.png"] } },
+        "notes": { "other": "Quick" }
+      }
+    ]
+  ],
+  "ending": [["Faster and cheaper", "Users wait less, and your own server handles far fewer requests."]]
+}

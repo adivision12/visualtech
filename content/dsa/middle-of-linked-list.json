@@ -1,0 +1,20 @@
+{
+  "how": [
+    "Start two pointers at the head.",
+    "Move slow one step and fast two steps.",
+    "Stop when fast cannot move two steps any more.",
+    "Slow is now in the middle."
+  ],
+  "costs": [
+    ["Time", "O(n)", "One walk through the list."],
+    ["Extra space", "O(1)", "Two positions."]
+  ],
+  "example": { "values": [1, 2, 3, 4, 5] },
+  "intro": [
+    ["Find the middle", "A linked list does not know its length. We could count first and then walk again."],
+    ["Two runners", "If one runner is twice as fast, the slow one is halfway when the fast one finishes."]
+  ],
+  "ending": [
+    ["Slow and fast pointers", "The same pair also finds loops, as the next lesson shows."]
+  ]
+}

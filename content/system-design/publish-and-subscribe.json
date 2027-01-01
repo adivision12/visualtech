@@ -1,0 +1,71 @@
+{
+  "parts": {
+    "order": { "label": "Orders", "at": [0, 1] },
+    "topic": { "label": "Topic", "at": [1, 1] },
+    "mail": { "label": "Email", "at": [2, 0] },
+    "stock": { "label": "Stock", "at": [2, 1] },
+    "stats": { "label": "Reports", "at": [2, 2] }
+  },
+  "links": [["order", "topic"], ["topic", "mail"], ["topic", "stock"], ["topic", "stats"]],
+  "ideas": [
+    "A publisher announces that something happened.",
+    "It does not know or care who listens.",
+    "Every subscriber gets its own copy.",
+    "New subscribers can join without changing the publisher."
+  ],
+  "tradeoffs": [
+    ["Good for", "One event that several parts of a system react to."],
+    ["Watch out", "It is harder to see what happens after an event, so good logging matters."]
+  ],
+  "start": { "topic": { "rows": [] }, "mail": { "rows": [] }, "stock": { "rows": [] }, "stats": { "rows": [] } },
+  "intro": [
+    ["An order is placed", "Now an email must go out, the stock must change and the reports need an update."],
+    ["Like a newsletter", "The author writes once. Everyone who signed up gets a copy."]
+  ],
+  "running": [
+    [
+      "Publish an event",
+      "The order service says: order 6 was placed. That is all it does.",
+      { "send": [["order", "topic", "Order 6"]], "off": ["stats"], "state": { "topic": { "rows": ["Order 6"] } } }
+    ],
+    [
+      "Email gets a copy",
+      "It sends the confirmation.",
+      { "send": [["topic", "mail", "Order 6"]], "off": ["stats"], "state": { "mail": { "rows": ["Sent 6"] } } }
+    ],
+    [
+      "Stock gets a copy",
+      "It reserves the item.",
+      { "send": [["topic", "stock", "Order 6"]], "off": ["stats"], "state": { "stock": { "rows": ["Reserved 6"] } } }
+    ],
+    [
+      "Reports join later",
+      "This service is new. It subscribes, and the order service does not change at all.",
+      {
+        "send": [["topic", "stats", "Order 6"]],
+        "state": { "stats": { "rows": ["Counted 6"] } },
+        "notes": { "stats": "New" }
+      }
+    ],
+    [
+      "Email is down",
+      "Stock and reports still work. Many systems keep the message until email returns.",
+      {
+        "send": [["topic", "stock", "Order 7"], ["topic", "stats", "Order 7"], ["topic", "mail", "Order 7", "lost"]],
+        "down": ["mail"],
+        "state": {
+          "topic": { "rows": ["Order 7"] },
+          "stock": { "rows": ["Reserved 7"] },
+          "stats": { "rows": ["Counted 7"] }
+        },
+        "notes": { "topic": "Kept for email" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "Queue or topic?",
+      "In a queue, each message goes to one worker. In a topic, each message goes to every subscriber."
+    ]
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "parts": {
+    "users": { "label": "Users", "at": [0, 1] },
+    "lb": { "label": "Load balancer", "at": [1, 1] },
+    "one": { "label": "Server 1", "at": [2, 0] },
+    "two": { "label": "Server 2", "at": [2, 1] },
+    "three": { "label": "Server 3", "at": [2, 2] }
+  },
+  "links": [["users", "lb"], ["lb", "one"], ["lb", "two"], ["lb", "three"]],
+  "ideas": [
+    "Users connect to one address, the load balancer.",
+    "It passes each request to one of the servers.",
+    "Round robin takes turns. Least connections picks the least busy one.",
+    "Health checks stop traffic to servers that do not answer."
+  ],
+  "tradeoffs": [
+    ["Good for", "Sharing work, and updating servers one at a time without going offline."],
+    ["Watch out", "The load balancer can fail too, so important systems run at least two."]
+  ],
+  "start": { "one": { "queue": [] }, "two": { "queue": [] }, "three": { "queue": [] } },
+  "intro": [
+    ["Three servers, one address", "Users should not have to know which server is free."],
+    ["Like a host in a restaurant", "You arrive at the door, and the host leads you to a table with space."]
+  ],
+  "running": [
+    ["Request 1 arrives", "It goes to the load balancer first.", { "send": [["users", "lb", "1"]] }],
+    [
+      "To server 1",
+      "With round robin, each server gets its turn.",
+      { "send": [["lb", "one", "1"]], "state": { "one": { "queue": ["1"] } } }
+    ],
+    [
+      "Request 2 to server 2",
+      "The next one in line.",
+      { "send": [["users", "lb", "2"], ["lb", "two", "2"]], "state": { "two": { "queue": ["2"] } } }
+    ],
+    [
+      "Request 3 to server 3",
+      "Everyone has the same amount of work.",
+      { "send": [["users", "lb", "3"], ["lb", "three", "3"]], "state": { "three": { "queue": ["3"] } } }
+    ],
+    [
+      "Health check",
+      "The load balancer regularly asks each server whether it is well. Server 2 does not answer.",
+      {
+        "send": [["lb", "two", "OK?", "lost"]],
+        "down": ["two"],
+        "state": { "two": { "queue": [] } },
+        "notes": { "two": "No answer" }
+      }
+    ],
+    [
+      "Skip server 2",
+      "New requests only go to servers 1 and 3. Users do not notice.",
+      {
+        "send": [["lb", "one", "4"], ["lb", "three", "5"]],
+        "down": ["two"],
+        "state": { "one": { "queue": ["1", "4"] }, "three": { "queue": ["3", "5"] } },
+        "notes": { "lb": "Skips 2" }
+      }
+    ],
+    [
+      "Server 2 returns",
+      "It passes the check again and gets requests again.",
+      {
+        "send": [["lb", "two", "OK?"], ["two", "lb", "OK"], ["lb", "two", "6"]],
+        "state": { "two": { "queue": ["6"] } },
+        "notes": { "two": "Healthy" }
+      }
+    ]
+  ],
+  "ending": [
+    ["Any server must do", "This only works if every server can answer every request. The next lesson shows how."]
+  ]
+}

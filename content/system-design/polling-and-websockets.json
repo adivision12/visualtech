@@ -1,0 +1,77 @@
+{
+  "parts": {
+    "phone": { "label": "Your phone", "at": [0, 0] },
+    "server": { "label": "Chat server", "at": [1, 0] },
+    "friend": { "label": "Friend", "at": [2, 0] }
+  },
+  "links": [["phone", "server"], ["server", "friend"]],
+  "ideas": [
+    "With plain HTTP, the server can only answer. It cannot start talking.",
+    "Polling asks again and again: anything new?",
+    "Long polling waits with the answer until there is news.",
+    "A WebSocket stays open, so both sides can send at any time."
+  ],
+  "tradeoffs": [
+    ["Polling", "Very simple. Fine when news every minute is enough."],
+    ["WebSocket", "Instant in both directions. But the server must hold a connection for every user."]
+  ],
+  "start": { "phone": { "rows": [] }, "server": { "rows": [] }, "friend": { "rows": [] } },
+  "intro": [
+    ["Your friend sends a message", "How does it get to your phone? Your phone has not asked for anything."],
+    ["Are we there yet?", "Asking every five seconds works, but most answers are no."]
+  ],
+  "running": [
+    [
+      "Polling: anything new?",
+      "No. The request was for nothing.",
+      { "send": [["phone", "server", "New?"], ["server", "phone", "No"]] }
+    ],
+    [
+      "Ask again",
+      "Still no. Thousands of phones do this every few seconds.",
+      { "send": [["phone", "server", "New?"], ["server", "phone", "No"]], "notes": { "server": "Work for nothing" } }
+    ],
+    [
+      "A message arrives",
+      "Your phone will only hear of it the next time it asks.",
+      {
+        "send": [["friend", "server", "Hi!"]],
+        "state": { "server": { "rows": ["Hi!"] } },
+        "notes": { "server": "1 waiting" }
+      }
+    ],
+    [
+      "Open a WebSocket",
+      "One connection is made and stays open.",
+      {
+        "send": [["phone", "server", "Connect"], ["server", "phone", "Hi!"]],
+        "open": [["phone", "server"]],
+        "state": { "phone": { "rows": ["Hi!"] }, "server": { "rows": [] } }
+      }
+    ],
+    [
+      "The server pushes",
+      "The next message arrives the moment it is sent.",
+      {
+        "send": [["friend", "server", "Hi again!"], ["server", "phone", "Hi again!"]],
+        "open": [["phone", "server"]],
+        "state": { "phone": { "rows": ["Hi!", "Hi again!"] } }
+      }
+    ],
+    [
+      "You reply on the same line",
+      "No new connection is needed.",
+      {
+        "send": [["phone", "server", "Hello!"], ["server", "friend", "Hello!"]],
+        "open": [["phone", "server"]],
+        "state": { "friend": { "rows": ["Hello!"] } }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "Only one direction?",
+      "For live scores or notifications, server-sent events are simpler: one open connection from server to browser."
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "how": [
+    "An amount of 0 needs 0 coins.",
+    "For the next amount, try every coin as the last one.",
+    "What remains is a smaller amount, and its answer is already written down.",
+    "Take the smallest of those answers and add 1."
+  ],
+  "costs": [
+    ["Time", "O(amount × coins)", "Every coin is tried for every amount."],
+    ["Extra space", "O(amount)", "One answer for each amount."]
+  ],
+  "example": { "coins": [1, 3, 4], "amount": 6 },
+  "intro": [
+    ["Pay with as few coins as possible", "You have as many of each coin as you like."],
+    [
+      "The biggest coin can be a trap",
+      "To pay 6 with coins 1, 3 and 4: starting with 4 gives 4 + 1 + 1. But 3 + 3 is better."
+    ]
+  ],
+  "ending": [
+    [
+      "Greedy guesses, this knows",
+      "Always taking the biggest coin is fast, but can be wrong. Checking every last coin never is."
+    ]
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "how": [
+    "Take the first number as the biggest so far.",
+    "Look at each other number once.",
+    "If it is bigger, remember it instead.",
+    "What you remember at the end is the maximum."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Every number is looked at once."],
+    ["Extra space", "O(1)", "It remembers one number."]
+  ],
+  "example": { "values": [4, 9, 2, 12, 7] },
+  "intro": [
+    ["Who is the biggest?", "You can see it at a glance. A computer can only compare two numbers at a time."],
+    ["Remember the best so far", "Like a high score: it only changes when someone beats it."]
+  ],
+  "ending": [
+    [
+      "A pattern you will reuse",
+      "Keeping the best so far in one pass also solves the smallest number, the longest word and many harder problems."
+    ]
+  ]
+}

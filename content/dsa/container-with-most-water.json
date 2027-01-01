@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Start with the two outermost walls.",
+    "Water reaches only as high as the shorter wall. Multiply that by the distance.",
+    "Remember the best amount.",
+    "Move the shorter wall inwards, because it is the one holding us back."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each step drops one wall."],
+    ["Extra space", "O(1)", "Two positions and the best amount."]
+  ],
+  "example": { "heights": [1, 8, 6, 2, 5, 4, 7] },
+  "intro": [
+    [
+      "Hold the most water",
+      "Pick two walls. The water between them can only rise to the top of the shorter one."
+    ],
+    [
+      "Wide or tall?",
+      "Start as wide as possible. Getting narrower only pays off if the shorter wall gets taller."
+    ]
+  ],
+  "ending": [
+    [
+      "Why drop the shorter wall?",
+      "Every narrower container that keeps it would hold less. So it can never be part of a better answer."
+    ]
+  ]
+}

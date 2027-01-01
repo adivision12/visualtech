@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Divide a by b and keep the remainder.",
+    "b becomes the new a, and the remainder becomes the new b.",
+    "Repeat until the remainder is 0.",
+    "The last number that was not 0 is the answer."
+  ],
+  "costs": [
+    ["Time", "O(log min(a, b))", "The numbers shrink very quickly."],
+    ["Extra space", "O(1)", "It keeps two numbers."]
+  ],
+  "example": { "a": 48, "b": 18 },
+  "intro": [
+    [
+      "The biggest shared divisor",
+      "Which is the largest number that divides both 48 and 18 with nothing left over?"
+    ],
+    [
+      "Shrink the problem",
+      "Anything that divides both numbers also divides the remainder. So we can swap in the smaller numbers."
+    ]
+  ],
+  "ending": [
+    [
+      "Over 2,000 years old",
+      "Euclid described this method around 300 BC. It is still how computers simplify fractions."
+    ]
+  ]
+}

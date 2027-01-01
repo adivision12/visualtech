@@ -1,0 +1,1 @@
+Linked list. `linked-list.ts` turns an insert or delete into steps and `list-view.tsx` draws nodes and arrows. `content.ts` loads the texts and the example, and `story.ts` turns them into what `watch-linked-list.tsx` plays. `try-linked-list.tsx` connects the form to the step player.

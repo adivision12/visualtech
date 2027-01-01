@@ -1,0 +1,23 @@
+{
+  "how": [
+    "The write pointer marks where the next non-zero number goes.",
+    "The read pointer looks at every number.",
+    "When it finds a non-zero number, swap it into the write position.",
+    "The zeros drift to the end by themselves."
+  ],
+  "costs": [
+    ["Time", "O(n)", "One pass over the array."],
+    ["Extra space", "O(1)", "It only swaps inside the array."]
+  ],
+  "example": { "values": [0, 5, 0, 3, 8] },
+  "intro": [
+    ["Push zeros to the end", "The other numbers must keep their order: 5, then 3, then 8."],
+    ["Move the others instead", "Rather than carrying zeros right, bring each real number left."]
+  ],
+  "ending": [
+    [
+      "Order is kept",
+      "Numbers are taken from left to right and placed from left to right, so they never overtake each other."
+    ]
+  ]
+}

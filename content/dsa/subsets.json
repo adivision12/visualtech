@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Go through the numbers one at a time.",
+    "First take the number and explore everything after it.",
+    "Then take it back out and explore again without it.",
+    "When no number is left to decide, save what you have."
+  ],
+  "costs": [
+    ["Time", "O(n × 2ⁿ)", "Every extra number doubles the subsets. 20 numbers have over a million."],
+    ["Extra space", "O(n)", "Besides the answers, one open decision for each number."]
+  ],
+  "example": { "values": [1, 2, 3] },
+  "intro": [
+    [
+      "Every possible selection",
+      "With 1, 2 and 3 you could take none, some or all of them. We want a list of all the choices."
+    ],
+    [
+      "Yes or no, one at a time",
+      "For each number there are two choices: take it or leave it. Try one, undo it, then try the other."
+    ]
+  ],
+  "ending": [
+    ["Choose, explore, undo", "This is backtracking. The undo step gives the next choice a clean start."]
+  ]
+}

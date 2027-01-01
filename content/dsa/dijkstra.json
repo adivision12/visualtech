@@ -1,0 +1,36 @@
+{
+  "how": [
+    "The start has distance 0. Everything else is unknown, written as ∞.",
+    "Take the unfinished node with the smallest distance. That distance is final.",
+    "Check each road from it: is the way through this node shorter?",
+    "If so, write down the smaller distance. Repeat until all are finished."
+  ],
+  "costs": [
+    [
+      "Time",
+      "O(V²)",
+      "Each round looks at all nodes to find the closest. A heap makes this faster for big maps."
+    ],
+    ["Extra space", "O(V)", "One distance for each node."]
+  ],
+  "example": {
+    "graph": [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 5], [2, 4, 8], [3, 4, 2], [3, 5, 6], [4, 5, 3]],
+    "start": 0
+  },
+  "intro": [
+    [
+      "Fewest steps is not always shortest",
+      "Roads have different lengths. Two short roads can beat one long road."
+    ],
+    [
+      "Always finish the closest one",
+      "No later detour can make it shorter, because every road only adds to the distance."
+    ]
+  ],
+  "ending": [
+    [
+      "Only for positive lengths",
+      "If a road could have a negative length, a finished node might still get better. Then you need Bellman–Ford."
+    ]
+  ]
+}

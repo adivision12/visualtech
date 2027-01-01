@@ -1,0 +1,26 @@
+{
+  "how": [
+    "The answer for a position is everything before it times everything after it.",
+    "Go left to right and store the product of what came before.",
+    "Go right to left and multiply by the product of what comes after.",
+    "No division is needed."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Two passes over the array."],
+    ["Extra space", "O(1)", "Besides the answer itself."]
+  ],
+  "example": { "values": [2, 3, 4, 5] },
+  "intro": [
+    [
+      "Multiply all the others",
+      "For 3, the answer is 2 × 4 × 5. Doing this for every number repeats most of the work."
+    ],
+    [
+      "Split at your position",
+      "Everything except me is simply what stands on my left times what stands on my right."
+    ]
+  ],
+  "ending": [
+    ["Why not divide?", "Dividing the full product by each number fails as soon as one of them is 0."]
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "parts": {
+    "user": { "label": "User", "at": [0, 1] },
+    "mono": { "label": "One app", "at": [1, 1] },
+    "a": { "label": "Users", "at": [2, 0] },
+    "b": { "label": "Orders", "at": [2, 1] },
+    "c": { "label": "Search", "at": [2, 2] }
+  },
+  "links": [["user", "mono"], ["mono", "a"], ["mono", "b"], ["mono", "c"]],
+  "ideas": [
+    "A monolith is one program that does everything.",
+    "Microservices are small programs that talk over the network.",
+    "Services can be changed, released and scaled separately.",
+    "Every network call can be slow or fail."
+  ],
+  "tradeoffs": [
+    ["Monolith", "Easy to build, test and change. The right start for nearly every new product."],
+    ["Microservices", "Help large teams work apart. They need good monitoring, deployment and care for failures."]
+  ],
+  "start": {
+    "mono": { "rows": ["Users", "Orders", "Search"] },
+    "a": { "count": 0 },
+    "b": { "count": 0 },
+    "c": { "count": 0 }
+  },
+  "intro": [
+    [
+      "One program or many?",
+      "You will hear that big companies use hundreds of services. Most of them did not start that way."
+    ],
+    [
+      "One cook or a big kitchen",
+      "For ten guests, one cook is faster. For a thousand, you need stations, and someone to coordinate them."
+    ]
+  ],
+  "running": [
+    [
+      "Start with one app",
+      "All code is in one place. Calling another part is just a function call.",
+      { "send": [["user", "mono"]], "off": ["a", "b", "c"], "notes": { "mono": "All inside" } }
+    ],
+    [
+      "Search needs more power",
+      "To scale search, you must copy the whole app.",
+      {
+        "send": [["user", "mono"], ["user", "mono"], ["user", "mono"]],
+        "hot": ["mono"],
+        "off": ["a", "b", "c"],
+        "notes": { "mono": "Copy it all?" }
+      }
+    ],
+    [
+      "Take search out",
+      "Now it runs and scales alone. The rest stays as it is.",
+      {
+        "send": [["mono", "c", "Search"]],
+        "off": ["a", "b"],
+        "state": { "mono": { "rows": ["Users", "Orders"] }, "c": { "count": 5 } },
+        "notes": { "c": "× 5" }
+      }
+    ],
+    [
+      "Split more when teams grow",
+      "Each team owns a service and releases it when it is ready.",
+      {
+        "send": [["mono", "a", "Users"], ["mono", "b", "Orders"]],
+        "on": ["a", "b", "c"],
+        "state": { "mono": { "rows": ["Pages"] }, "a": { "count": 1 }, "b": { "count": 1 } },
+        "notes": { "a": "Team 1", "b": "Team 2", "c": "Team 3" }
+      }
+    ],
+    [
+      "New problems appear",
+      "Orders does not answer. The other parts must be able to cope with that.",
+      { "send": [["mono", "b", "", "lost"]], "down": ["b"], "notes": { "mono": "Must cope", "b": "Timeout" } }
+    ]
+  ],
+  "ending": [
+    [
+      "Split for a reason",
+      "Keep one well-organised app until a real problem, such as scale or team size, asks for a split."
+    ]
+  ]
+}

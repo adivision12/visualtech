@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Grow the window one letter at a time.",
+    "Remember where each letter was last seen.",
+    "If the new letter is already inside, move the start just past its old place.",
+    "Remember the longest window."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each letter enters the window once."],
+    ["Extra space", "O(k)", "One entry for each different letter."]
+  ],
+  "example": { "word": "abcabb" },
+  "intro": [
+    [
+      "Longest part without a repeat",
+      "In abcabb, abc has three different letters. Can we find that without testing every part?"
+    ],
+    [
+      "A window that stretches",
+      "It grows on the right. When a letter repeats, it shrinks from the left just enough."
+    ]
+  ],
+  "ending": [
+    ["The start never goes back", "Both ends only move right, so the work stays small even for long texts."]
+  ]
+}

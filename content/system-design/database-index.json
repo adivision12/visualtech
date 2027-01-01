@@ -1,0 +1,69 @@
+{
+  "parts": {
+    "query": { "label": "Query", "at": [0, 1] },
+    "index": { "label": "Index", "at": [1, 0] },
+    "table": { "label": "Table", "at": [2, 1] }
+  },
+  "links": [["query", "index"], ["query", "table"], ["index", "table"]],
+  "ideas": [
+    "Without an index, the database reads every row.",
+    "An index keeps one column sorted, with a pointer to each row.",
+    "Finding a value in it works much like binary search.",
+    "Every write must also update the index."
+  ],
+  "tradeoffs": [
+    ["Good for", "Columns you search, sort or join by often."],
+    ["Watch out", "Each index takes space and makes inserts and updates a little slower."]
+  ],
+  "start": { "index": { "rows": [] }, "table": { "table": [] } },
+  "intro": [
+    ["Find one user among a million", "The query asks for the row with a certain email address."],
+    ["The back of a book", "You do not read every page to find a word. You look it up in the index."]
+  ],
+  "running": [
+    [
+      "Without an index",
+      "The database checks row after row.",
+      {
+        "send": [["query", "table", "ben?"]],
+        "off": ["index"],
+        "state": { "table": { "table": [0, 1, 2, 3, 4, 5, 6, 7] } },
+        "notes": { "table": "1,000,000 rows" }
+      }
+    ],
+    [
+      "Create an index on email",
+      "It is sorted, so the database can jump to the right place.",
+      {
+        "on": ["index"],
+        "state": { "index": { "rows": ["amy → 6", "ben → 3"] }, "table": { "table": [] } },
+        "notes": { "index": "Sorted" }
+      }
+    ],
+    [
+      "Look in the index",
+      "A few steps are enough, even for a million entries.",
+      { "send": [["query", "index", "ben?"]], "notes": { "index": "Few steps" } }
+    ],
+    [
+      "Follow the pointer",
+      "The entry says where the row is. Read just that one.",
+      { "send": [["index", "table", "Row 3"]], "state": { "table": { "table": [2] } }, "notes": { "table": "1 row" } }
+    ],
+    [
+      "Insert a new user",
+      "Now two places must be updated: the table and the index.",
+      {
+        "send": [["query", "table", "cat"], ["query", "index", "cat"]],
+        "state": { "index": { "rows": ["amy → 6", "ben → 3", "cat → 8"] }, "table": { "table": [7] } },
+        "notes": { "index": "+ 1", "table": "+ 1" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "Index with a reason",
+      "Look at your slow queries first, then add the index they need. Indexing everything slows down every write."
+    ]
+  ]
+}

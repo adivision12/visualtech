@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Count for each task how many others must come first.",
+    "Tasks with a count of 0 are ready.",
+    "Do a ready task, and lower the count of everything that waited for it.",
+    "If tasks are left but none is ready, they wait for each other in a circle."
+  ],
+  "costs": [
+    ["Time", "O(V + E)", "Every task (V) is done once, and every arrow (E) is removed once."],
+    ["Extra space", "O(V)", "The counts and the list of ready tasks."]
+  ],
+  "example": { "graph": [[0, 1], [0, 2], [1, 3], [2, 3], [2, 4], [3, 5], [4, 6], [5, 6]] },
+  "intro": [
+    [
+      "What must happen first?",
+      "You cannot take the second course before the first one. An arrow means: this one comes before that one."
+    ],
+    ["Count what is missing", "The label on each task says how many others it still waits for."]
+  ],
+  "ending": [
+    [
+      "Where you meet it",
+      "Build tools, package managers and course plans all put things in an order where nothing comes too early."
+    ]
+  ]
+}

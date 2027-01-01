@@ -1,0 +1,29 @@
+{
+  "how": [
+    "The answer lies between 0 and n.",
+    "Try the middle and square it.",
+    "If it is not too big, remember it and try bigger numbers.",
+    "If it is too big, try smaller ones."
+  ],
+  "costs": [
+    ["Time", "O(log n)", "For 1,000,000 it needs about 20 tries instead of 1,000."],
+    ["Extra space", "O(1)", "A few numbers."]
+  ],
+  "example": { "n": 30 },
+  "intro": [
+    [
+      "The whole part of √30",
+      "5 × 5 is 25 and 6 × 6 is 36, so the answer is 5. How can a computer find that quickly?"
+    ],
+    [
+      "Search among the answers",
+      "There is no array here. We guess an answer, check it, and learn whether to go up or down."
+    ]
+  ],
+  "ending": [
+    [
+      "Binary search on the answer",
+      "Whenever a guess is easy to check, and all bigger or smaller guesses follow the same result, this works."
+    ]
+  ]
+}

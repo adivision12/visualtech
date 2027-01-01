@@ -1,0 +1,33 @@
+{
+  "how": [
+    "Turn the key into a number with a hash function.",
+    "The remainder of that number picks a bucket.",
+    "Put the key into that bucket.",
+    "To find it later, compute the same number and look only in that bucket."
+  ],
+  "costs": [
+    ["Time", "O(1) on average", "It becomes O(n) if every key lands in the same bucket."],
+    ["Extra space", "O(n)", "One place for each key, plus the buckets."]
+  ],
+  "example": { "keys": ["cat", "dog", "act", "sun"], "find": ["act"] },
+  "intro": [
+    [
+      "Find it without searching",
+      "In a library, the code on a book tells you the shelf. You do not walk past every book."
+    ],
+    [
+      "The key tells you the place",
+      "We add up the letter codes of a word and take the remainder after dividing by 5. That is its bucket."
+    ]
+  ],
+  "ending": [
+    [
+      "Two keys, one bucket",
+      "cat and act have the same letters, so they collide. The bucket keeps both, and the search compares only those two."
+    ],
+    [
+      "You use it every day",
+      "JavaScript's Map, Python's dict, Java's HashMap and C++'s unordered_map are all built on this idea."
+    ]
+  ]
+}

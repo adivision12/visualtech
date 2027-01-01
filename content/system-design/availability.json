@@ -1,0 +1,70 @@
+{
+  "parts": {
+    "users": { "label": "Users", "at": [0, 1] },
+    "main": { "label": "Main", "at": [2, 0] },
+    "spare": { "label": "Spare", "at": [2, 2] }
+  },
+  "links": [["users", "main"], ["users", "spare"], ["main", "spare"]],
+  "ideas": [
+    "Everything fails at some point: disks, machines, whole buildings.",
+    "A single point of failure is a part that stops everything when it breaks.",
+    "Keep a second one ready, and switch over when the first fails.",
+    "Availability is the share of time the system works."
+  ],
+  "tradeoffs": [
+    ["99.9% available", "About 8.8 hours of downtime a year."],
+    ["99.99% available", "About 53 minutes a year. Each extra nine costs much more, so aim for what users need."]
+  ],
+  "start": { "main": { "rows": ["Order 1"] }, "spare": { "rows": ["Order 1"] } },
+  "intro": [
+    ["What if it breaks at night?", "With one machine, users wait until somebody wakes up and repairs it."],
+    ["Carry a spare wheel", "It costs a little and does nothing most of the time. Then one day it saves the trip."]
+  ],
+  "running": [
+    [
+      "Normal day",
+      "Users reach the main server.",
+      {
+        "send": [["users", "main", "Order 2"]],
+        "state": { "main": { "rows": ["Order 1", "Order 2"] } },
+        "notes": { "main": "Working" }
+      }
+    ],
+    [
+      "Keep the spare up to date",
+      "Changes are copied, so it is ready to take over.",
+      {
+        "send": [["main", "spare", "Order 2"]],
+        "state": { "spare": { "rows": ["Order 1", "Order 2"] } },
+        "notes": { "spare": "Same data" }
+      }
+    ],
+    [
+      "The main server fails",
+      "Health checks notice that it no longer answers.",
+      { "send": [["users", "main", "Order 3", "lost"]], "down": ["main"], "notes": { "main": "Down" } }
+    ],
+    [
+      "Switch over",
+      "Traffic goes to the spare. This is called failover.",
+      {
+        "send": [["users", "spare", "Order 3"]],
+        "down": ["main"],
+        "state": { "spare": { "rows": ["Order 1", "Order 2", "Order 3"] } },
+        "notes": { "spare": "Now main" }
+      }
+    ],
+    [
+      "Repair without panic",
+      "The old main server comes back and becomes the new spare.",
+      {
+        "send": [["spare", "main", "Order 3"]],
+        "state": { "main": { "rows": ["Order 1", "Order 2", "Order 3"] } },
+        "notes": { "main": "Now spare", "spare": "Now main" }
+      }
+    ]
+  ],
+  "ending": [
+    ["Test it before you need it", "A spare that was never tried may not work. Good teams practise switching over."]
+  ]
+}

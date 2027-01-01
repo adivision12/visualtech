@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Before working, look if the answer is already saved.",
+    "If it is, use it and stop.",
+    "If not, ask for the two smaller answers and add them.",
+    "Save the result before you return it."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each number is worked out once. Without saving it is about 2ⁿ."],
+    ["Extra space", "O(n)", "The saved answers and the waiting calls."]
+  ],
+  "example": { "n": 6 },
+  "intro": [
+    [
+      "Each number is the sum of the two before it",
+      "0, 1, 1, 2, 3, 5, 8. To get one, you need two smaller ones."
+    ],
+    [
+      "The same question comes back",
+      "fib(6) needs fib(5) and fib(4). But fib(5) needs fib(4) too. Why work it out twice?"
+    ]
+  ],
+  "ending": [
+    [
+      "This is dynamic programming",
+      "The small questions repeat, so save their answers. From the top down it is called memoization. The next lesson fills the same row from the bottom up."
+    ]
+  ]
+}

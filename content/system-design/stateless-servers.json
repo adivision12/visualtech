@@ -1,0 +1,77 @@
+{
+  "parts": {
+    "user": { "label": "User", "at": [0, 1] },
+    "one": { "label": "Server 1", "at": [1, 0] },
+    "two": { "label": "Server 2", "at": [1, 2] },
+    "store": { "label": "Shared store", "at": [2, 1] }
+  },
+  "links": [["user", "one"], ["user", "two"], ["one", "store"], ["two", "store"]],
+  "ideas": [
+    "State is what a server remembers about you, such as your login or cart.",
+    "If it lives inside one server, only that server can help you.",
+    "Move it to a shared store, and any server can.",
+    "Servers can then be added, replaced or lost without harm."
+  ],
+  "tradeoffs": [
+    ["Good for", "Load balancing, automatic scaling and safe restarts."],
+    ["Watch out", "The shared store is now important. It must be fast and must not be a single point of failure."]
+  ],
+  "start": { "one": { "rows": [] }, "two": { "rows": [] }, "store": { "rows": [] } },
+  "intro": [
+    ["You log in, then click again", "The second click may reach a different server. Does it know you?"],
+    ["Do not keep it in your head", "A waiter who writes orders on a shared board can be replaced at any time."]
+  ],
+  "running": [
+    [
+      "Log in on server 1",
+      "It remembers you in its own memory.",
+      {
+        "send": [["user", "one", "Log in"]],
+        "off": ["store"],
+        "state": { "one": { "rows": ["Asha"] } },
+        "notes": { "one": "Knows you" }
+      }
+    ],
+    [
+      "The next click hits server 2",
+      "It has never seen you, so it asks you to log in again.",
+      {
+        "send": [["user", "two", "Click"], ["two", "user", "Log in!", "bad"]],
+        "off": ["store"],
+        "notes": { "one": "Knows you", "two": "Who?" }
+      }
+    ],
+    [
+      "Use a shared store",
+      "Now server 1 saves your session where every server can read it.",
+      {
+        "send": [["one", "store", "Asha"]],
+        "state": { "one": { "rows": [] }, "store": { "rows": ["Asha"] } },
+        "notes": { "store": "Session" }
+      }
+    ],
+    [
+      "Server 2 can look it up",
+      "It reads your session and answers.",
+      {
+        "send": [["user", "two", "Click"], ["two", "store", "Who?"], ["store", "two", "Asha"]],
+        "notes": { "two": "Knows you", "store": "Session" }
+      }
+    ],
+    [
+      "Server 1 stops",
+      "Nothing is lost, because it kept nothing important.",
+      {
+        "send": [["user", "two", "Click"], ["two", "store", "Who?"], ["store", "two", "Asha"]],
+        "down": ["one"],
+        "notes": { "two": "Knows you", "store": "Session" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "Servers become replaceable",
+      "When any machine can be swapped at any time, growing and repairing the system gets much easier."
+    ]
+  ]
+}

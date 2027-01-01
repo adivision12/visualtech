@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Different lengths can never match.",
+    "Count every letter of the first word.",
+    "For each letter of the second word, take one away.",
+    "If a letter has run out, the words differ. If none does, they match."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each word is read once."],
+    ["Extra space", "O(k)", "One counter for each different letter."]
+  ],
+  "example": { "a": "listen", "b": "silent" },
+  "intro": [
+    [
+      "Same letters, new order",
+      "An anagram uses exactly the letters of another word, each the same number of times."
+    ],
+    [
+      "Count, then take away",
+      "Fill a box with the letters of one word. Then try to build the other word from that box."
+    ]
+  ],
+  "ending": [
+    ["Counting beats sorting", "Sorting both words also works, but it takes O(n log n)."]
+  ]
+}

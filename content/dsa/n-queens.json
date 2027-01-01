@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Place one queen in each row.",
+    "Try each column and skip places that another queen attacks.",
+    "If a row has no safe place, go back and move the queen above.",
+    "When every row has a queen, you are done."
+  ],
+  "costs": [
+    ["Time", "O(n!)", "At worst. Skipping attacked places avoids most of the work."],
+    ["Extra space", "O(n)", "One column for each row."]
+  ],
+  "example": { "size": 4 },
+  "intro": [
+    [
+      "Queens that leave each other alone",
+      "Place one queen in each row so that no two share a column or a diagonal."
+    ],
+    [
+      "Try, and go back when stuck",
+      "Place a queen where it is safe and go on. If the next row has no safe place, the choice above was wrong."
+    ]
+  ],
+  "ending": [
+    [
+      "Stop bad ideas early",
+      "We never finish a board that already has a conflict. That is what makes backtracking faster than trying everything."
+    ]
+  ]
+}

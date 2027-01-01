@@ -1,0 +1,22 @@
+{
+  "how": [
+    "An empty place has height 0.",
+    "Ask the left side for its height, then the right side.",
+    "Take the bigger answer and add 1 for the node itself."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Every node answers once."],
+    ["Extra space", "O(h)", "One waiting call for each level."]
+  ],
+  "example": { "root": [5, 3, 8, 1, 4, null, null, null, 2] },
+  "intro": [
+    ["How many levels does it have?", "From the top you cannot see how deep each side goes."],
+    ["Ask your children", "If both children know their height, yours is easy: the bigger one plus 1."]
+  ],
+  "ending": [
+    [
+      "Answers travel up",
+      "Many tree questions work like this: ask both sides, combine the answers, pass one result up."
+    ]
+  ]
+}

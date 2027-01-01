@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Assume every number from 2 is prime.",
+    "Take the next number that is not crossed out. It is prime.",
+    "Cross out its multiples, starting at its square.",
+    "Continue to the limit."
+  ],
+  "costs": [
+    ["Time", "O(n log log n)", "Almost as fast as just counting to n."],
+    ["Extra space", "O(n)", "One mark for every number."]
+  ],
+  "example": { "limit": 20 },
+  "intro": [
+    [
+      "Which numbers are prime?",
+      "A prime can only be divided by 1 and itself. Testing each number alone repeats a lot of work."
+    ],
+    [
+      "Cross out instead",
+      "Once we know 2 is prime, every other even number is not. One prime rules out many numbers at once."
+    ]
+  ],
+  "ending": [
+    [
+      "Why start at the square?",
+      "For 5, the multiples 10, 15 and 20 were already crossed out by 2 and 3. The first new one is 25."
+    ]
+  ]
+}

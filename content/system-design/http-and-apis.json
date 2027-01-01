@@ -1,0 +1,68 @@
+{
+  "parts": {
+    "app": { "label": "App", "at": [0, 0] },
+    "api": { "label": "API", "at": [1, 0] },
+    "data": { "label": "Orders", "at": [2, 0] }
+  },
+  "links": [["app", "api"], ["api", "data"]],
+  "ideas": [
+    "A request has a method, a path and sometimes a body.",
+    "GET reads, POST creates, PUT or PATCH changes, DELETE removes.",
+    "The response starts with a status code.",
+    "2xx means it worked, 4xx means the request was wrong, 5xx means the server failed."
+  ],
+  "tradeoffs": [
+    ["Good for", "Letting apps written in any language work together."],
+    ["Watch out", "Use the right status code. If errors return 200, other programs cannot notice them."]
+  ],
+  "start": { "app": { "rows": [] }, "data": { "rows": ["Order 5"] } },
+  "intro": [
+    [
+      "Programs need a shared language",
+      "HTTP is a set of rules for asking and answering. An API lists what you may ask for."
+    ],
+    ["Like a menu", "You choose from the menu. You do not walk into the kitchen."]
+  ],
+  "running": [
+    [
+      "GET /orders/5",
+      "Read order 5. Reading must not change anything.",
+      { "send": [["app", "api", "GET 5"], ["api", "data", "Read"]] }
+    ],
+    [
+      "200 OK",
+      "The order exists, so it is sent back.",
+      { "send": [["data", "api", "Order 5"], ["api", "app", "200"]], "state": { "app": { "rows": ["200 OK"] } } }
+    ],
+    [
+      "POST /orders",
+      "Create a new order. The details are in the body.",
+      { "send": [["app", "api", "POST"]], "state": { "app": { "rows": [] } } }
+    ],
+    [
+      "Save it",
+      "The API checks the details and stores the order.",
+      { "send": [["api", "data", "Order 6"]], "state": { "data": { "rows": ["Order 5", "Order 6"] } } }
+    ],
+    [
+      "201 Created",
+      "The response says that something new exists, and usually where to find it.",
+      { "send": [["api", "app", "201"]], "state": { "app": { "rows": ["201 New"] } } }
+    ],
+    [
+      "GET /orders/99",
+      "This order does not exist.",
+      {
+        "send": [["app", "api", "GET 99"], ["api", "data", "Read"]],
+        "state": { "app": { "rows": [] } },
+        "notes": { "data": "No order 99" }
+      }
+    ],
+    [
+      "404 Not Found",
+      "The server works fine. The request asked for something that is not there.",
+      { "send": [["api", "app", "404", "bad"]], "state": { "app": { "rows": ["404"] } } }
+    ]
+  ],
+  "ending": [["Clear names help everyone", "Paths name things, such as /orders. Methods say what to do with them."]]
+}

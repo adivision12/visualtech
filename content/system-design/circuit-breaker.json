@@ -1,0 +1,89 @@
+{
+  "parts": {
+    "shop": { "label": "Shop", "at": [0, 0] },
+    "breaker": { "label": "Breaker", "at": [1, 0] },
+    "reviews": { "label": "Reviews", "at": [2, 0] }
+  },
+  "links": [["shop", "breaker"], ["breaker", "reviews"]],
+  "ideas": [
+    "Closed: requests pass, and failures are counted.",
+    "Open: after too many failures, requests fail at once.",
+    "Half open: after a pause, one test request is let through.",
+    "If the test works, close it again. If not, keep it open."
+  ],
+  "tradeoffs": [
+    ["Good for", "Calls to other services, above all ones you can live without."],
+    ["Watch out", "Decide what users see meanwhile, such as saved data or a hidden section."]
+  ],
+  "start": { "breaker": { "switch": "closed" } },
+  "intro": [
+    [
+      "A small part breaks, everything hangs",
+      "The reviews service is down. Every product page waits 30 seconds for it."
+    ],
+    ["Like the fuse at home", "When something goes wrong, it cuts the power before the whole house burns."]
+  ],
+  "running": [
+    [
+      "All is well",
+      "Requests go through.",
+      { "send": [["shop", "breaker"], ["breaker", "reviews"]], "notes": { "breaker": "Closed", "reviews": "OK" } }
+    ],
+    [
+      "Reviews fails",
+      "The breaker counts the failures.",
+      {
+        "send": [
+          ["breaker", "reviews", "", "lost"],
+          ["breaker", "reviews", "", "lost"],
+          ["breaker", "reviews", "", "lost"]
+        ],
+        "down": ["reviews"],
+        "notes": { "breaker": "3 failures" }
+      }
+    ],
+    [
+      "The breaker opens",
+      "It stops calling the broken service.",
+      {
+        "on": ["breaker"],
+        "down": ["reviews"],
+        "state": { "breaker": { "switch": "open" } },
+        "notes": { "breaker": "Open" }
+      }
+    ],
+    [
+      "Fail fast",
+      "The shop gets an answer at once and shows the page without reviews.",
+      {
+        "send": [["shop", "breaker"], ["breaker", "shop", "Not now", "bad"]],
+        "down": ["reviews"],
+        "notes": { "shop": "No reviews", "breaker": "Open" }
+      }
+    ],
+    [
+      "Test after a pause",
+      "One request is let through to see if things are better.",
+      {
+        "send": [["breaker", "reviews", "Test"], ["reviews", "breaker", "OK"]],
+        "state": { "breaker": { "switch": "half" } },
+        "notes": { "breaker": "Half open" }
+      }
+    ],
+    [
+      "Close it again",
+      "The test worked, so everything is back to normal.",
+      {
+        "send": [["reviews", "breaker", "Reviews"], ["breaker", "shop", "Reviews"]],
+        "state": { "breaker": { "switch": "closed" } },
+        "notes": { "shop": "Reviews", "breaker": "Closed" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "It helps both sides",
+      "Users do not wait, and the broken service gets time to recover instead of even more requests."
+    ]
+  ]
+}

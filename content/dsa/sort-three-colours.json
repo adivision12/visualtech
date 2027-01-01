@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Everything before low is 0. Everything after high is 2.",
+    "Look at the number at mid.",
+    "Swap a 0 to the front part and a 2 to the back part.",
+    "A 1 is already in the middle, so just move on."
+  ],
+  "costs": [
+    ["Time", "O(n)", "One pass, with no comparison sort."],
+    ["Extra space", "O(1)", "Three positions."]
+  ],
+  "example": { "values": [2, 0, 1, 2, 1, 0] },
+  "intro": [
+    [
+      "Only three different values",
+      "Think of red, white and blue balls marked 0, 1 and 2. A full sort is more than we need."
+    ],
+    [
+      "Three zones",
+      "Grow a zone of 0s from the left and a zone of 2s from the right. The 1s end up between them."
+    ]
+  ],
+  "ending": [
+    [
+      "Why mid waits after a 2",
+      "The number that comes from the back has not been looked at yet, so mid must check it first."
+    ]
+  ]
+}

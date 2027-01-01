@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Look at the middle number and its right neighbour.",
+    "If the neighbour is bigger, the path goes up, so a peak lies to the right.",
+    "Otherwise a peak is here or to the left.",
+    "Repeat until one position is left."
+  ],
+  "costs": [
+    ["Time", "O(log n)", "It works although the array is not sorted."],
+    ["Extra space", "O(1)", "Three positions."]
+  ],
+  "example": { "values": [1, 3, 5, 4, 2, 6, 1] },
+  "intro": [
+    [
+      "Find the top of a hill",
+      "A peak is bigger than its neighbours. There may be several, and any one will do."
+    ],
+    [
+      "Always walk uphill",
+      "If the ground rises to your right, there must be a top somewhere in that direction."
+    ]
+  ],
+  "ending": [
+    [
+      "Binary search without sorting",
+      "It only needs a reason to drop one half. Order is one such reason, but not the only one."
+    ]
+  ]
+}

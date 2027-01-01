@@ -1,0 +1,28 @@
+{
+  "description": "Find a value in a sorted array by checking the middle and removing half of what is left each time.",
+  "how": [
+    "Start with the whole sorted array.",
+    "Look at the middle number.",
+    "If it is the target, stop. If it is too small, drop the left half. If it is too big, drop the right half.",
+    "Repeat with what is left, until you find the target or nothing remains."
+  ],
+  "costs": [
+    ["Time", "O(log n)", "1,000 numbers need at most 10 checks."],
+    ["Extra memory", "O(1)", "It only remembers low, high and mid."]
+  ],
+  "example": { "values": [2, 5, 8, 12, 16, 23, 38, 56], "target": 16 },
+  "intro": [
+    ["Find 16", "We could check every number from the left. That is slow when the array is long."],
+    ["Use the order", "This array is sorted. Small numbers are on the left and big ones are on the right."],
+    ["Ask the middle", "One look at the middle number tells us which half cannot contain 16.", { "mid": 3 }]
+  ],
+  "ending": [
+    [
+      "Three checks, not five",
+      "Checking from the left would have needed five. Each check here removed half of what was left.",
+      { "low": 4, "high": 4 }
+    ],
+    ["Fast on big arrays", "1,000 numbers need at most 10 checks. A million need at most 20."],
+    ["Only for sorted arrays", "Without order, the middle number tells us nothing about either half."]
+  ]
+}

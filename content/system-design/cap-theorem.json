@@ -1,0 +1,70 @@
+{
+  "parts": {
+    "left": { "label": "User A", "at": [0, 0] },
+    "one": { "label": "Node 1", "at": [0, 1] },
+    "two": { "label": "Node 2", "at": [2, 1] },
+    "right": { "label": "User B", "at": [2, 0] }
+  },
+  "links": [["left", "one"], ["one", "two"], ["right", "two"]],
+  "ideas": [
+    "Consistency: every read sees the latest write.",
+    "Availability: every request to a working node gets a real answer.",
+    "Partition: the nodes cannot reach each other.",
+    "During a partition, you must choose between the first two."
+  ],
+  "tradeoffs": [
+    ["Choose consistency", "Money, bookings and stock. It is better to refuse than to be wrong."],
+    ["Choose availability", "Likes, feeds and carts. It is better to be a little out of date than offline."]
+  ],
+  "start": { "one": { "rows": ["x = 1"] }, "two": { "rows": ["x = 1"] } },
+  "intro": [
+    ["Two copies of the data", "Node 1 and node 2 are in different cities and keep each other up to date."],
+    ["Then the cable is cut", "Both nodes still work, but they cannot talk. What should they answer?"]
+  ],
+  "running": [
+    ["Normally all is well", "A write on node 1 is copied to node 2.", { "send": [["one", "two", "x = 1"]] }],
+    [
+      "The network breaks",
+      "This is a partition. Neither node knows what the other is doing.",
+      { "on": ["one", "two"], "cut": ["one", "two"] }
+    ],
+    [
+      "User A writes x = 2",
+      "Node 1 has the new value but cannot pass it on.",
+      {
+        "send": [["left", "one", "x = 2"]],
+        "cut": ["one", "two"],
+        "state": { "one": { "rows": ["x = 2"] }, "two": { "rows": [{ "old": "x = 1" }] } }
+      }
+    ],
+    [
+      "User B reads x: option 1",
+      "Node 2 answers 1. It is available, but the answer is old.",
+      {
+        "send": [["right", "two", "x?"], ["two", "right", "1", "bad"]],
+        "cut": ["one", "two"],
+        "notes": { "right": "1 (old)", "two": "Available" }
+      }
+    ],
+    [
+      "User B reads x: option 2",
+      "Node 2 refuses, because it cannot be sure. It is consistent, but not available.",
+      {
+        "send": [["right", "two", "x?"], ["two", "right", "Error", "bad"]],
+        "cut": ["one", "two"],
+        "notes": { "right": "Error", "two": "Consistent" }
+      }
+    ],
+    [
+      "The network heals",
+      "The nodes compare notes and agree again.",
+      { "send": [["one", "two", "x = 2"]], "state": { "two": { "rows": ["x = 2"] } } }
+    ]
+  ],
+  "ending": [
+    [
+      "You cannot opt out of partitions",
+      "Networks do fail. So the real question is what your system should do when it happens."
+    ]
+  ]
+}

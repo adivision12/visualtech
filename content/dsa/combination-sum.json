@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Pick a number and subtract it from what is left.",
+    "You may use the same number again.",
+    "If nothing is left, save the choice.",
+    "If the next number is too big, stop, because all later ones are bigger still."
+  ],
+  "costs": [
+    ["Time", "Exponential", "It grows quickly as the target gets larger."],
+    ["Extra space", "O(target ÷ smallest)", "The longest possible choice."]
+  ],
+  "example": { "values": [2, 3, 5], "target": 8 },
+  "intro": [
+    ["Pay 8 with coins of 2, 3 and 5", "You have as many of each as you like. Which combinations work?"],
+    [
+      "Never look back",
+      "Only use the current number or a later one. That way 2 3 3 is found once, and 3 2 3 is not listed again."
+    ]
+  ],
+  "ending": [
+    [
+      "Sorting helps you stop",
+      "As soon as one number is too big, the rest can be skipped. This is called pruning."
+    ]
+  ]
+}

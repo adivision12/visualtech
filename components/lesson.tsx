@@ -1,0 +1,90 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, type ReactNode } from "react";
+
+type LessonProps = {
+  title: string;
+  description: string;
+  front: ReactNode; // what the lesson opens on
+  watch: ReactNode; // the automatic explanation
+  tryIt?: ReactNode; // the learner's own input, where that makes sense
+};
+
+type View = "front" | "watch" | "try";
+
+// Every lesson opens on its front page. The other two views live in the URL, so
+// the browser's back button works and each one can be shared as a link.
+export function Lesson(props: LessonProps) {
+  return (
+    // The URL is unknown when the page is built, so the front shows first.
+    <Suspense fallback={<LessonContent {...props} view="front" />}>
+      <LessonFromUrl {...props} />
+    </Suspense>
+  );
+}
+
+function LessonFromUrl(props: LessonProps) {
+  const requested = useSearchParams().get("view");
+  const view = requested === "watch" || (requested === "try" && props.tryIt) ? requested : "front";
+  return <LessonContent {...props} view={view} />;
+}
+
+function LessonContent({
+  title,
+  description,
+  front,
+  watch,
+  tryIt,
+  view,
+}: LessonProps & { view: View }) {
+  const path = usePathname();
+  const views = [
+    { name: "front", href: "", label: tryIt ? "Algorithm" : "Overview" },
+    { name: "watch", href: "?view=watch", label: "Understand visually" },
+    ...(tryIt ? [{ name: "try", href: "?view=try", label: "Try it yourself" }] : []),
+  ];
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const shownView = useRef(view);
+
+  // The clicked link disappears with its view, so give keyboard focus a new home.
+  useEffect(() => {
+    if (shownView.current === view) return;
+    shownView.current = view;
+    headingRef.current?.focus({ preventScroll: true });
+  }, [view]);
+
+  return (
+    <div className="max-w-6xl">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+        <h1 ref={headingRef} tabIndex={-1} className="text-4xl font-bold outline-none sm:text-5xl">
+          {title}
+        </h1>
+        <nav aria-label="Ways to learn" className="flex rounded-2xl bg-soft p-1">
+          {views.map(({ name, href, label }) => (
+            <Link
+              key={name}
+              href={`${path}${href}`}
+              aria-current={name === view ? "page" : undefined}
+              className={`flex min-h-11 items-center rounded-xl px-3 text-center leading-tight font-semibold sm:px-4 ${
+                name === view
+                  ? "bg-surface"
+                  : name === "watch"
+                    ? "bg-active text-on-piece hover:bg-[#ffc557]"
+                    : "text-muted hover:text-ink"
+              }`}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+      {view === "front" && <p className="mt-4 max-w-[60ch] text-lg text-muted">{description}</p>}
+
+      {view === "front" && front}
+      {view === "watch" && watch}
+      {view === "try" && tryIt}
+    </div>
+  );
+}

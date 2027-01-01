@@ -1,0 +1,23 @@
+{
+  "how": [
+    "Sort the activities by their end time.",
+    "Take the one that ends first.",
+    "Skip every activity that starts before you are free.",
+    "Take the next one that fits, and repeat."
+  ],
+  "costs": [
+    ["Time", "O(n log n)", "Sorting takes the most time."],
+    ["Extra space", "O(n)", "The list of chosen activities."]
+  ],
+  "example": { "intervals": [[1, 4], [3, 5], [0, 6], [5, 7], [8, 9]] },
+  "intro": [
+    ["Fit in as many as you can", "You can only do one activity at a time. Which ones should you pick?"],
+    ["Finish early", "Choosing the one that ends first leaves the most time for the others."]
+  ],
+  "ending": [
+    [
+      "A greedy algorithm",
+      "It takes the best choice right now and never looks back. That is only safe when you can show it does not spoil a better plan, as here."
+    ]
+  ]
+}

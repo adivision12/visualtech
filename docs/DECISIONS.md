@@ -1,0 +1,118 @@
+# Decisions
+
+One entry per decision, newest first. Read this before changing how something works, and add an
+entry when a choice would be hard to guess from the code. Copy this format:
+
+    ## YYYY-MM-DD: Title
+
+    - **Decision:** what we chose
+    - **Why:** the reason
+    - **Alternatives:** what we rejected, and why
+
+## 2027-01-01: DSA lessons are split into content and programs
+
+- **Decision:** texts, costs and examples are in `content/dsa`, and the code of all four languages is in
+  `content/code`. `features` keeps the programs that record the steps, with the texts of each step.
+- **Why:** content can change without touching a program, and all lessons now have the same form. It can
+  move to a database or an admin page later by changing one loader, `lib/dsa-content.ts`.
+- **Alternatives:** moving the step texts too. They depend on the learner's numbers ("9 > 4, new max"), so
+  they would need a small language of their own inside the files, which is harder to read and to check.
+
+## 2027-01-01: Four languages, one animation
+
+- **Decision:** DSA lessons show JavaScript, Python, Java and C++. The other three are files in `content/code`,
+  with marks that link their lines to the JavaScript lines. The choice is saved in the browser.
+- **Why:** learners come with different languages. Real files can be run, so `npm run test:code` compares
+  every answer with the JavaScript one.
+- **Alternatives:** translating automatically, which gives unnatural code. An animation per language, which
+  would be four times the work. Six languages at once: C# and Go can follow when someone asks for them.
+
+## 2027-01-01: The editor waits
+
+- **Decision:** "Your code" stops after step 2 of phase 1. Languages for the shown code come first.
+- **Why:** every learner reads the code, but fewer will write their own.
+- **To continue:** [the plan](your-code-plan.md) lists what is missing, also for Java and C++.
+
+## 2027-01-01: Learner code is recorded by rewriting it
+
+- **Decision:** `acorn` reads the code, we add a call before each statement, and the browser runs the result.
+- **Why:** it is the real JavaScript of the browser, so the answer is always the one the code really gives.
+- **Alternatives:** our own interpreter, which would be slower and would miss parts of the language.
+- **Rule for the texts:** they state what happened, never why. We cannot know what a learner meant.
+
+## 2027-01-01: No database yet
+
+- **Decision:** lessons are files in the project, and finished lessons are saved in the browser.
+- **Why:** nobody creates data on our side. Files are fast, free and easy to test.
+- **Alternatives:** a database. Add one when users create data: accounts, progress on several
+  devices, saved solutions, or an admin page for other authors. Lessons can stay files even then.
+
+## 2027-01-01: DSA animations stay in code
+
+- **Decision:** `features/trace/lessons` stays TypeScript.
+- **Why:** each animation is a program. It also runs on the learner's own input, and a test compares
+  it with the code shown on the page.
+- **Alternatives:** storing finished steps as data. That would break "Try it yourself". The texts
+  around the animation are data, see below.
+
+## 2027-01-01: System design lessons are data files
+
+- **Decision:** one JSON file per lesson in `content/system-design`. `features/system` only draws them.
+- **Why:** these lessons were already pure data. Now a text can be changed without touching code.
+- **Alternatives:** TypeScript files, which mix writing and programming. Markdown, which does not
+  suit steps with messages and states. A checking library such as Zod, because our own check is
+  short and needs no new package.
+- **Cost:** TypeScript cannot check JSON. `features/system/check-lesson.ts` does it instead, and a
+  mistake stops the build with the exact place.
+
+## 2026-12-29: "Your code" runs in the browser, JavaScript first
+
+- **Decision:** learners' code will run in their own browser. Start with 3 array lessons.
+- **Why:** no server to pay for or protect. See [the plan](your-code-plan.md).
+- **Alternatives:** running code on a server, which needs strong protection. It may be needed for
+  languages other than JavaScript and Python.
+
+## 2026-12-29: Case studies grow one problem at a time
+
+- **Decision:** a case study starts small, and a part is added when something goes wrong.
+- **Why:** learners see why each part exists. At most 9 parts, so it stays readable on a phone.
+- **Alternatives:** showing the finished design at once, which is hard to follow.
+
+## 2026-12-28: Lively pictures instead of plain boxes
+
+- **Decision:** all lessons share one animated stage with arrows and moving blocks.
+- **Why:** the first version, with still boxes, was too simple to explain anything.
+- **Alternatives:** a drawing per lesson, which would be too much work to keep consistent.
+
+## 2026-12-28: No login, progress in the browser
+
+- **Decision:** finished lessons are saved in the browser.
+- **Why:** anyone can start at once, and we store nothing about them.
+- **Alternatives:** accounts, which need a database. Progress does not follow a learner to another device.
+
+## 2026-12-28: A lesson explains first, trying comes second
+
+- **Decision:** a lesson opens on the algorithm, then "Understand visually" plays by itself, then
+  "Try it yourself".
+- **Why:** learners want to understand before they do something.
+- **Alternatives:** starting with input fields, which asked for work too early.
+
+## 2026-12-28: TypeScript
+
+- **Decision:** TypeScript in strict mode.
+- **Why:** many lessons share the same formats, and mistakes show up before the page runs.
+- **Alternatives:** JavaScript, which is quicker to start with but finds these mistakes later.
+
+## 2027-01-01: Git, GitHub and Vercel
+
+- **Decision:** the project uses Git. The code goes to GitHub and the site to Vercel's free plan.
+- **Why:** hosting updates by itself on every push, and a resume needs a link to the code. Vercel makes Next.js,
+  so nothing has to be adapted.
+- **Alternatives:** Cloudflare, also free and without the non-commercial rule, but it needs an adapter.
+- **Replaces:** "No Git for now" from 2026-12-28.
+
+## 2027-01-01: Feedback through GitHub issues
+
+- **Decision:** the feedback link opens a GitHub issue that is already filled in.
+- **Why:** no server, no database and no spam filter.
+- **Cost:** visitors need a GitHub account. `FEEDBACK_URL` can point to a form instead.

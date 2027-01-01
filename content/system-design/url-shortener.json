@@ -1,0 +1,215 @@
+{
+  "parts": {
+    "user": { "label": "User", "at": [0, 0] },
+    "balancer": { "label": "Balancer", "at": [0, 1] },
+    "one": { "label": "Server 1", "at": [1, 0] },
+    "counter": { "label": "Counter", "at": [1, 1] },
+    "two": { "label": "Server 2", "at": [1, 2] },
+    "cache": { "label": "Cache", "at": [2, 0] },
+    "db": { "label": "Database", "at": [2, 1] },
+    "queue": { "label": "Click queue", "at": [2, 2] }
+  },
+  "links": [
+    ["user", "one"],
+    ["user", "balancer"],
+    ["balancer", "one"],
+    ["balancer", "two"],
+    ["one", "cache"],
+    ["two", "cache"],
+    ["one", "db"],
+    ["two", "db"],
+    ["counter", "one"],
+    ["counter", "two"],
+    ["one", "queue"],
+    ["two", "queue"]
+  ],
+  "ideas": [
+    "Two jobs: save a long link under a short code, and turn the code back into the link.",
+    "Links are opened far more often than they are saved, so make opening fast.",
+    "The code is a number written with 62 characters: 0–9, a–z and A–Z.",
+    "Seven characters are enough for about 3.5 trillion links.",
+    "Start with one server and one database. Add a part only when a problem calls for it."
+  ],
+  "tradeoffs": [
+    [
+      "Redirect 302 or 301",
+      "With 302 the browser asks us every time, so we can count clicks. With 301 it may remember the answer. That is faster, but we miss clicks."
+    ],
+    [
+      "Counted or random codes",
+      "Counting never gives the same code twice, but people can guess the next one. Random codes are hard to guess, but you must check if they are taken."
+    ]
+  ],
+  "start": {
+    "user": { "rows": [] },
+    "one": { "load": 0.1 },
+    "two": { "load": 0.1 },
+    "db": { "rows": [] },
+    "cache": { "rows": [] },
+    "counter": { "rows": ["Next 12000"] },
+    "queue": { "queue": [] }
+  },
+  "intro": [
+    [
+      "Long links are hard to share",
+      "A shop link can have 200 characters. A short one fits in a message, on a poster or in a QR code."
+    ],
+    ["Start small", "One server and one database can do this. We add more only when something goes wrong."]
+  ],
+  "running": [
+    [
+      "Save a long link",
+      "The user sends the long link and wants a short one back.",
+      { "send": [["user", "one", "Long link"]] }
+    ],
+    [
+      "Make a short code",
+      "The server gives each link the next number. Written with 62 characters, 11157 is only 2TX.",
+      { "on": ["one"], "notes": { "one": "11157 → 2TX" } }
+    ],
+    [
+      "Store it and answer",
+      "The database keeps the code together with the long link. The user gets the short link.",
+      {
+        "send": [["one", "db", "2TX"], ["db", "one", "Saved"], ["one", "user", "sho.rt/2TX"]],
+        "state": { "db": { "rows": ["2TX: shop"] }, "user": { "rows": ["sho.rt/2TX"] } }
+      }
+    ],
+    [
+      "Someone opens the short link",
+      "The server looks up the code and answers with a redirect. The browser then opens the long link by itself.",
+      { "send": [["user", "one", "2TX?"], ["one", "db", "2TX?"], ["db", "one", "shop"], ["one", "user", "302: shop"]] }
+    ],
+    [
+      "Problem: the link goes viral",
+      "Thousands of people click. Every click asks the database the same question, and it cannot keep up.",
+      {
+        "send": [["user", "one"], ["user", "one"], ["user", "one"], ["one", "db"], ["one", "db"], ["one", "db"]],
+        "hot": ["db"],
+        "state": { "one": { "load": 0.7 } },
+        "notes": { "db": "Too many reads" }
+      }
+    ],
+    [
+      "Solution: add a cache",
+      "Keep popular links in memory. The first click fills the cache.",
+      {
+        "add": ["cache"],
+        "send": [["one", "db", "2TX?"], ["db", "one", "shop"], ["one", "cache", "shop"]],
+        "state": { "cache": { "rows": ["2TX: shop"] } },
+        "notes": { "cache": "New" }
+      }
+    ],
+    [
+      "Now most clicks skip the database",
+      "The answer is already in the cache. The database can rest.",
+      {
+        "send": [
+          ["user", "one", "2TX?"],
+          ["one", "cache", "2TX?"],
+          ["cache", "one", "shop"],
+          ["one", "user", "302: shop"]
+        ],
+        "off": ["db"],
+        "notes": { "cache": "Hit", "db": "Resting" }
+      }
+    ],
+    [
+      "Problem: one server is not enough",
+      "Now the server itself gets too many clicks. And if it stops, every short link stops working.",
+      {
+        "send": [["user", "one"], ["user", "one"], ["user", "one"], ["user", "one"]],
+        "state": { "one": { "load": 1.3 } }
+      }
+    ],
+    [
+      "Solution: share the work",
+      "A load balancer sends each request to one of two servers. Both use the same cache and database.",
+      {
+        "add": ["balancer", "two"],
+        "unlink": [["user", "one"]],
+        "send": [["user", "balancer"], ["balancer", "one"], ["user", "balancer"], ["balancer", "two"]],
+        "state": { "one": { "load": 0.5 }, "two": { "load": 0.5 } },
+        "notes": { "balancer": "New", "two": "New" }
+      }
+    ],
+    [
+      "Problem: the same code twice",
+      "Both servers save a link at the same moment, and both use the next number. One short link would open the wrong page.",
+      {
+        "send": [["balancer", "one", "Song link"], ["balancer", "two", "Blog link"]],
+        "hot": ["one", "two"],
+        "notes": { "one": "11158 → 2TY", "two": "11158 → 2TY" }
+      }
+    ],
+    [
+      "Solution: hand out blocks of numbers",
+      "A counter gives each server its own 1,000 numbers. They never overlap, and a server only asks again when its block is used up.",
+      {
+        "add": ["counter"],
+        "send": [["counter", "one", "12000+"], ["counter", "two", "13000+"]],
+        "state": { "counter": { "rows": ["Next 14000"] } },
+        "notes": { "one": "From 12000", "two": "From 13000" }
+      }
+    ],
+    [
+      "Now every code is different",
+      "The servers can save links at the same time without asking each other.",
+      {
+        "send": [["one", "db", "37y"], ["two", "db", "3nG"]],
+        "state": { "db": { "rows": ["2TX: shop", "37y: song", "3nG: blog"] } },
+        "notes": { "one": "12000 → 37y", "two": "13000 → 3nG" }
+      }
+    ],
+    [
+      "Problem: counting clicks is slow",
+      "Owners want to know how often their link is opened. If each click is written to the database first, the visitor has to wait.",
+      {
+        "send": [["one", "db", "+1 click"], ["two", "db", "+1 click"]],
+        "hot": ["db"],
+        "notes": { "user": "Waiting", "db": "Too many writes" }
+      }
+    ],
+    [
+      "Solution: redirect now, count later",
+      "The server answers at once and leaves a note in a queue. A worker adds up the clicks later.",
+      {
+        "add": ["queue"],
+        "send": [
+          ["one", "balancer", "302: shop"],
+          ["balancer", "user", "302: shop"],
+          ["one", "queue", "Click"],
+          ["two", "queue", "Click"]
+        ],
+        "state": { "queue": { "queue": { "from": 1, "to": 12 } } },
+        "notes": { "user": "No waiting", "queue": "New" }
+      }
+    ],
+    [
+      "Test it: server 1 fails",
+      "The balancer uses server 2, and all links still work. The rest of server 1's number block is lost, but there are plenty of numbers.",
+      {
+        "send": [
+          ["user", "balancer", "2TX?"],
+          ["balancer", "two", "2TX?"],
+          ["two", "cache", "2TX?"],
+          ["cache", "two", "shop"]
+        ],
+        "down": ["one"],
+        "state": { "one": { "load": 0 }, "two": { "load": 0.9 } },
+        "notes": { "two": "Takes over" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "Every part has a reason",
+      "Too many reads: a cache. Too many requests: more servers. The same number twice: blocks. Slow extra work: a queue.",
+      { "state": { "one": { "load": 0.5 }, "two": { "load": 0.5 } } }
+    ],
+    [
+      "What would break next?",
+      "Here the cache, the counter and the database are still alone. Give each a spare copy, and split the database when the links no longer fit."
+    ]
+  ]
+}

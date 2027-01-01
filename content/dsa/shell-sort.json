@@ -1,0 +1,23 @@
+{
+  "how": [
+    "Start with a gap of half the length.",
+    "Compare numbers that are one gap apart, and move smaller ones left.",
+    "Halve the gap and do it again.",
+    "The last round uses a gap of 1, which is insertion sort on nearly sorted numbers."
+  ],
+  "costs": [
+    ["Time", "O(n²) at worst", "Usually much faster than insertion sort. It depends on the gaps."],
+    ["Extra space", "O(1)", "It moves numbers inside the same array."]
+  ],
+  "example": { "values": [9, 6, 5, 2, 1] },
+  "intro": [
+    ["Insertion sort walks slowly", "A small number at the far end moves left only one place at a time."],
+    ["Take big steps first", "Comparing numbers that are far apart sends them close to their place early."]
+  ],
+  "ending": [
+    [
+      "Big moves, then small fixes",
+      "By the time the gap is 1, few numbers are far from home, so the last round is quick."
+    ]
+  ]
+}

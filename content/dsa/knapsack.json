@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Each row allows one more item. Each column is a bag size.",
+    "Skip the item: copy the value from the row above.",
+    "Pack the item: add its value to the best value for the room that is left.",
+    "Write down the bigger one."
+  ],
+  "costs": [
+    ["Time", "O(items × capacity)", "One decision for each item and bag size."],
+    ["Extra space", "O(items × capacity)", "The table. One row is enough if you only need the value."]
+  ],
+  "example": { "items": [[2, 3], [3, 4], [4, 6]], "capacity": 6 },
+  "intro": [
+    [
+      "Which items go in the bag?",
+      "The bag holds only so many kilos. Each item can be packed once, or left behind."
+    ],
+    [
+      "Solve the small bags first",
+      "If you know the best value for every smaller bag, one more item is an easy decision."
+    ]
+  ],
+  "ending": [
+    [
+      "Two things change, so use a table",
+      "The answer depends on the items you may use and on the room you have. One goes down, the other goes across."
+    ]
+  ]
+}

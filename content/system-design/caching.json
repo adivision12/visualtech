@@ -1,0 +1,76 @@
+{
+  "parts": {
+    "app": { "label": "App", "at": [0, 1] },
+    "cache": { "label": "Cache", "at": [1, 0] },
+    "db": { "label": "Database", "at": [2, 1] }
+  },
+  "links": [["app", "cache"], ["app", "db"]],
+  "ideas": [
+    "A cache is a small, fast copy of data you read often.",
+    "Look in the cache first. If it is there, that is a hit.",
+    "On a miss, ask the database and keep a copy.",
+    "Give each copy a time limit so it does not get too old."
+  ],
+  "tradeoffs": [
+    ["Good for", "Data that is read often and changes rarely."],
+    ["Watch out", "The copy can be out of date. Decide how old is still acceptable."]
+  ],
+  "start": { "cache": { "rows": [] }, "db": { "rows": ["Price 50"] } },
+  "intro": [
+    [
+      "The same question again and again",
+      "Thousands of people open the same product page. The database does the same work each time."
+    ],
+    ["Keep it on your desk", "You do not walk to the archive for a file you use every hour."]
+  ],
+  "running": [
+    [
+      "First request: look in the cache",
+      "It is empty, so this is a miss.",
+      { "send": [["app", "cache", "Price?"]], "notes": { "cache": "Miss" } }
+    ],
+    [
+      "Ask the database",
+      "This is slower, for example 50 ms.",
+      { "send": [["app", "db", "Price?"], ["db", "app", "50"]], "notes": { "db": "50 ms" } }
+    ],
+    [
+      "Keep a copy",
+      "Store the answer in the cache with a time limit.",
+      {
+        "send": [["app", "cache", "50"]],
+        "state": { "cache": { "rows": ["Price 50"] } },
+        "notes": { "cache": "Copy kept" }
+      }
+    ],
+    [
+      "Second request: a hit",
+      "The answer comes from memory, for example in 1 ms. The database can rest.",
+      { "send": [["app", "cache", "Price?"], ["cache", "app", "50"]], "off": ["db"], "notes": { "cache": "Hit, 1 ms" } }
+    ],
+    [
+      "The price changes",
+      "The database is right, but the cache still has the old price.",
+      {
+        "on": ["db"],
+        "state": { "cache": { "rows": [{ "old": "Price 50" }] }, "db": { "rows": ["Price 60"] } },
+        "notes": { "cache": "Out of date" }
+      }
+    ],
+    [
+      "The copy expires",
+      "The next request is a miss, and the new price is loaded.",
+      {
+        "send": [["app", "db", "Price?"], ["db", "app", "60"], ["app", "cache", "60"]],
+        "state": { "cache": { "rows": ["Price 60"] } },
+        "notes": { "cache": "Fresh again" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "Is a little old all right?",
+      "For a like counter, yes. For a bank balance, no. That question decides what you may cache."
+    ]
+  ]
+}

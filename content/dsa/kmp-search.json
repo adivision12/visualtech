@@ -1,0 +1,29 @@
+{
+  "how": [
+    "For each place in the pattern, work out how much of its start repeats there. These are the jumps.",
+    "Read the text once and count how many letters match so far.",
+    "On a mismatch, use the jump to keep the part that still fits.",
+    "When the whole pattern matches, return where it began."
+  ],
+  "costs": [
+    ["Time", "O(n + m)", "The text is never read backwards."],
+    ["Extra space", "O(m)", "One jump for each letter of the pattern."]
+  ],
+  "example": { "text": "ababac", "pattern": "abac" },
+  "intro": [
+    [
+      "Find a word in a text",
+      "The simple way starts over after every mismatch and reads the same letters again."
+    ],
+    [
+      "Do not forget what matched",
+      "After matching aba and then failing, we already know the last a. It can be the first letter of the next try."
+    ]
+  ],
+  "ending": [
+    [
+      "Learn from the mismatch",
+      "Knuth, Morris and Pratt saw that the pattern itself tells you how far to fall back."
+    ]
+  ]
+}

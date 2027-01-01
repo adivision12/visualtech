@@ -1,0 +1,71 @@
+{
+  "parts": {
+    "app": { "label": "App", "at": [0, 1] },
+    "router": { "label": "Router", "at": [1, 1] },
+    "a": { "label": "Shard A", "at": [2, 0] },
+    "b": { "label": "Shard B", "at": [2, 1] },
+    "c": { "label": "Shard C", "at": [2, 2] }
+  },
+  "links": [["app", "router"], ["router", "a"], ["router", "b"], ["router", "c"]],
+  "ideas": [
+    "Replication copies all data. Sharding splits it.",
+    "A shard key, such as the user id, decides where a row lives.",
+    "Each shard holds only its part, so both storage and writes are shared.",
+    "Choose a key that spreads the load evenly."
+  ],
+  "tradeoffs": [
+    ["Good for", "Data or writes that no longer fit on one machine."],
+    ["Watch out", "Questions across shards are slow, and changing the key later is painful. Try simpler options first."]
+  ],
+  "start": {
+    "a": { "rows": ["User 3", "User 9"] },
+    "b": { "rows": ["User 4", "User 7"] },
+    "c": { "rows": ["User 5", "User 8"] }
+  },
+  "intro": [
+    ["The data no longer fits", "Replicas do not help here, because each one holds everything."],
+    ["Split the phone book", "One volume for A to H, the next for I to P, and so on."]
+  ],
+  "running": [
+    ["Find user 7", "The app does not know which machine has it.", { "send": [["app", "router", "User 7?"]] }],
+    [
+      "Use the shard key",
+      "7 divided by 3 leaves 1, so this user lives on shard B.",
+      {
+        "send": [["router", "b", "User 7?"], ["b", "router", "Found"]],
+        "notes": { "router": "7 % 3 = 1", "b": "Lives here" }
+      }
+    ],
+    [
+      "User 9 is elsewhere",
+      "9 divided by 3 leaves 0, so this one is on shard A.",
+      {
+        "send": [["router", "a", "User 9?"], ["a", "router", "Found"]],
+        "notes": { "router": "9 % 3 = 0", "a": "Lives here" }
+      }
+    ],
+    [
+      "Count all users",
+      "Every shard must be asked, and the answers added up.",
+      {
+        "send": [["router", "a", "Count"], ["router", "b", "Count"], ["router", "c", "Count"]],
+        "notes": { "router": "2 + 2 + 2 = 6", "a": "2", "b": "2", "c": "2" }
+      }
+    ],
+    [
+      "One shard is too hot",
+      "A very popular account can overload its shard while the others rest.",
+      {
+        "send": [["router", "b"], ["router", "b"], ["router", "b"], ["router", "b"]],
+        "hot": ["b"],
+        "notes": { "a": "Calm", "b": "Overloaded", "c": "Calm" }
+      }
+    ]
+  ],
+  "ending": [
+    [
+      "What if we add a fourth shard?",
+      "With % 4 instead of % 3, most users would have to move. The next lesson solves this."
+    ]
+  ]
+}

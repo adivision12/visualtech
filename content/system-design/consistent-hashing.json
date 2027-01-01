@@ -1,0 +1,68 @@
+{
+  "parts": {
+    "a": { "label": "Server A", "at": [1, 0] },
+    "b": { "label": "Server B", "at": [2, 1] },
+    "c": { "label": "Server C", "at": [1, 2] },
+    "d": { "label": "Server D", "at": [0, 1] }
+  },
+  "links": [["a", "b"], ["b", "c"], ["c", "d"], ["d", "a"]],
+  "ring": true,
+  "ideas": [
+    "Place servers on a circle, using a hash of their name.",
+    "Place each key on the same circle.",
+    "A key belongs to the next server clockwise.",
+    "Adding or removing a server only affects its neighbour's keys."
+  ],
+  "tradeoffs": [
+    ["Good for", "Caches and databases where machines come and go."],
+    ["Watch out", "A few servers may get uneven parts. Giving each one many places on the circle evens it out."]
+  ],
+  "start": { "a": { "rows": [] }, "b": { "rows": [] }, "c": { "rows": [] }, "d": { "rows": [] } },
+  "intro": [
+    ["Adding a server moves everything", "With key % 3, changing to key % 4 sends most keys to a different server."],
+    [
+      "Put them on a circle",
+      "Picture a clock. Each server stands at some hour, and each key walks clockwise to the next server."
+    ]
+  ],
+  "running": [
+    ["Three servers on the circle", "Server D is not here yet.", { "on": ["a", "b", "c"], "off": ["d"] }],
+    [
+      "A key between A and B",
+      "It walks clockwise and lands on B.",
+      { "send": [["a", "b", "Key 1"]], "off": ["d"], "state": { "b": { "rows": ["Key 1"] } } }
+    ],
+    [
+      "Keys between C and A",
+      "They pass the empty place and land on A.",
+      {
+        "send": [["d", "a", "Key 3"], ["c", "d", "Key 2"], ["d", "a", "Key 2"]],
+        "on": ["a"],
+        "off": ["d"],
+        "state": { "a": { "rows": ["Key 2", "Key 3"] } }
+      }
+    ],
+    [
+      "Add server D",
+      "It stands between C and A and takes over only the keys that now reach it first.",
+      {
+        "send": [["c", "d", "Key 2"]],
+        "state": { "a": { "rows": ["Key 3"] }, "d": { "rows": ["Key 2"] } },
+        "notes": { "d": "New" }
+      }
+    ],
+    [
+      "The others notice nothing",
+      "B and C keep all their keys.",
+      { "on": ["b", "c"], "notes": { "b": "Unchanged", "c": "Unchanged" } }
+    ],
+    [
+      "Server B fails",
+      "Its key walks on to C. No other key moves.",
+      { "send": [["b", "c", "Key 1"]], "down": ["b"], "state": { "b": { "rows": [] }, "c": { "rows": ["Key 1"] } } }
+    ]
+  ],
+  "ending": [
+    ["Small changes stay small", "With n servers, adding one moves only about 1 in n + 1 keys, not nearly all of them."]
+  ]
+}

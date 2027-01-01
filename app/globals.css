@@ -1,0 +1,405 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  --canvas: #f2f7f4;
+  --surface: #ffffff;
+  --ink: #0b2b2a;
+  --muted: #4a6562;
+  --line: #c9dad4;
+  --accent: #0a7467;
+  --soft: #dcece6;
+  --error: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #061b1b;
+    --surface: #0c2928;
+    --ink: #e8f5f0;
+    --muted: #9dbab3;
+    --line: #284946;
+    --accent: #74dcc6;
+    --soft: #143a38;
+    --error: #ff9d94;
+  }
+}
+
+/* The stage is dark in both themes, so its colours never change. */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-soft: var(--soft);
+  --color-error: var(--error);
+
+  --color-stage: #0f3d3c;
+  --color-stage-deep: #0a2f2f;
+  --color-stage-line: #4f8a83;
+  --color-stage-muted: #a5c9c1;
+  --color-stage-ink: #f4fbf8;
+  --color-on-piece: #0b2b2a;
+  --color-idle: #dceee8;
+  --color-active: #ffb62e;
+  --color-done: #5fdda2;
+  --color-pointer: #8ccbff;
+  --color-water: #43aef5;
+  --color-fail: #ff9384;
+  --color-fail-deep: #5e1a15;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-gabarito);
+
+  /* Goes a little past the end and settles, like a pushed wooden block. */
+  --ease-spring: linear(0, 0.18 7%, 0.62 20%, 0.92 32%, 1.05 43%, 1.075 52%, 1.04 66%, 1.005 82%, 1);
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Keeps the page still while a dialog is open over it. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(4 24 24 / 0.6);
+}
+
+@layer components {
+  .stage-floor {
+    color: var(--color-stage-ink);
+    background: radial-gradient(circle, rgb(165 201 193 / 0.16) 1.5px, transparent 1.6px) 0 0 / 22px 22px
+      var(--color-stage);
+
+    :focus-visible {
+      outline-color: var(--color-active);
+    }
+  }
+
+  /* A value as a thing you could pick up: a flat face on a thicker edge. */
+  .piece {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 4px 0 var(--edge);
+    transition:
+      background-color 300ms,
+      color 300ms,
+      box-shadow 300ms;
+  }
+  .bar {
+    align-items: end;
+    padding-bottom: 0.3rem;
+  }
+  .piece-idle {
+    --edge: #96bdb3;
+    background: var(--color-idle);
+    color: var(--color-on-piece);
+  }
+  .piece-active {
+    --edge: #c47f06;
+    background: var(--color-active);
+    color: var(--color-on-piece);
+  }
+  .piece-done {
+    --edge: #279a65;
+    background: var(--color-done);
+    color: var(--color-on-piece);
+  }
+  .piece-source {
+    --edge: #4a86b8;
+    background: var(--color-pointer);
+    color: var(--color-on-piece);
+  }
+  .piece-out {
+    --edge: transparent;
+    background: #1a4b49;
+    color: var(--color-stage-muted);
+  }
+
+  .piece-water {
+    --edge: #1d5f8d;
+    background: #2b7fb8;
+    color: #cfe9fb;
+  }
+  .piece-hot {
+    --edge: #b04a3c;
+    background: var(--color-fail);
+    color: var(--color-on-piece);
+  }
+  .piece-down {
+    --edge: #35100d;
+    background: var(--color-fail-deep);
+    color: #ffd8d2;
+  }
+
+  /* Parts of a system change when the message reaches them, not before. */
+  .late {
+    transition-delay: var(--late, 0ms);
+  }
+
+  .button {
+    display: inline-flex;
+    height: 3rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    padding-inline: 1.4rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 2px solid var(--line);
+
+    &:hover {
+      background: var(--soft);
+    }
+  }
+  /* The main button of a page sits on an edge like the blocks and can be pressed. */
+  .button-main {
+    border-color: transparent;
+    background: var(--color-active);
+    color: var(--color-on-piece);
+    box-shadow: 0 4px 0 #c47f06;
+
+    &:hover {
+      background: #ffc557;
+    }
+    &:active {
+      box-shadow: 0 1px 0 #c47f06;
+      translate: 0 3px;
+    }
+  }
+
+  .arrow {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .draw {
+      stroke-dasharray: 1;
+      animation: draw 450ms ease-out both;
+    }
+    .draw-late {
+      animation-delay: 250ms;
+    }
+    .trail {
+      animation:
+        draw 450ms ease-out both,
+        vanish 500ms 1500ms ease-in both;
+    }
+    .pop {
+      animation: pop 350ms var(--ease-spring) both;
+    }
+    .hop {
+      animation: hop 600ms ease-in-out;
+    }
+    .fly {
+      animation: fly 650ms 150ms var(--ease-spring) both;
+    }
+    .leave {
+      animation: leave 400ms ease-in both;
+    }
+    .fill-up {
+      transform-origin: bottom;
+      animation: fill-up 600ms 200ms ease-out both;
+    }
+    .flow {
+      stroke-dasharray: 7 9;
+      animation: flow 700ms linear 6;
+    }
+    .travel {
+      animation:
+        travel 1000ms var(--leave) ease-in-out both,
+        deliver 1000ms var(--leave) linear both;
+    }
+    .travel-lost {
+      animation:
+        travel 700ms var(--leave) ease-out both,
+        pop 200ms var(--leave) both;
+    }
+    /* Transitions, because an animation would run again each time --late changes. */
+    .arrive {
+      transition:
+        scale 350ms var(--late, 0ms) var(--ease-spring),
+        opacity 200ms var(--late, 0ms);
+
+      @starting-style {
+        scale: 0.8;
+        opacity: 0;
+      }
+    }
+    .read {
+      transition: opacity 200ms calc(var(--late, 0ms) + var(--order) * 110ms);
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+    .shake {
+      animation: shake 450ms var(--late, 0ms) linear;
+    }
+    .work {
+      animation: turn 1200ms linear 4;
+    }
+    .machine {
+      transition: scale 500ms var(--ease-spring);
+    }
+    .meter,
+    .token,
+    .job,
+    .lever {
+      transition:
+        scale 500ms var(--late, 0ms) ease-out,
+        translate 500ms var(--late, 0ms) ease-in-out,
+        rotate 400ms var(--late, 0ms) var(--ease-spring),
+        background-color 300ms var(--late, 0ms);
+    }
+    /* Small pictures of lessons do not move. */
+    .still * {
+      animation: none;
+      transition: none;
+    }
+  }
+  .still .travel {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .trail,
+    .leave,
+    .travel {
+      display: none;
+    }
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    marker-end: none;
+  }
+}
+@keyframes vanish {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    scale: 0.85;
+    opacity: 0;
+  }
+}
+@keyframes hop {
+  50% {
+    translate: 0 var(--hop);
+  }
+}
+@keyframes fly {
+  from {
+    translate: var(--fly-x) var(--fly-y);
+  }
+}
+@keyframes fall {
+  from {
+    translate: 0 -5rem;
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    translate: 0 4rem;
+  }
+}
+@keyframes enter-right {
+  from {
+    translate: 5rem 0;
+    opacity: 0;
+  }
+}
+@keyframes exit-left {
+  from {
+    translate: 4rem 0;
+  }
+}
+@keyframes leave {
+  to {
+    translate: 0 -1.5rem;
+    opacity: 0;
+  }
+}
+@keyframes fill-up {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+/* A message moves along its line from one part of a system to another. */
+@keyframes travel {
+  from {
+    offset-distance: 0%;
+  }
+}
+/* It comes out of the first part and goes into the second. */
+@keyframes deliver {
+  0% {
+    scale: 0.4;
+    opacity: 0;
+  }
+  15%,
+  82% {
+    scale: 1;
+    opacity: 1;
+  }
+  100% {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    translate: -4px 0;
+  }
+  40%,
+  80% {
+    translate: 4px 0;
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}

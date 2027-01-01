@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Drive from the first station and track the fuel in the tank.",
+    "If the tank goes below 0, none of the stations so far can be the start.",
+    "Try again from the next station with an empty tank.",
+    "If the total fuel is not negative, the last try works."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Trying every start would be O(n²)."],
+    ["Extra space", "O(1)", "Three numbers."]
+  ],
+  "example": { "gains": [-2, -1, 3, -1, 2] },
+  "intro": [
+    [
+      "Drive around the circle",
+      "At each station you gain some fuel and use some to reach the next. Where can you start and get all the way round?"
+    ],
+    [
+      "A failure teaches a lot",
+      "If you run dry, every station you passed would have run dry too, because you arrived there with fuel to spare."
+    ]
+  ],
+  "ending": [
+    [
+      "Skip whole groups at once",
+      "One failed trip rules out many starts. That is why a single pass is enough."
+    ]
+  ]
+}

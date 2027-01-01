@@ -1,0 +1,26 @@
+{
+  "how": [
+    "Water above a wall rises to the lower of the tallest walls on each side.",
+    "Work from both ends and remember the tallest wall seen on each side.",
+    "Handle the side with the lower wall, because it decides the water level.",
+    "Add the level minus the wall's own height."
+  ],
+  "costs": [
+    ["Time", "O(n)", "Each wall is handled once."],
+    ["Extra space", "O(1)", "Two positions and two heights."]
+  ],
+  "example": { "heights": [3, 0, 2, 0, 4] },
+  "intro": [
+    ["Rain falls on these walls", "How much water stays between them? Each box is the height of one wall."],
+    [
+      "Look at one spot",
+      "Water stays above a spot only if there is a taller wall on both sides. The lower of the two sets the level."
+    ]
+  ],
+  "ending": [
+    [
+      "Why the lower side is safe",
+      "If the right wall is taller, water on the left cannot escape that way. Only the left side decides."
+    ]
+  ]
+}

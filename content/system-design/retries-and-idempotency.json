@@ -1,0 +1,67 @@
+{
+  "parts": {
+    "app": { "label": "App", "at": [0, 0] },
+    "pay": { "label": "Payments", "at": [1, 0] },
+    "keys": { "label": "Seen keys", "at": [2, 0] }
+  },
+  "links": [["app", "pay"], ["pay", "keys"]],
+  "ideas": [
+    "When no answer comes, you cannot know whether the work was done.",
+    "Trying again is natural, but it could do the work twice.",
+    "Send a unique key with the request and repeat the same key.",
+    "The server remembers keys and never does the same work twice."
+  ],
+  "tradeoffs": [
+    ["Good for", "Payments, orders and every message that may arrive twice."],
+    [
+      "Watch out",
+      "Wait longer after each failed try, and add some randomness. Otherwise retries can crush a server that is recovering."
+    ]
+  ],
+  "start": { "pay": { "rows": [] }, "keys": { "rows": [] } },
+  "intro": [
+    ["You press Pay, and nothing happens", "Did the payment go through? Is it safe to press again?"],
+    ["Like a lift button", "Press it once or five times: the lift comes once. Such an action is called idempotent."]
+  ],
+  "running": [
+    [
+      "Pay 50 with key K1",
+      "The app creates the key before the first try.",
+      { "send": [["app", "pay", "50, key K1"]], "notes": { "app": "Key K1" } }
+    ],
+    [
+      "Not seen before",
+      "The server charges 50 and remembers the key with the result.",
+      {
+        "send": [["pay", "keys", "K1"]],
+        "state": { "pay": { "rows": ["Charged 50"] }, "keys": { "rows": ["K1 paid"] } }
+      }
+    ],
+    [
+      "The answer is lost",
+      "The network fails on the way back. The app sees only silence.",
+      { "send": [["pay", "app", "Paid", "lost"]], "on": ["app"], "notes": { "app": "No answer" } }
+    ],
+    [
+      "Try again with K1",
+      "It is the same payment, so it uses the same key.",
+      { "send": [["app", "pay", "50, key K1"]], "notes": { "app": "Same key" } }
+    ],
+    [
+      "Already done",
+      "The server finds the key and does not charge again.",
+      { "send": [["pay", "keys", "K1?"], ["keys", "pay", "Paid"]], "notes": { "pay": "No new charge" } }
+    ],
+    [
+      "Same answer as before",
+      "The user has paid once, and the app finally knows it.",
+      { "send": [["pay", "app", "Paid"]], "notes": { "app": "Paid once" } }
+    ]
+  ],
+  "ending": [
+    [
+      "Expect everything twice",
+      "In systems with networks, things get lost and repeated. Make important actions safe to repeat."
+    ]
+  ]
+}

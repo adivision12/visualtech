@@ -1,0 +1,33 @@
+{
+  "description": "Each number points to the next one. Adding or removing changes a couple of arrows, but finding a position means walking from the start.",
+  "how": [
+    "Each node keeps a value and an arrow to the next node. The last one points to null.",
+    "The list itself only remembers head, the first node.",
+    "To reach a position, start at head and follow the arrows.",
+    "To insert or delete, change the arrows around that position. No other number moves."
+  ],
+  "costs": [
+    ["Reach a position", "O(n)", "You may have to walk through the whole list."],
+    ["Insert or delete once there", "O(1)", "One or two arrows change, whatever the size of the list."]
+  ],
+  "example": { "values": [3, 8, 5], "insert": [2, 7], "delete": 1 },
+  "intro": [
+    [
+      "Like a treasure hunt",
+      "Each clue only tells you where the next clue is. You cannot jump straight to the last one."
+    ],
+    ["Numbers and arrows", "3 knows where 8 is, and 8 knows where 5 is. 5 is last, so it points to null."],
+    ["What we will do", "First we insert 7 at position 2. Then we delete the number at position 1."]
+  ],
+  "ending": [
+    ["Only arrows changed", "7 joined and 8 left, but 3 and 5 stayed where they were in memory."],
+    [
+      "Changing is quick, finding is slow",
+      "An array can jump straight to any index. A linked list has to walk there."
+    ],
+    [
+      "When to use it",
+      "It suits work that adds and removes at the front, such as a queue that also remembers its last node."
+    ]
+  ]
+}

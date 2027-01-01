@@ -1,0 +1,39 @@
+{
+  "description": "Find the smallest number that is left and put it at the front. Repeat for the rest.",
+  "how": [
+    "Look through the unsorted part and remember the smallest number.",
+    "Swap it with the first unsorted number.",
+    "That place is now final, so the unsorted part gets one shorter.",
+    "Repeat until one number is left."
+  ],
+  "costs": [
+    [
+      "Time",
+      "O(n²)",
+      "1,000 numbers always need about 500,000 comparisons, even if they are already in order."
+    ],
+    ["Extra memory", "O(1)", "It moves numbers inside the same array."]
+  ],
+  "example": { "values": [5, 2, 8, 1] },
+  "tryExample": { "values": [5, 2, 8, 1, 9, 3] },
+  "intro": [
+    ["Put these in order", "Imagine picking up cards from a table, always taking the smallest one next."],
+    [
+      "Find the smallest",
+      "The smallest number here is 1. The computer has to look at every number to know that.",
+      { "active": [3] }
+    ],
+    [
+      "Give it the first place",
+      "1 swaps places with 5. Then we do the same for the numbers that are left.",
+      { "active": [0, 3] }
+    ]
+  ],
+  "ending": [
+    ["Many looks, few swaps", "It swaps at most once per round, which helps when moving things is expensive."],
+    [
+      "It never finishes early",
+      "Even a sorted array gets every comparison, because it cannot know the smallest without looking."
+    ]
+  ]
+}

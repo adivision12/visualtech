@@ -1,0 +1,23 @@
+{
+  "how": [
+    "Compare the first nodes of both lists.",
+    "Attach the smaller one to the result and move on in that list.",
+    "Repeat until one list is empty.",
+    "Attach everything that is left in the other list."
+  ],
+  "costs": [
+    ["Time", "O(n + m)", "Each node is attached once."],
+    ["Extra space", "O(1)", "Only arrows change. No node is copied."]
+  ],
+  "example": { "first": [1, 4, 6], "second": [2, 3, 7] },
+  "intro": [
+    [
+      "Two sorted lists, one result",
+      "Both lists are already in order, so the smallest number left is always at one of the two fronts."
+    ],
+    ["Like two queues at one door", "Always let in the smaller of the two people in front."]
+  ],
+  "ending": [
+    ["You have seen this before", "It is the merge step from merge sort, but without needing a second array."]
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "how": [
+    "From the right, find the first number that is smaller than the one after it.",
+    "From the right, find the first number bigger than it.",
+    "Swap the two.",
+    "Reverse everything after that place to make it as small as possible."
+  ],
+  "costs": [
+    ["Time", "O(n)", "At most a few passes over the array."],
+    ["Extra space", "O(n)", "For the reversed tail. It can also be done in place with O(1)."]
+  ],
+  "example": { "values": [1, 3, 5, 4, 2] },
+  "intro": [
+    [
+      "The next bigger order",
+      "Read the digits as one number: 13542. What is the next bigger number with the same digits?"
+    ],
+    [
+      "Change as little as possible",
+      "A change at the end makes the smallest difference. So look from the right."
+    ]
+  ],
+  "ending": [
+    [
+      "Like a counter rolling over",
+      "A small increase in one place, then everything after it goes back to its smallest order."
+    ]
+  ]
+}

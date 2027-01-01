@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Keep the items in order of use, oldest first.",
+    "On a hit, move the item to the newest end.",
+    "On a miss with a full cache, remove the oldest item.",
+    "Add the new item at the newest end."
+  ],
+  "costs": [
+    ["Time", "O(1)", "For each request. The items stay in the order they were added."],
+    ["Extra space", "O(capacity)", "It never holds more than its limit."]
+  ],
+  "example": { "capacity": 3, "requests": ["a", "b", "c", "a", "d", "b"] },
+  "intro": [
+    [
+      "Keep what you will need again",
+      "A cache is small and fast. When it is full, something has to go. But what?"
+    ],
+    [
+      "Forget the least recently used",
+      "What you used just now, you will probably need again soon. What you have not touched for long can go."
+    ]
+  ],
+  "ending": [
+    [
+      "Used almost everywhere",
+      "Browsers, databases and operating systems all rely on this rule or something close to it."
+    ]
+  ]
+}

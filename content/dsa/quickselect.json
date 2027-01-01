@@ -1,0 +1,29 @@
+{
+  "how": [
+    "Choose a pivot and partition, as in quick sort.",
+    "The pivot is now in its final place.",
+    "If that is place k, you are done.",
+    "Otherwise continue only in the side that contains place k."
+  ],
+  "costs": [
+    ["Time", "O(n) on average", "O(n²) if the pivots are always the worst ones."],
+    ["Extra space", "O(1)", "It works inside the array."]
+  ],
+  "example": { "values": [7, 2, 9, 4, 1, 5], "k": 3 },
+  "intro": [
+    [
+      "The 3rd smallest number",
+      "Sorting everything would work, but we only need one place. The rest may stay in disorder."
+    ],
+    [
+      "Half of quick sort",
+      "After a partition we know where the pivot belongs. That tells us which side to forget."
+    ]
+  ],
+  "ending": [
+    [
+      "Do only the work you need",
+      "Quick sort handles both sides. Quickselect handles one, and that brings O(n log n) down to O(n) on average."
+    ]
+  ]
+}
