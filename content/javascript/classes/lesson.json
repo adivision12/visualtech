@@ -1,0 +1,39 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "new makes an empty object, sets this to it, runs the constructor and gives the object back.",
+    "Each object has its own values.",
+    "Methods are in one shared box, the prototype. They are not copied.",
+    "A method still loses this when you take it out of its object."
+  ],
+  "uses": [
+    ["Libraries", "new Map(), new Date() and new Error() all work in this way."],
+    ["React today", "Function components need no classes, but error boundaries still do."],
+    ["Old code", "Before class, people wrote function Counter() and Counter.prototype.add. It is the same thing."]
+  ],
+  "intro": [
+    ["A plan for objects", "A class says what each object gets, and what all of them share."],
+    ["Two kinds of boxes", "Each new makes one more object. The box with the methods exists only once."]
+  ],
+  "ending": [
+    ["Own values, shared methods", "a and b count on their own, but both use the same add."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Two counters",
+      "options": ["1 11 true", "1 2 true", "1 11 false"],
+      "comments": [
+        ["Call new Counter(0)", {}],
+        ["Call new Counter(10)", { "reason": "A second new makes a second object. this is the new one." }],
+        ["Call a.add()", { "ask": { "text": "a has no add of its own. Where is it found?", "options": ["in a", "in the prototype"], "answer": "in the prototype" }, "reason": "It is in Counter.prototype, which all counters share. this is a." }],
+        ["Print 11", { "ask": { "text": "a is at 1. What does b.add() give?", "options": ["2", "11"], "answer": "11" }, "reason": "b has its own count. It was 10." }],
+        ["Print true", { "ask": { "text": "Do a and b use the same add function?", "options": ["true", "false"], "answer": "true" }, "reason": "There is only one add, so this is true." }]
+      ]
+    },
+    { "file": "without-new.js", "label": "Without new", "options": ["1", "undefined", "TypeError"] },
+    { "file": "taken-out.js", "label": "A method on its own", "options": ["1", "NaN", "TypeError"] },
+    { "file": "arrow-field.js", "label": "An arrow as a method", "options": ["1", "NaN", "TypeError"] },
+    { "file": "old-way.js", "label": "Before class", "options": ["1 11", "1 2", "TypeError"] }
+  ]
+}

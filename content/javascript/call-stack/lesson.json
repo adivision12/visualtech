@@ -1,0 +1,38 @@
+{
+  "drawing": "engine",
+  "ideas": [
+    "The call stack is a pile. The top one runs, and all others wait.",
+    "A call goes on top. When it is done, it leaves, and the one below goes on.",
+    "The code that made the call waits until the answer is there.",
+    "A function that calls itself for ever fills the pile: Maximum call stack size exceeded."
+  ],
+  "uses": [
+    ["Error messages", "The list of lines under an error is the call stack at that moment. Read it from the top."],
+    ["The debugger", "The Call Stack panel in DevTools shows this same pile."],
+    ["Recursion", "Every call waits for the one it started, so very deep recursion can fail."]
+  ],
+  "intro": [
+    ["A pile of plates", "You can only take the plate on top. Function calls work in the same way."],
+    ["Who waits for whom?", "A function that calls another one stays below it and waits."]
+  ],
+  "ending": [
+    ["Last in, first out", "shout came last and left first. Then greet could go on, and the program after it."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Two functions",
+      "options": ["Hi! Done", "Done Hi!", "Hi Done"],
+      "comments": [
+        ["Call greet(\"Hi\")", {}],
+        ["Call shout(\"Hi\")", { "ask": { "text": "greet calls shout. Where does greet go?", "options": ["It leaves", "It waits below"], "answer": "It waits below" }, "reason": "shout goes on top. greet is not done, so it waits below." }],
+        ["shout(\"Hi\") gives back \"Hi!\"", { "reason": "shout is done and leaves. greet is on top again and goes on." }],
+        ["Print Hi!", { "ask": { "text": "shout is done. Who runs now?", "options": ["greet", "the program"], "answer": "greet" }, "reason": "greet goes on with its next line." }],
+        ["Print Done", { "reason": "greet has left as well, so the program goes on." }]
+      ]
+    },
+    { "file": "recursion.js", "label": "Calls itself", "options": ["3 2 1", "1 2 3", "3 3 3"] },
+    { "file": "print-after.js", "label": "Print after the call", "options": ["3 2 1", "1 2 3", "0 1 2"] },
+    { "file": "sum.js", "label": "A sum", "options": ["3", "6", "0"] }
+  ]
+}

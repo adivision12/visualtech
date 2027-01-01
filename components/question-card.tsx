@@ -4,9 +4,15 @@ const option = "flex min-h-12 items-center justify-center rounded-xl px-1 py-1 t
 
 type QuestionOptionsProps = { question: Question; onChoose: (option: string) => void };
 
+// Three long words do not fit beside each other on a phone.
+function answers(options: string[]) {
+  const isLong = options.length > 2 && options.some((text) => text.split(" ").some((word) => word.length > 9));
+  return `grid auto-cols-fr grid-flow-col gap-2 sm:gap-3 ${isLong ? "max-sm:grid-flow-row" : ""}`;
+}
+
 export function QuestionOptions({ question: { options }, onChoose }: QuestionOptionsProps) {
   return (
-    <div role="group" aria-label="Your answer" className="mt-3 grid auto-cols-fr grid-flow-col gap-2 sm:gap-3">
+    <div role="group" aria-label="Your answer" className={`mt-3 ${answers(options)}`}>
       {options.map((text) => (
         <button key={text} type="button" onClick={() => onChoose(text)} className={`${option} bg-active text-on-piece shadow-[0_4px_0_#c47f06] hover:bg-[#ffc557] active:translate-y-0.75 active:shadow-[0_1px_0_#c47f06]`}>
           {text}
@@ -59,7 +65,7 @@ function QuestionRoom({ text, options }: Question) {
   return (
     <div aria-hidden="true" className="invisible">
       <p className="max-w-[65ch] font-semibold">{text}</p>
-      <div className="mt-3 grid auto-cols-fr grid-flow-col gap-2 pb-1 sm:gap-3">
+      <div className={`mt-3 pb-1 ${answers(options)}`}>
         {options.map((text) => (
           <span key={text} className={option}>
             {text}

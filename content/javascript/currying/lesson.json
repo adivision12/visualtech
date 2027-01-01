@@ -1,0 +1,38 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "A function can give back another function that waits for the next value.",
+    "add(10) does not add yet. It remembers the 10.",
+    "You can use the result many times. The first value stays the same.",
+    "add(2)(3) is two calls, one after the other."
+  ],
+  "uses": [
+    ["Event handlers", "const pick = (id) => () => open(id) makes one handler for each row of a list."],
+    ["Redux middleware", "store => next => action => … is three functions inside each other."],
+    ["Do not overdo it", "A normal function with two values is often easier to read."]
+  ],
+  "intro": [
+    ["One value at a time", "Instead of add(10, 1), you first give the 10, and later the 1."],
+    ["Who remembers the 10?", "Each call leaves a box behind, and the new function leads to it."]
+  ],
+  "ending": [
+    ["A closure with a job", "addTen remembered its 10 for both calls. add(2) made another box, with a 2."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "add(10)",
+      "options": ["11 15 5", "11 26 5", "11 15 15"],
+      "comments": [
+        ["Call add(10)", {}],
+        ["addTen holds a function", { "ask": { "text": "add(10) is called with one value. What does it give?", "options": ["10", "a function"], "answer": "a function" }, "reason": "It gives back a function, which remembers that a is 10." }],
+        ["Print 11", {}],
+        ["Print 15", { "ask": { "text": "addTen(5) is next. Is the 10 still there?", "options": ["Yes, so 15", "No, so 5"], "answer": "Yes, so 15" }, "reason": "a is still 10, and 10 + 5 is 15." }],
+        ["Print 5", {}]
+      ]
+    },
+    { "file": "bind.js", "label": "With bind", "options": ["11 15", "11 26", "NaN NaN"] },
+    { "file": "forgotten.js", "label": "A forgotten call", "options": ["3", "function", "undefined"] },
+    { "file": "three.js", "label": "Three values", "options": ["6", "3", "function"] }
+  ]
+}

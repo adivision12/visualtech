@@ -1,0 +1,36 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "Memory is freed when no arrow leads to an object any more.",
+    "You do not delete objects. You only let go of them.",
+    "One forgotten arrow is enough to keep an object, and everything it leads to.",
+    "Two objects that point only to each other are also gone."
+  ],
+  "uses": [
+    ["Memory leaks", "A list, a cache or a listener that is never cleaned up keeps old objects for ever."],
+    ["React effects", "Return a function that removes the listener and stops the timer."],
+    ["WeakMap", "Its keys do not count as arrows, so it does not keep them alive."]
+  ],
+  "intro": [
+    ["Who still needs it?", "JavaScript looks from the program along all arrows. What it cannot reach is thrown away."],
+    ["Watch the boxes", "A box disappears in the moment when the last arrow is gone. A real engine cleans up a little later."]
+  ],
+  "ending": [
+    ["The last arrow decides", "user = null was not enough, because the list still held the object."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Two arrows",
+      "options": ["1 end", "0 end", "TypeError"],
+      "comments": [
+        ["user is now null", { "ask": { "text": "user lets go. Is the object with Asha gone now?", "options": ["Yes", "No, list has it"], "answer": "No, list has it" }, "reason": "One arrow is gone, but list still leads to the object." }],
+        ["Print 1", {}],
+        ["list is now null", { "ask": { "text": "And now list lets go as well. What is left?", "options": ["the object", "nothing"], "answer": "nothing" }, "reason": "No arrow leads to the array or the object, so nothing is left." }]
+      ]
+    },
+    { "file": "circle.js", "label": "A circle", "options": ["Ravi end", "Asha end", "end"] },
+    { "file": "closure.js", "label": "A function keeps it", "options": ["Asha", "undefined", "TypeError"] },
+    { "file": "timer.js", "label": "A timer keeps it", "options": ["end Asha", "Asha end", "end TypeError"] }
+  ]
+}

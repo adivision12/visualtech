@@ -1,0 +1,36 @@
+{
+  "drawing": "time",
+  "ideas": [
+    "Promise.all waits for all. If one fails, it fails at once.",
+    "Promise.allSettled waits for all and never fails. It tells you how each one ended.",
+    "Promise.any takes the first one that works.",
+    "Promise.race takes the first one that ends, good or bad."
+  ],
+  "uses": [
+    ["all", "A page that needs the user and the orders. Without one of them it cannot be shown."],
+    ["allSettled", "Ten pictures are uploaded. You want to know which ones failed."],
+    ["race", "A time limit: a request against a timer of five seconds."]
+  ],
+  "intro": [
+    ["Four ways to wait for many", "They start the same work. The difference is when they are satisfied."],
+    ["Three jobs", "B fails after 100 ms. A is ready after 200 ms, and C after 300 ms."]
+  ],
+  "ending": [
+    ["all does not wait for the rest", "B failed at 100 ms, so all failed as well. A and C still ran, but nobody looked at them."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "all",
+      "options": ["A C", "no B", "A"],
+      "comments": [
+        ["fail(\"B\", 100) fails", {}],
+        ["Print no B", { "ask": { "text": "B failed, and A and C are still running. What does all do?", "options": ["It waits", "It fails now"], "answer": "It fails now" }, "reason": "all needs every result. One is missing, so it fails now, at 100 ms." }],
+        ["load(\"A\", 200) is ready", { "ask": { "text": "all has failed. Do A and C stop?", "options": ["Yes", "No, both go on"], "answer": "No, both go on" }, "reason": "No, both go on. A promise cannot be stopped from outside." }]
+      ]
+    },
+    { "file": "all-settled.js", "label": "allSettled", "options": ["3", "2", "no B"] },
+    { "file": "any.js", "label": "any", "options": ["A", "C", "no B"] },
+    { "file": "race.js", "label": "race", "options": ["A", "C", "no B"] }
+  ]
+}

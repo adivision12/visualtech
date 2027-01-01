@@ -13,6 +13,7 @@ export const generateStaticParams = lessonParams;
 
 const seeIt: Record<string, string> = {
   dsa: "See it step by step, with code in JavaScript, Python, Java and C++.",
+  javascript: "Predict what it prints, then see why, step by step.",
   "system-design": "See it step by step in a moving picture.",
 };
 

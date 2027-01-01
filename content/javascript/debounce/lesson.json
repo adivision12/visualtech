@@ -1,0 +1,38 @@
+{
+  "drawing": "time",
+  "ideas": [
+    "Debounce waits until nothing has happened for a while. Then it runs once.",
+    "Each new call stops the old timer and starts a new one.",
+    "Only the last call gets through, with the last value.",
+    "The price is a short delay after the last call."
+  ],
+  "uses": [
+    ["Search boxes", "Send the request when the person stops typing, not for every letter."],
+    ["Saving a draft", "Save when nobody has typed for a second."],
+    ["Resizing the window", "Work out the layout once, when the size is final."]
+  ],
+  "intro": [
+    ["Like a lift door", "Each time somebody walks in, the door waits again. It closes when nobody comes any more."],
+    ["How to read the picture", "Time goes from left to right. Blue: a key is pressed. Each bar is one timer."]
+  ],
+  "ending": [
+    ["Three keys, one search", "Two timers were stopped before their end. Only the last one could finish."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Typing fast",
+      "options": ["r re red", "r", "red"],
+      "comments": [
+        ["0 ms: search(\"r\")", { "reason": "The first key. Somebody starts to type." }],
+        ["100 ms: search(\"re\")", { "reason": "The second key comes before the 200 ms are over." }],
+        ["The old timer is stopped", { "ask": { "text": "The first timer still runs. What happens to it?", "options": ["It goes on", "It is stopped"], "answer": "It is stopped" } }],
+        ["150 ms: search(\"red\")", { "reason": "The third key. The same game again." }],
+        ["Print red", { "ask": { "text": "Nobody types any more. What is searched?", "options": ["r re red", "red"], "answer": "red" }, "reason": "Only the last timer came to its end, so only red is searched." }]
+      ]
+    },
+    { "file": "slow.js", "label": "A pause in between", "options": ["re red", "red", "r re red"] },
+    { "file": "short.js", "label": "Wait only 50 ms", "options": ["re red", "red", "r re red"] },
+    { "file": "without.js", "label": "Without debounce", "options": ["re red", "red", "r re red"] }
+  ]
+}

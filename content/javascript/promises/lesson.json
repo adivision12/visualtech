@@ -1,0 +1,37 @@
+{
+  "drawing": "engine",
+  "ideas": [
+    "A promise stands for a value that comes later. It is waiting, done or failed.",
+    "then says what to do with the value. It never runs at once.",
+    "then gives back a new promise, so you can write a chain.",
+    "What one then returns is the value of the next."
+  ],
+  "uses": [
+    ["fetch", "fetch(url).then((response) => response.json()) is a chain of two promises."],
+    ["No nesting", "Before promises, each step was inside the one before. A chain stays flat."],
+    ["A forgotten return", "Without return, the next then gets undefined and does not wait."]
+  ],
+  "intro": [
+    ["A ticket for a pizza", "You do not get the pizza yet, but a number. With it, you get the pizza when it is ready."],
+    ["Where the functions wait", "A then first waits for its promise. After that it stands in the promise queue."]
+  ],
+  "ending": [
+    ["A chain runs one after the other", "The second then had to wait for the first, and the program waited for nobody."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "A chain",
+      "options": ["go tea!", "tea! go", "go tea"],
+      "comments": [
+        ["x + \"!\" has to wait for order", {}],
+        ["Print go", { "ask": { "text": "The tea takes 300 ms. Does the program wait for it?", "options": ["Yes", "No, go is next"], "answer": "No, go is next" }, "reason": "Nobody waits here. This is a normal call, so go prints now." }],
+        ["x + \"!\" joins the promise queue", {}],
+        ["Print tea!", { "ask": { "text": "The first then returned x + \"!\". What does the second one get?", "options": ["tea", "tea!"], "answer": "tea!" }, "reason": "What one then returns is the value of the next, so x is tea!" }]
+      ]
+    },
+    { "file": "runs-now.js", "label": "Inside new Promise", "options": ["A B C", "B A C", "B C A"] },
+    { "file": "only-once.js", "label": "done twice", "options": ["1", "2", "1 2"] },
+    { "file": "no-return.js", "label": "A forgotten return", "options": ["tea!", "tea", "undefined"] }
+  ]
+}

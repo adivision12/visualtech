@@ -1,0 +1,36 @@
+{
+  "drawing": "engine",
+  "ideas": [
+    "JavaScript does one thing at a time. What runs now is on the call stack.",
+    "Timers and promises wait outside. Their functions come back through a queue.",
+    "The event loop takes from a queue only when the call stack is empty.",
+    "The promise queue is emptied first. Then one task may run."
+  ],
+  "uses": [
+    ["setTimeout with 0", "It means: after the current work. It never means: now."],
+    ["A page that freezes", "A long loop keeps the call stack busy, so clicks have to wait in the queue."],
+    ["In interviews", "You get a program like this one and say what it prints, in order."]
+  ],
+  "intro": [
+    ["One cook in the kitchen", "JavaScript has one call stack, so it does one thing at a time. Everything else has to wait."],
+    ["Two waiting lines", "Promises and timers wait in different queues. The event loop decides who is next."]
+  ],
+  "ending": [
+    ["First the program, then promises, then timers", "That is why C comes before B, although the timer had 0 ms and was started first."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Timer and promise",
+      "options": ["A B C D", "A D B C", "A D C B"],
+      "comments": [
+        ["The timer takes B", { "ask": { "text": "The timer is set to 0 ms. Does B print now?", "options": ["Yes, now", "No, later"], "answer": "No, later" } }],
+        ["Print D", { "ask": { "text": "B and C wait in their queues. What prints next?", "options": ["B", "C", "D"], "answer": "D" } }],
+        ["Print C", { "ask": { "text": "The call stack is empty. Who goes first?", "options": ["B, the timer", "C, the promise"], "answer": "C, the promise" } }]
+      ]
+    },
+    { "file": "one-second.js", "label": "Two timers", "options": ["A B C D", "A D B C", "A D C B"] },
+    { "file": "two-promises.js", "label": "Two promises", "options": ["A D B C", "D B C A", "D B A C"] },
+    { "file": "promise-in-timer.js", "label": "Promise in a timer", "options": ["A B C", "A C B", "C A B"] }
+  ]
+}

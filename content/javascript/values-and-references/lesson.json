@@ -1,0 +1,37 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "A number, a text or true is copied when you give it to another name.",
+    "An object is not copied. Only the arrow to it is copied.",
+    "Two names can lead to one object. A change through one name shows through the other.",
+    "A function gets its values the same way: numbers are copied, and objects are shared."
+  ],
+  "uses": [
+    ["React state", "Changing an object in place keeps the same arrow, so React sees no change and may not render."],
+    ["Function arguments", "A function that changes its argument also changes the object of the caller."],
+    ["In interviews", "\"Is JavaScript pass by value or by reference?\" It passes values, and for an object the value is the arrow."]
+  ],
+  "intro": [
+    ["Two kinds of values", "Small values are written in the name's row. Objects have a box of their own."],
+    ["How to read the arrows", "A blue arrow means: this name leads to that object. Count the arrows, not the names."]
+  ],
+  "ending": [
+    ["Values are copied, objects are shared", "b was a copy, so a stayed 5. other was the same object, so user changed too."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Number and object",
+      "options": ["5 Asha", "9 Ravi", "5 Ravi"],
+      "comments": [
+        ["b is now 9", { "reason": "b has its own value. a does not know about it." }],
+        ["other holds the same object", { "ask": { "text": "other = user. How many objects are there now?", "options": ["1 object", "2 objects"], "answer": "1 object" }, "reason": "Only the arrow is copied. There is still 1 object." }],
+        ["Print 5", { "ask": { "text": "b became 9. What is a?", "options": ["5", "9"], "answer": "5" } }],
+        ["Print Ravi", { "ask": { "text": "We changed other.name. What is user.name?", "options": ["Asha", "Ravi"], "answer": "Ravi" }, "reason": "Both arrows lead to one object, and its name is Ravi." }]
+      ]
+    },
+    { "file": "change-in-function.js", "label": "Change in a function", "options": ["Asha", "Ravi"] },
+    { "file": "replace-in-function.js", "label": "Replace in a function", "options": ["Asha", "Ravi"] },
+    { "file": "number-in-function.js", "label": "Number in a function", "options": ["1", "2"] }
+  ]
+}

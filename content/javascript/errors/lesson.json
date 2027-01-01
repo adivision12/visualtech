@@ -1,0 +1,39 @@
+{
+  "drawing": "engine",
+  "ideas": [
+    "throw stops the function at once. Nothing below it runs.",
+    "The error goes down the call stack, from caller to caller, until a catch takes it.",
+    "After the catch, the program goes on as usual.",
+    "finally always runs, with an error and without one.",
+    "try only sees errors that happen now, not errors in a timer."
+  ],
+  "uses": [
+    ["Fetching data", "fetch gives no error for a 404. Check response.ok, and throw an error yourself."],
+    ["Cleaning up", "finally is the place to hide the loading spinner."],
+    ["Do not hide errors", "An empty catch makes a bug invisible. At least log the error."]
+  ],
+  "intro": [
+    ["An error looks for help", "A thrown error leaves one function after the other, until somebody catches it."],
+    ["Three parts", "try: do this. catch: do that if it goes wrong. finally: do this in any case."]
+  ],
+  "ending": [
+    ["The line after the error never ran", "The error jumped from pay to catch. Then finally ran, as it always does."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "try and catch",
+      "options": ["paid too much end", "paid too much after end", "paid after end"],
+      "comments": [
+        ["Print paid", {}],
+        ["Throw \"too much\"", {}],
+        ["pay(500) stops", { "ask": { "text": "pay throws an error and has no catch. What does pay do?", "options": ["It goes on", "It stops"], "answer": "It stops" } }],
+        ["catch takes the error", { "ask": { "text": "Which line runs next?", "options": ["\"after\"", "the catch"], "answer": "the catch" }, "reason": "The error jumps over \"after\", straight to the catch." }],
+        ["finally runs", { "ask": { "text": "The error is caught. Does finally run as well?", "options": ["Yes, always", "No"], "answer": "Yes, always" }, "reason": "finally always runs, with an error or without one." }]
+      ]
+    },
+    { "file": "two-calls.js", "label": "Two functions deep", "options": ["A B", "A no", "no B"] },
+    { "file": "return-and-finally.js", "label": "return and finally", "options": ["A B", "B A", "A"] },
+    { "file": "in-a-timer.js", "label": "Error in a timer", "options": ["next caught", "caught next", "next Error: late"] }
+  ]
+}

@@ -1,3 +1,5 @@
+import { JsPage } from "./javascript/js-page";
+import { isJsLesson } from "./javascript/lessons";
 import { LinkedListPage } from "./linked-list/linked-list-page";
 import { BinarySearchPage } from "./searching/search-page";
 import { sortAlgorithms, type SortSlug } from "./sorting/algorithms";
@@ -14,6 +16,7 @@ type LessonContentProps = { slug: string; title: string; summary: string };
 export function LessonContent({ slug, title, summary }: LessonContentProps) {
   const system = findSystemLesson(slug);
   if (system) return <SystemPage title={title} description={summary} lesson={system} />;
+  if (isJsLesson(slug)) return <JsPage {...{ slug, title, summary }} />;
   if (isTraceLesson(slug)) return <TracePage {...{ slug, title, summary }} />;
   if (slug in sortAlgorithms) return <SortingPage slug={slug as SortSlug} {...{ title, summary }} />;
   if (slug === "stack" || slug === "queue") return <StructurePage name={slug} {...{ title, summary }} />;

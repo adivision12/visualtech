@@ -1,0 +1,36 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "class Dog extends Animal puts Animal behind Dog in the chain.",
+    "A method is first looked up in Dog, and then in Animal.",
+    "super.speak() runs the version further up, with the same this.",
+    "A constructor must call super() before it uses this."
+  ],
+  "uses": [
+    ["Your own errors", "class NotFound extends Error gives you an error type that you can recognise."],
+    ["Keep it flat", "One level is often fine. Deep chains are hard to follow, and small functions are easier."],
+    ["In interviews", "Be ready to draw the chain: rex, Dog.prototype, Animal.prototype."]
+  ],
+  "intro": [
+    ["Like the other, but different here", "A dog is an animal. It only says what is special about it."],
+    ["A longer chain", "Follow the prototype arrows from the object to the top."]
+  ],
+  "ending": [
+    ["The nearest one wins", "name was set by Animal, and speak was found in Dog, before Animal was asked."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Its own speak",
+      "options": ["Rex Woof", "Rex ...", "undefined Woof"],
+      "comments": [
+        ["Call new Dog(\"Rex\")", { "ask": { "text": "Dog has no constructor. Which one runs?", "options": ["None", "the one of Animal"], "answer": "the one of Animal" }, "reason": "Dog has none, so the one of Animal runs. this is the new dog." }],
+        ["Print Rex", {}],
+        ["Call rex.speak()", { "ask": { "text": "Both classes have speak. Which one runs?", "options": ["Dog", "Animal"], "answer": "Dog" } }]
+      ]
+    },
+    { "file": "inherited.js", "label": "No speak in Dog", "options": ["Woof", "...", "TypeError"] },
+    { "file": "super-method.js", "label": "super.speak()", "options": ["Woof", "...", "... Woof"] },
+    { "file": "super-constructor.js", "label": "super() first", "options": ["Rex 4", "undefined 4", "Rex undefined"] }
+  ]
+}

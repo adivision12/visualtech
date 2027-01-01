@@ -8,6 +8,7 @@ type LessonProps = {
   title: string;
   description: string;
   front: ReactNode; // what the lesson opens on
+  frontName?: string;
   watch: ReactNode; // the automatic explanation
   tryIt?: ReactNode; // the learner's own input, where that makes sense
 };
@@ -35,6 +36,7 @@ function LessonContent({
   title,
   description,
   front,
+  frontName,
   watch,
   tryIt,
   view,
@@ -42,7 +44,7 @@ function LessonContent({
   const path = usePathname();
   // On a phone there is only room for the short names.
   const views: { name: View; href: string; label: string; short?: string }[] = [
-    { name: "front", href: "", label: tryIt ? "Algorithm" : "Overview" },
+    { name: "front", href: "", label: frontName ?? (tryIt ? "Algorithm" : "Overview") },
     { name: "watch", href: "?view=watch", label: "Understand visually", short: "Watch" },
     ...(tryIt ? [{ name: "try" as const, href: "?view=try", label: "Try it yourself", short: "Try it" }] : []),
   ];

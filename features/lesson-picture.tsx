@@ -1,3 +1,5 @@
+import { JsPicture, pictureHeight } from "./javascript/js-picture";
+import { isJsLesson, loadJsLesson } from "./javascript/lessons";
 import { createSystemLayout, displayHeights } from "./system/layout";
 import { findSystemLesson } from "./system/lessons";
 import { createSystemStory } from "./system/system";
@@ -14,6 +16,7 @@ import { findTraceLesson, isTraceLesson } from "./trace/find-lesson";
 
 const WIDTH = 300;
 const SYSTEM_WIDTH = 400;
+const JS_WIDTH = 460;
 const CARD_SHAPE = 1.9; // width by height
 const HEIGHT = 162;
 
@@ -59,6 +62,11 @@ export function LessonPicture({ slug }: { slug: string }) {
     // Tall ones spread out, to fill the card.
     const width = Math.max(SYSTEM_WIDTH, height * CARD_SHAPE);
     picture = <SystemPicture {...system} width={width} displays={displays} step={step} />;
+  } else if (isJsLesson(slug)) {
+    const { steps, chapters } = loadJsLesson(slug).story;
+    const index = Math.floor(chapters[1].start + (chapters[2].start - chapters[1].start) * 0.5);
+    height = pictureHeight(steps, JS_WIDTH);
+    picture = <JsPicture steps={steps} index={index} width={JS_WIDTH} />;
   } else {
     const scenes = [
       {
@@ -73,7 +81,8 @@ export function LessonPicture({ slug }: { slug: string }) {
     );
   }
 
-  const scale = Math.min(system ? 0.75 : 1, HEIGHT / height);
+  const largest = system ? 0.75 : isJsLesson(slug) ? 0.62 : 1; // so the sides are not cut
+  const scale = Math.min(largest, HEIGHT / height);
   return (
     <div aria-hidden="true" className="stage-floor still flex h-44 items-center justify-center overflow-clip">
       <div className="shrink-0" style={{ transform: `scale(${scale})` }}>

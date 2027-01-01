@@ -1,6 +1,6 @@
 # Roadmap
 
-Noted 2027-01-01. Ready: 97 DSA lessons, each in JavaScript, Python, Java and C++, and 29 system design lessons. Planned in the catalog: 53.
+Noted 2027-01-01. Ready: 97 DSA lessons, each in JavaScript, Python, Java and C++, 35 JavaScript lessons and 29 system design lessons. Planned in the catalog: 53.
 
 [The product plan](PRODUCT_PLAN.md) explains the goal and each step.
 
@@ -10,7 +10,7 @@ Noted 2027-01-01. Ready: 97 DSA lessons, each in JavaScript, Python, Java and C+
    Console, feedback from 5 to 10 people, and a check in Safari and Firefox. See [going online](GOING_ONLINE.md).
 2. **Predict, then see:** a lesson pauses and asks "what happens next?". Built in
    117 lessons, with a switch to turn it off. [The plan](PREDICT_PLAN.md).
-3. **JavaScript:** event loop, closures and `this` first.
+3. **JavaScript:** 35 lessons are ready, from values and references to the event loop. [The plan](JAVASCRIPT_PLAN.md).
 4. **Paths and revision.**
 5. **React.**
 6. **AI, small and optional.**

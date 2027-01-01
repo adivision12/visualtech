@@ -1,0 +1,36 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "const fixes the arrow: the name can never lead to something else.",
+    "const does not fix the object. Its values can still change.",
+    "Object.freeze(x) fixes the values of x, but only on the first level.",
+    "Breaking one of these rules is a TypeError, and the program stops."
+  ],
+  "uses": [
+    ["Which one to use", "Write const by default, and let only when the name has to change. It tells the reader what to expect."],
+    ["Settings", "Freeze an object with settings, so that nobody changes it by accident."],
+    ["Old scripts", "Outside of modules, changing a frozen object fails without any error. That is harder to find."]
+  ],
+  "intro": [
+    ["What does const protect?", "Many people think that a const array cannot change. Let us look."],
+    ["The name and the box", "The name is on the left, and the array is a box on the right. const is only about the arrow."]
+  ],
+  "ending": [
+    ["const fixes the arrow, not the box", "push changed the array, and that is allowed. Giving marks a new array is not."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "const",
+      "options": ["2 TypeError", "3 TypeError", "3 0"],
+      "comments": [
+        ["marks is now longer", { "ask": { "text": "marks is a const. Does push(9) work?", "options": ["Yes, longer", "No, an error"], "answer": "Yes, longer" } }],
+        ["Print 3", { "reason": "The array has 3 items. const did not stop the push." }],
+        ["Uncaught TypeError", { "ask": { "text": "marks = [] comes next. What happens?", "options": ["It is empty", "TypeError"], "answer": "TypeError" } }]
+      ]
+    },
+    { "file": "let.js", "label": "let", "options": ["3 0", "3 TypeError", "2 0"] },
+    { "file": "freeze.js", "label": "Object.freeze", "options": ["Asha Ravi", "Asha TypeError"] },
+    { "file": "freeze-inside.js", "label": "Inside a frozen object", "options": ["Pune", "Delhi", "TypeError"] }
+  ]
+}

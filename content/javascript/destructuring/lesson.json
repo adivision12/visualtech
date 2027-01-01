@@ -1,0 +1,37 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "const { name } = user makes a new name with the value of user.name.",
+    "{ ...user, age: 25 } makes a new object: first all values of user, then the new age.",
+    "The last one wins. Put the change after the dots, not before.",
+    "...rest collects everything that is left."
+  ],
+  "uses": [
+    ["React props", "function Card({ title, size = \"small\" }) takes the props apart and sets a default."],
+    ["Updating state", "setUser({ ...user, age: 25 }) keeps the other values."],
+    ["Leaving something out", "const { password, ...safe } = user gives you a user without the password."]
+  ],
+  "intro": [
+    ["Take apart, put together", "The same signs do two jobs. On the left of = they take apart. On the right they build."],
+    ["Nothing is changed", "Watch the first object. It stays the same all the time."]
+  ],
+  "ending": [
+    ["The first object never changed", "name got a copy of its value, and older is a new object. user still has 24."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Take and build",
+      "options": ["Asha 24 25", "Asha 25 25", "Asha 24 24"],
+      "comments": [
+        ["older holds an object", { "ask": { "text": "{ ...user, age: 25 } has two ages. Which one stays?", "options": ["24", "25"], "answer": "25" }, "reason": "First all values of user go in, and then 25 replaces the age." }],
+        ["Print Asha", {}],
+        ["Print 24", { "ask": { "text": "And what is user.age now?", "options": ["24", "25"], "answer": "24" }, "reason": "user is another object. Nobody changed it, so it is 24." }]
+      ]
+    },
+    { "file": "order.js", "label": "Dots at the end", "options": ["24", "25"] },
+    { "file": "default.js", "label": "A default", "options": ["Asha Pune", "Asha undefined", "Asha null"] },
+    { "file": "rest.js", "label": "The rest", "options": ["Asha 24", "Asha undefined"] },
+    { "file": "swap.js", "label": "Swap two names", "options": ["1 2", "2 1", "2 2"] }
+  ]
+}

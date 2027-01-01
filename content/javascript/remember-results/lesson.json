@@ -1,0 +1,37 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "A closure can keep results, so the same work is not done twice. This is called memoizing.",
+    "The results live in the box of the outer call. Nobody else can reach them.",
+    "The key is the input. A new input means new work.",
+    "It only helps when the same input always gives the same result."
+  ],
+  "uses": [
+    ["React", "useMemo and memo do this with the last input."],
+    ["Dynamic programming", "Fibonacci with a memo is fast, because each number is worked out once."],
+    ["The price", "Saved results need memory. A cache that only grows is a leak."]
+  ],
+  "intro": [
+    ["Do it once, then remember", "Some work is slow. If the input is the same, we can give back the old answer."],
+    ["Where is the memory?", "seen is a name of the outer call. The returned function remembers that box."]
+  ],
+  "ending": [
+    ["The second call did no work", "4 was already in seen. That is why \"work\" is printed only once."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "The same number",
+      "options": ["work 16 16", "work 16 work 16", "16 16"],
+      "comments": [
+        ["square holds a function", { "ask": { "text": "remember is done. What happens to seen?", "options": ["It goes away", "It stays"], "answer": "It stays" }, "reason": "The function uses seen, so that box stays." }],
+        ["Print 16", {}],
+        ["Call square(4)", {}],
+        ["Return 16", { "ask": { "text": "square(4) again. Does \"work\" run a second time?", "options": ["Yes", "No, 16 is saved"], "answer": "No, 16 is saved" }, "reason": "seen has a 4 already, so 16 comes from there." }]
+      ]
+    },
+    { "file": "other-number.js", "label": "Another number", "options": ["work 16 25", "work 16 work 25", "16 25"] },
+    { "file": "once.js", "label": "Run only once", "options": ["hi", "hi hi", "hi undefined"] },
+    { "file": "inside.js", "label": "seen in the wrong place", "options": ["work 16 16", "work 16 work 16"] }
+  ]
+}

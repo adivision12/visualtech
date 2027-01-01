@@ -1,0 +1,37 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "With var, there is one i for the whole loop. All functions share it.",
+    "With let, each round gets its own i.",
+    "A function reads i when it runs, not when it is made.",
+    "By then the loop is over, so the shared i has its last value."
+  ],
+  "uses": [
+    ["Click handlers in a loop", "With var, every button would think that it is the last one."],
+    ["The old fix", "Before let, people wrapped the body in a function, so that each call had its own i."],
+    ["In interviews", "This is one of the most common questions: \"Why does it print 3 3 3?\""]
+  ],
+  "intro": [
+    ["Two functions, one i?", "The loop makes two functions, and both use i. The question is: the same i?"],
+    ["Watch the green arrows", "A green arrow shows which box a function remembers."]
+  ],
+  "ending": [
+    ["One box, one value", "Both functions looked at the same i, and it was 2 after the loop. Try let to see two boxes."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "var",
+      "options": ["0 1", "1 1", "2 2"],
+      "comments": [
+        ["list is now longer", { "reason": "The list holds a function. It did not run, so nobody has read i yet." }],
+        ["list is now longer", { "ask": { "text": "A second function is made. Does it get its own i?", "options": ["Yes", "No, the same i"], "answer": "No, the same i" }, "reason": "var has one i for the whole loop, so both functions lead to the same i." }],
+        ["The loop ends", { "reason": "i is 2 now, and 2 < 2 is false." }],
+        ["Print 2", { "ask": { "text": "The first function was made when i was 0. What does it give?", "options": ["0", "2"], "answer": "2" }, "reason": "It reads i now, and i is 2." }]
+      ]
+    },
+    { "file": "let.js", "label": "let", "options": ["0 1", "1 1", "2 2"] },
+    { "file": "timer-var.js", "label": "Timer with var", "options": ["0 1", "1 1", "2 2"] },
+    { "file": "timer-let.js", "label": "Timer with let", "options": ["0 1", "1 1", "2 2"] }
+  ]
+}

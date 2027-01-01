@@ -1,0 +1,36 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "Without a function, sort compares everything as text. So \"10\" comes before \"9\".",
+    "For numbers, give a function: (a, b) => a - b.",
+    "A result below 0 means: a goes first. Above 0 means: b goes first.",
+    "sort changes the array itself. toSorted makes a new one."
+  ],
+  "uses": [
+    ["Prices in a shop", "Without the function, 100 comes before 20. This bug is easy to miss with small test data."],
+    ["Sorting objects", "users.sort((a, b) => a.age - b.age) sorts by one value."],
+    ["Names", "For texts with accents, use a.localeCompare(b)."]
+  ],
+  "intro": [
+    ["Why is 10 smaller than 9?", "In a dictionary, words are compared letter by letter. sort does this with numbers as well."],
+    ["Watch the blocks", "The same array is sorted twice, in two ways."]
+  ],
+  "ending": [
+    ["Numbers need a function", "As texts, \"10\" comes before \"9\", because 1 comes before 9. a - b compares them as numbers."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Without and with",
+      "options": ["1 9 10 1 9 10", "1 10 9 1 9 10", "10 9 1 1 9 10"],
+      "comments": [
+        ["marks is now [1, 10, 9]", { "ask": { "text": "sort() without a function. What is the order?", "options": ["1, 9, 10", "1, 10, 9"], "answer": "1, 10, 9" } }],
+        ["Print 1 10 9", {}],
+        ["marks is now [1, 9, 10]", { "ask": { "text": "Now with a - b. Who is first, 9 or 10?", "options": ["9", "10"], "answer": "9" }, "reason": "9 - 10 is below 0, so 9 goes first. Now they are compared as numbers." }]
+      ]
+    },
+    { "file": "down.js", "label": "From large to small", "options": ["1 9 10", "10 9 1", "9 10 1"] },
+    { "file": "same-array.js", "label": "Two names", "options": ["1 1", "10 1", "10 10"] },
+    { "file": "new-array.js", "label": "toSorted()", "options": ["1 1", "10 1", "10 10"] }
+  ]
+}

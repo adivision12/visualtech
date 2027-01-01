@@ -1,0 +1,39 @@
+{
+  "drawing": "time",
+  "ideas": [
+    "Throttle runs at once, and then not again for a fixed time.",
+    "Calls during the pause are ignored.",
+    "Debounce waits for silence. Throttle keeps a steady rhythm.",
+    "With this version, the last call can get lost."
+  ],
+  "uses": [
+    ["Scrolling", "A scroll event comes many times in a second. Ten updates are enough."],
+    ["Buttons", "A double click must not send an order twice."],
+    ["Games", "A weapon that can fire once per second is a throttle."]
+  ],
+  "intro": [
+    ["A door with a timer", "One person goes in, and then the door stays locked for a while."],
+    ["How to read the picture", "Time goes from left to right. Blue: a click. A bar is a pause in which nothing runs."]
+  ],
+  "ending": [
+    ["Five clicks, two saves", "1 and 4 got through. 2, 3 and 5 came during a pause."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Five clicks",
+      "options": ["1 4", "5", "1 2 3 4 5"],
+      "comments": [
+        ["0 ms: save(1)", { "reason": "The first click." }],
+        ["Print 1", { "ask": { "text": "Nothing ran before. Does the first click wait?", "options": ["Yes", "No, it runs"], "answer": "No, it runs" }, "reason": "There is no pause yet, so it runs at once." }],
+        ["80 ms: save(2)", { "reason": "The second click comes soon after the first." }],
+        ["isWaiting is true", { "ask": { "text": "The pause is not over. What happens to click 2?", "options": ["It is ignored", "It waits"], "answer": "It is ignored" }, "reason": "We are in the pause, so the click is ignored." }],
+        ["280 ms: save(4)", { "reason": "The pause was over at 200 ms." }],
+        ["Print 4", { "ask": { "text": "Click 4 comes after the pause. Does it run?", "options": ["Yes, 4", "No"], "answer": "Yes, 4" }, "reason": "The pause is over, so 4 gets through." }]
+      ]
+    },
+    { "file": "debounce.js", "label": "The same with debounce", "options": ["1 4", "5", "1 2 3 4 5"] },
+    { "file": "short.js", "label": "A short pause", "options": ["1 4", "1 3 4", "1 2 3 4 5"] },
+    { "file": "without.js", "label": "Without throttle", "options": ["1 4", "5", "1 2 3 4 5"] }
+  ]
+}

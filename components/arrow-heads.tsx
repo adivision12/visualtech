@@ -3,6 +3,7 @@ const fills = {
   trail: "fill-active",
   done: "fill-done",
   ink: "fill-stage-ink",
+  pointer: "fill-pointer",
 };
 
 // The arrowheads every drawing uses, once per page. A line picks one by its id.

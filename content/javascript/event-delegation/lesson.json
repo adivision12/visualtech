@@ -1,0 +1,39 @@
+{
+  "drawing": "page",
+  "page": { "id": "list", "tag": "ul", "children": [{ "id": "tea", "tag": "li", "text": "Tea" }, { "id": "milk", "tag": "li", "text": "Milk" }] },
+  "ideas": [
+    "Put one listener on the parent, not one on each child.",
+    "Clicks on the children bubble up to it.",
+    "event.target is the element that was clicked. event.currentTarget is the one that listens.",
+    "Children that are added later work too, without any extra code."
+  ],
+  "uses": [
+    ["Long lists", "One listener for 1000 rows needs less memory and less code."],
+    ["React does it too", "React puts its listeners on the root of your app and finds out who was clicked."],
+    ["Watch out", "The target can be an icon inside the row. event.target.closest(\"li\") finds the row."]
+  ],
+  "intro": [
+    ["One doorman for the whole house", "Instead of a guard at each door, one person stands at the entrance and asks: where from?"],
+    ["The names in the program", "list is the ul, and tea and milk are its first two items."]
+  ],
+  "ending": [
+    ["One listener, any number of items", "Bread never got a listener. Its click went up to the list, like all the others."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "One listener",
+      "options": ["Milk", "Milk Bread", "Bread"],
+      "comments": [
+        ["The event is at milk", {}],
+        ["The event is at list", { "ask": { "text": "milk has no listener. Is the click lost?", "options": ["Yes", "No, it goes up"], "answer": "No, it goes up" }, "reason": "It goes up to the list, and the list listens." }],
+        ["Print Milk", { "reason": "event.target is the item that was clicked, so we get its text." }],
+        ["bread is added", {}],
+        ["Print Bread", { "ask": { "text": "Bread is new and has no listener. Does this click print something?", "options": ["Yes, Bread", "No"], "answer": "Yes, Bread" }, "reason": "The click went up to the list. Its target is Bread." }]
+      ]
+    },
+    { "file": "each-item.js", "label": "One for each item", "options": ["Milk", "Milk Bread", "Bread"] },
+    { "file": "only-items.js", "label": "Click between items", "options": ["Milk", "UL Milk", "UL LI"] },
+    { "file": "two-targets.js", "label": "target, currentTarget", "options": ["milk milk", "milk list", "list milk"] }
+  ]
+}

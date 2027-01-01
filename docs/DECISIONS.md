@@ -9,6 +9,15 @@ entry when a choice would be hard to guess from the code. Copy this format:
     - **Why:** the reason
     - **Alternatives:** what we rejected, and why
 
+## 2027-01-01: JavaScript lessons are run by our own interpreter
+
+- **Decision:** `features/javascript/run.ts` runs the small part of JavaScript that the lessons use, and records
+  each step. It runs while the site is built, so the browser only gets the steps.
+- **Why:** queues, closures and `this` are invisible to the running program, so rewriting the code, as "Your code"
+  does, cannot show them. A new lesson is now a program and some texts. Tests compare it with Node.
+- **Alternatives:** writing every step by hand, which is slow and easy to get wrong. A full interpreter from npm,
+  which is much larger and does not say what to draw.
+
 ## 2027-01-01: DSA lessons are split into content and programs
 
 - **Decision:** texts, costs and examples are in `content/dsa`, and the code of all four languages is in

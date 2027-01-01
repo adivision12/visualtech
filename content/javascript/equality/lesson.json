@@ -1,0 +1,36 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "For numbers and texts, === asks: is it the same value?",
+    "For objects, === asks: is it the same box? What is inside does not matter.",
+    "== first changes the types to make them match. === never does.",
+    "NaN is the only value that is not equal to itself."
+  ],
+  "uses": [
+    ["React", "A new object in each render is never equal to the old one, so effects and memo run again."],
+    ["Searching a list", "includes() and indexOf() use the same rule, so a look-alike object is not found."],
+    ["A safe habit", "Always write ===. The only common use of == is x == null, for null or undefined."]
+  ],
+  "intro": [
+    ["Twins are not the same person", "Two objects can look the same and still be two objects."],
+    ["Follow the arrows", "Two names are equal when their arrows end at the same box."]
+  ],
+  "ending": [
+    ["Objects are compared by their arrows", "a and b look the same but are two boxes. a and c lead to one box."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Two objects",
+      "options": ["true true true", "false true true", "false false true"],
+      "comments": [
+        ["Print false", { "ask": { "text": "a and b look the same. Is a === b?", "options": ["true", "false"], "answer": "false" }, "reason": "The arrows end at two different boxes, so the answer is false." }],
+        ["Print true", { "ask": { "text": "And a === c?", "options": ["true", "false"], "answer": "true" }, "reason": "Both arrows end at the same box." }],
+        ["Print true", { "reason": "These are two numbers, and both are 1." }]
+      ]
+    },
+    { "file": "number-and-text.js", "label": "Number and text", "options": ["true true true", "false true true", "false false true"] },
+    { "file": "arrays.js", "label": "Two arrays", "options": ["true true", "false true", "false false"] },
+    { "file": "nan.js", "label": "NaN", "options": ["true true", "false true", "false false"] }
+  ]
+}

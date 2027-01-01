@@ -1,0 +1,36 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "{ ...user } makes a new object with the same values. This is a shallow copy.",
+    "Objects inside are not copied. The copy has an arrow to the same inner object.",
+    "structuredClone(user) copies everything, also what is inside. This is a deep copy.",
+    "A shallow copy is fast and often enough, if you copy each level that you change."
+  ],
+  "uses": [
+    ["React and Redux", "To change user.home.city, copy user and copy home. The rest can be shared."],
+    ["Forms", "Edit a deep copy, so Cancel can simply throw it away."],
+    ["An old trick", "JSON.parse(JSON.stringify(x)) also copies deeply, but it loses dates, undefined and functions."]
+  ],
+  "intro": [
+    ["A copy that is not complete", "The three dots copy an object, but only its first level."],
+    ["Watch the inner box", "Each object is a box. See how many arrows lead to the box with the city."]
+  ],
+  "ending": [
+    ["Shallow: only the outer box is new", "The name was copied, so it is safe. The home was shared, so its city changed for both."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Three dots",
+      "options": ["Asha Pune", "Asha Delhi", "Ravi Delhi"],
+      "comments": [
+        ["copy holds an object", { "ask": { "text": "{ ...user } copies user. Is there a second home as well?", "options": ["Yes, 2 homes", "No, it is shared"], "answer": "No, it is shared" } }],
+        ["Print Asha", { "ask": { "text": "We changed copy.name. What is user.name?", "options": ["Asha", "Ravi"], "answer": "Asha" }, "reason": "The copy has a name of its own, so user.name is still Asha." }],
+        ["Print Delhi", { "ask": { "text": "And user.home.city?", "options": ["Pune", "Delhi"], "answer": "Delhi" }, "reason": "Both lead to one home, and its city is Delhi now." }]
+      ]
+    },
+    { "file": "no-copy.js", "label": "No copy", "options": ["Asha Pune", "Asha Delhi", "Ravi Delhi"] },
+    { "file": "deep.js", "label": "structuredClone", "options": ["Asha Pune", "Asha Delhi", "Ravi Delhi"] },
+    { "file": "both-levels.js", "label": "Dots on both levels", "options": ["Asha Pune", "Asha Delhi", "Ravi Delhi"] }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "drawing": "time",
+  "ideas": [
+    "await in front of each call means: one after the other. The times add up.",
+    "Start all calls first and then wait: they run at the same time.",
+    "With Promise.all, the total time is the time of the slowest one.",
+    "Go one by one only when a step needs the result of the step before."
+  ],
+  "uses": [
+    ["Faster pages", "Loading a user, the orders and the news together can save a second."],
+    ["await in a loop", "for (const id of ids) await load(id) is slow. Often Promise.all is what you want."],
+    ["Not too many", "With 1000 requests at once, a server says no. Then go in groups."]
+  ],
+  "intro": [
+    ["Cooking rice and dal", "You can wait for the rice and then start the dal. Or you put both on the fire."],
+    ["How to read the picture", "Time goes from left to right. Each bar is one thing that loads."]
+  ],
+  "ending": [
+    ["300 + 200 = 500", "B had to wait, although it did not need A. Together, both would be done after 300 ms."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "One by one",
+      "options": ["A B end", "B A end", "B end A"],
+      "comments": [
+        ["load(\"A\", 300) starts", {}],
+        ["Print A", {}],
+        ["load(\"B\", 200) starts", { "ask": { "text": "B takes 200 ms. When does it start?", "options": ["at 0 ms", "at 300 ms"], "answer": "at 300 ms" }, "reason": "The await held it back until 300 ms. It ends at 500 ms." }],
+        ["Print end", { "ask": { "text": "How long did it take in all?", "options": ["300 ms", "500 ms"], "answer": "500 ms" }, "reason": "300 + 200, so 500 ms." }]
+      ]
+    },
+    { "file": "together.js", "label": "Promise.all", "options": ["A B end", "B A end", "B end A"] },
+    { "file": "start-first.js", "label": "Start first, wait later", "options": ["A B end", "B A end", "B end A"] },
+    { "file": "race.js", "label": "Promise.race", "options": ["A B end", "B A end", "B end A"] }
+  ]
+}

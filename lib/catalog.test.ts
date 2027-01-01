@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { jsSlugs } from "../features/javascript/lessons.ts";
 import { systemSlugs } from "../features/system/lessons.ts";
 import { readyLessons, subjects } from "./catalog.ts";
 import { dsaSlugs } from "./dsa-content.ts";
@@ -7,7 +8,7 @@ import { dsaSlugs } from "./dsa-content.ts";
 const ready = subjects.flatMap(({ levels }) => levels.flatMap(readyLessons));
 
 test("the catalog lists exactly the lessons that have content, once each", () => {
-  assert.deepEqual(ready.map(({ slug }) => slug).toSorted(), [...systemSlugs(), ...dsaSlugs()].toSorted());
+  assert.deepEqual(ready.map(({ slug }) => slug).toSorted(), [...systemSlugs(), ...dsaSlugs(), ...jsSlugs()].toSorted());
 });
 
 test("every ready lesson says what it is about", () => {

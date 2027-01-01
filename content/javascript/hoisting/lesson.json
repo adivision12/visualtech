@@ -1,0 +1,38 @@
+{
+  "drawing": "memory",
+  "showsAll": true,
+  "ideas": [
+    "Before the first line runs, JavaScript already knows all names.",
+    "A function declaration is ready from the start, so you can call it earlier.",
+    "A var is there too, but it is undefined until its line runs.",
+    "let, const and class are there but not ready. Using them too early is a ReferenceError."
+  ],
+  "uses": [
+    ["Helpers at the bottom", "You can put the important code first and the small functions below it."],
+    ["Arrow functions", "const show = () => … is not ready before its line. Only function show() {} is."],
+    ["In interviews", "The time in which a let is not ready is called the temporal dead zone."]
+  ],
+  "intro": [
+    ["Names come first", "JavaScript reads the whole program once before it runs. It writes down every name."],
+    ["Three kinds of names", "A function is ready. A var is undefined. A let is not ready at all."]
+  ],
+  "ending": [
+    ["Known is not the same as ready", "hello was ready, a was undefined, and b could not be used yet."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "All three",
+      "options": ["1 hi 2", "undefined hi 2", "undefined hi ReferenceError"],
+      "comments": [
+        ["Print undefined", { "reason": "var a is known from the start, but the 1 comes only at line 5." }],
+        ["Call hello()", { "ask": { "text": "hello is written further down. Does this call work?", "options": ["Yes, it runs", "No, an error"], "answer": "Yes, it runs" }, "reason": "A function declaration is ready from the start, so it runs." }],
+        ["Uncaught ReferenceError", { "ask": { "text": "let b also comes later. What happens here?", "options": ["undefined", "ReferenceError"], "answer": "ReferenceError" }, "reason": "b is known, but it is not ready before its own line." }]
+      ]
+    },
+    { "file": "arrow.js", "label": "Arrow function", "options": ["hi", "TypeError", "ReferenceError"] },
+    { "file": "arrow-var.js", "label": "Arrow in a var", "options": ["hi", "TypeError", "ReferenceError"] },
+    { "file": "call-later.js", "label": "Call it later", "options": ["1", "undefined", "ReferenceError"] },
+    { "file": "inner-var.js", "label": "var in a function", "options": ["1 1", "undefined 1", "1 2"] }
+  ]
+}

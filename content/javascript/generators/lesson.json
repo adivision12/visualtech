@@ -1,0 +1,38 @@
+{
+  "drawing": "engine",
+  "ideas": [
+    "function* makes a function that can pause.",
+    "Calling it runs nothing. It gives you a generator.",
+    "next() runs it to the next yield, and then it pauses again.",
+    "It keeps its names and its place while it is paused.",
+    "for of calls next() for you until done is true."
+  ],
+  "uses": [
+    ["Large lists", "Make one value at a time, instead of a million at once."],
+    ["Redux-Saga", "Its sagas are generators, and yield tells the library what to do."],
+    ["Below await", "async functions work in nearly the same way: pause, and go on later."]
+  ],
+  "intro": [
+    ["A book with a bookmark", "You read a page, put in the bookmark, and go on tomorrow at the same place."],
+    ["Watch the Waiting box", "A paused generator leaves the call stack and waits there."]
+  ],
+  "ending": [
+    ["It only ran when somebody asked", "Each next() gave one value. In between, other code could run."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "next()",
+      "options": ["1 2 X", "1 X 2", "X 1 2"],
+      "comments": [
+        ["count() is made", { "reason": "count() is called, but none of its lines has run. It waits for next()." }],
+        ["yield 1", {}],
+        ["Print X", { "ask": { "text": "count gave 1 and paused. What runs now?", "options": ["yield 2", "the program"], "answer": "the program" }, "reason": "The program goes on, and count stays paused." }],
+        ["count() runs", { "ask": { "text": "next() again. Where does count go on?", "options": ["From the start", "After yield 1"], "answer": "After yield 1" }, "reason": "It kept its place, so it goes on after yield 1." }]
+      ]
+    },
+    { "file": "for-of.js", "label": "for of", "options": ["1 2", "1 2 undefined", "1 1"] },
+    { "file": "endless.js", "label": "A loop without end", "options": ["1 2 3", "1 1 1", "It never stops"] },
+    { "file": "done.js", "label": "After the end", "options": ["false true", "false false", "true true"] }
+  ]
+}

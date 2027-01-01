@@ -1,0 +1,35 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "this is not fixed when you write a function. It is set again at each call.",
+    "Look left of the dot: in user.hi(), this is user.",
+    "Without a dot, this is undefined.",
+    "An arrow function has no this of its own. It uses the one from outside."
+  ],
+  "uses": [
+    ["Passing a method along", "onClick={user.hi} passes only the function. The dot is lost, and so is this."],
+    ["Two ways to keep it", "Pass () => user.hi(), or user.hi.bind(user)."],
+    ["Old scripts", "All of this is strict mode, as in modules and React code. In an old script, this is window when there is no dot."]
+  ],
+  "intro": [
+    ["One function, many callers", "The same function can be called in different ways. this tells it who is calling."],
+    ["How to read the arrows", "Blue: a name points to an object or a function. Yellow: what this is during a call."]
+  ],
+  "ending": [
+    ["Look at the call, not at the function", "Both calls ran the same function. Only the dot made the difference."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "With and without a dot",
+      "options": ["Asha Asha", "Asha undefined"],
+      "comments": [
+        ["Call user.hi()", { "ask": { "text": "user.hi() is called. What is this during the call?", "options": ["user", "hi", "undefined"], "answer": "user" } }],
+        ["Call hi()", { "ask": { "text": "hi() runs the same function, without a dot. What is this now?", "options": ["user", "undefined"], "answer": "undefined" } }]
+      ]
+    },
+    { "file": "two-objects.js", "label": "Two objects", "options": ["Asha Asha", "Ravi Asha", "Ravi Ravi"] },
+    { "file": "call.js", "label": "call()", "options": ["Asha Ravi", "Ravi undefined", "Ravi Ravi"] },
+    { "file": "arrow.js", "label": "Arrow function", "options": ["Asha", "undefined"] }
+  ]
+}

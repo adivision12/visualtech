@@ -1,0 +1,38 @@
+{
+  "drawing": "page",
+  "page": { "id": "page", "tag": "main", "children": [{ "id": "card", "tag": "div", "children": [{ "id": "button", "tag": "button", "text": "Buy" }] }] },
+  "ideas": [
+    "A click on a button is also a click on everything around it.",
+    "The event starts at the element you clicked and goes up, parent by parent. This is bubbling.",
+    "stopPropagation() stops it on its way.",
+    "With true as the third argument, a listener runs earlier, on the way down."
+  ],
+  "uses": [
+    ["A button in a card", "If the whole card is a link, a click on its button also opens the card. This is bubbling."],
+    ["Closing a menu", "A listener on the document sees every click, so it can close an open menu."],
+    ["React", "onClick bubbles in the same way, through your components."]
+  ],
+  "intro": [
+    ["A bubble in water", "It starts at the bottom and goes up. A click does the same in a page."],
+    ["The names in the program", "page, card and button are the three elements. button.click() does what a real click does."]
+  ],
+  "ending": [
+    ["From the inside to the outside", "You clicked once, and three functions ran: button, card, page."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Click the button",
+      "options": ["page card button", "button card page", "button"],
+      "comments": [
+        ["Click on button", {}],
+        ["Print button", { "ask": { "text": "All three listen. Who runs first?", "options": ["page", "card", "button"], "answer": "button" }, "reason": "The event starts where you clicked, at the button." }],
+        ["The event is at card", { "ask": { "text": "The button's function is done. Where does the event go?", "options": ["It ends", "up to card"], "answer": "up to card" }, "reason": "It goes up to the parent. card listens too, so its function runs." }],
+        ["The event is at page", { "reason": "And up again. page has a listener as well." }]
+      ]
+    },
+    { "file": "click-card.js", "label": "Click the card", "options": ["card page", "button card page", "card"] },
+    { "file": "stop.js", "label": "Stop at the card", "options": ["button card page", "button card", "button"] },
+    { "file": "capture.js", "label": "On the way down", "options": ["button card page", "page button card", "page card button"] }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "Every object can have a prototype: another object behind it.",
+    "What an object does not have itself is looked up in its prototype, and then further up.",
+    "Writing never goes up. It always changes the object itself.",
+    "Only if nobody in the chain has the name, the answer is undefined."
+  ],
+  "uses": [
+    ["Array methods", "Your array has no map of its own. It finds it in Array.prototype, and all arrays share that one."],
+    ["Saving memory", "A thousand objects can share one function."],
+    ["Classes", "class is a nicer way to write this. Below it, there are still prototypes."]
+  ],
+  "intro": [
+    ["Ask the one behind you", "If an object does not know something, it asks its prototype."],
+    ["Follow the row called prototype", "Its arrow leads to the object that helps out."]
+  ],
+  "ending": [
+    ["One object, and a helper behind it", "name was in dog itself. legs and eat came from animal, and nothing was copied."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Dog and animal",
+      "options": ["Rex 4 yum", "Rex undefined yum", "Rex undefined TypeError"],
+      "comments": [
+        ["Print Rex", { "reason": "dog has a name itself, so nobody has to look further." }],
+        ["Print 4", { "ask": { "text": "dog has no legs of its own. What is dog.legs?", "options": ["undefined", "4", "an error"], "answer": "4" } }],
+        ["Call dog.eat()", { "ask": { "text": "And where is eat found?", "options": ["in dog", "in animal"], "answer": "in animal" } }]
+      ]
+    },
+    { "file": "own.js", "label": "Its own legs", "options": ["3 3", "3 4", "4 4"] },
+    { "file": "change-later.js", "label": "Change the animal", "options": ["4", "5", "undefined"] },
+    { "file": "missing.js", "label": "Nobody has it", "options": ["undefined false", "undefined true", "4 true"] }
+  ]
+}

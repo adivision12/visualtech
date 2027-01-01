@@ -1,0 +1,36 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "push, pop, sort and reverse change the array itself.",
+    "map, filter, slice and [...list] make a new array.",
+    "const same = list makes no copy. Both names lead to one array.",
+    "toSorted() and toReversed() are the new versions that do not change the old array."
+  ],
+  "uses": [
+    ["React state", "Write setList([...list, item]). With list.push(item), React sees the same array and does nothing."],
+    ["Shared data", "If you sort an array that somebody gave you, their order changes too."],
+    ["Names help", "A name such as sortedMarks promises a new array. Make sure that it is one."]
+  ],
+  "intro": [
+    ["Change it, or make a new one?", "Some array functions change the array, and some leave it alone. Mixing them up is a common bug."],
+    ["Watch the blocks", "Each array is one row of blocks. A copy is a second row."]
+  ],
+  "ending": [
+    ["One array with two names, and a copy", "push changed the array of marks and same. The copy was made before, so it stayed."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "push and a copy",
+      "options": ["3 3", "4 3", "4 4"],
+      "comments": [
+        ["copy holds an array", { "ask": { "text": "[...marks] comes next. How many arrays are there after it?", "options": ["1 array", "2 arrays"], "answer": "2 arrays" }, "reason": "The dots make a new array with the same values. Now there are 2 arrays." }],
+        ["Print 4", { "ask": { "text": "marks got a 4th item. What is same.length?", "options": ["3", "4"], "answer": "4" } }],
+        ["Print 3", { "ask": { "text": "And copy.length?", "options": ["3", "4"], "answer": "3" } }]
+      ]
+    },
+    { "file": "sort.js", "label": "sort()", "options": ["3 true", "1 true", "3 false"] },
+    { "file": "to-sorted.js", "label": "toSorted()", "options": ["3 true", "1 true", "3 false"] },
+    { "file": "slice.js", "label": "slice()", "options": ["1 3", "3 1", "1 1"] }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "drawing": "engine",
+  "ideas": [
+    "An error in a then makes its promise fail.",
+    "A failed promise skips every then, until a catch comes.",
+    "After the catch, the chain goes on as usual.",
+    "Without a catch, the error ends up in the console as an unhandled rejection."
+  ],
+  "uses": [
+    ["One catch at the end", "One catch takes the errors of all steps above it."],
+    ["Default values", "load().catch(() => []) gives an empty list when loading fails."],
+    ["Error reports", "Services such as Sentry listen for errors that nobody caught."]
+  ],
+  "intro": [
+    ["Two tracks", "A chain has a good track and an error track. throw changes to the error track."],
+    ["catch is the way back", "After a catch, the chain is on the good track again."]
+  ],
+  "ending": [
+    ["B was skipped, C was not", "The error jumped over B. catch took it, and so C could run."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "An error in the chain",
+      "options": ["B no C", "no C", "no"],
+      "comments": [
+        ["Throw \"no\"", {}],
+        ["B is skipped", { "ask": { "text": "The first then failed. What happens to B?", "options": ["B runs", "B is skipped"], "answer": "B is skipped" } }],
+        ["Print no", {}],
+        ["Print C", { "ask": { "text": "catch took the error. Does C run?", "options": ["Yes, C runs", "No"], "answer": "Yes, C runs" }, "reason": "After a catch, the chain goes on as usual, so C runs." }]
+      ]
+    },
+    { "file": "no-error.js", "label": "No error", "options": ["A B", "A no B", "A"] },
+    { "file": "no-catch.js", "label": "No catch", "options": ["A B", "A Error: no", "A"] },
+    { "file": "finally.js", "label": "finally", "options": ["end no", "no end", "no"] }
+  ]
+}

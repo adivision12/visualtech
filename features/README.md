@@ -3,6 +3,7 @@ One folder per kind of lesson, plus the stage they share.
 - `stage/`: draws and animates a list of scenes. See its README.
 - `trace/`: most algorithms. Each lesson is a short program that records its steps.
 - `system/`: draws system design lessons. The lessons are files in `content/system-design`.
+- `javascript/`: runs the programs in `content/javascript`, records the steps and draws them.
 - `your-code/`: records and draws a learner's own code. In progress. See its README.
 - `searching/`, `sorting/`: the first lessons, drawn on the same stage.
 - `stack-queue/`, `linked-list/`: hands-on lessons with drawings of their own.

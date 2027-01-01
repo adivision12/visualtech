@@ -41,9 +41,10 @@ export function searchLessons(index: SearchEntry[], query: string): SearchEntry[
   if (!text) return [];
   const words = text.split(" ");
 
-  // Lower is better: the start of the title, a word in it, then anything else.
+  // Lower is better: the whole title, the start of the title, a word in it, then anything else.
   function rank({ titleText, slug }: SearchEntry) {
     const planned = slug ? 0 : 1;
+    if (titleText === text) return planned - 2;
     if (titleText.startsWith(text)) return planned;
     if (words.every((word) => ` ${titleText}`.includes(` ${word}`))) return 2 + planned;
     return 4 + planned;

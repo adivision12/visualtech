@@ -1,0 +1,36 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "A function first looks for a name in its own box.",
+    "If it is not there, it looks in the box around it, and so on, up to the program.",
+    "It matters where a function is written, not where it is called.",
+    "let and const live in their block. var lives in the whole function."
+  ],
+  "uses": [
+    ["Two names that are the same", "An inner name hides the outer one. Linters warn about it, because it confuses readers."],
+    ["Modules", "Each file has its own top box, so files do not mix up their names."],
+    ["In interviews", "\"Lexical scope\" means this: the place in the text decides."]
+  ],
+  "intro": [
+    ["Look outside, one step at a time", "A function sees its own names and all names around it. Nobody can look in from outside."],
+    ["Boxes inside boxes", "Each call has a box. A green arrow leads to the box where a function was made."]
+  ],
+  "ending": [
+    ["From the inside to the outside", "age was right here, name was one step out, and city was in the program's box."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "Three levels",
+      "options": ["24 Asha Pune", "24 Asha undefined", "24 ReferenceError"],
+      "comments": [
+        ["Print 24", { "reason": "age is in the box of inner itself. No need to look further." }],
+        ["Print Asha", { "ask": { "text": "inner has no name. Where does it look next?", "options": ["in outer", "in the program"], "answer": "in outer" }, "reason": "One step out, in the box of outer, there is a name." }],
+        ["Print Pune", { "ask": { "text": "city is not in inner and not in outer. What now?", "options": ["ReferenceError", "one step more"], "answer": "one step more" }, "reason": "It goes one step more, to the program's box. There it is." }]
+      ]
+    },
+    { "file": "same-name.js", "label": "The same name twice", "options": ["Ravi Asha", "Ravi Ravi", "Asha Asha"] },
+    { "file": "where-written.js", "label": "Written or called?", "options": ["Asha", "Ravi"] },
+    { "file": "block.js", "label": "Inside a block", "options": ["2 1", "2 ReferenceError", "undefined 1"] }
+  ]
+}

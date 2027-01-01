@@ -1,0 +1,37 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "reduce goes through a list and keeps one result.",
+    "The function gets the result so far and the next item, and gives back the new result.",
+    "The second argument is the start value. Always give one.",
+    "The result can be anything: a number, a text, an object or another array."
+  ],
+  "uses": [
+    ["A shopping cart", "cart.reduce((sum, item) => sum + item.price, 0) is the total."],
+    ["Redux", "A reducer has the same shape: (state, action) => new state."],
+    ["Keep it readable", "If a reduce is hard to read, a simple for loop is the better choice."]
+  ],
+  "intro": [
+    ["Many values become one", "Think of adding up a bill. You keep one number in mind and go down the list."],
+    ["Two names", "sum is what you have so far. n is the next item."]
+  ],
+  "ending": [
+    ["One step for each item", "0, then 5, then 25, then 35. The list itself did not change."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "A total",
+      "options": ["35", "10", "5 20 10"],
+      "comments": [
+        ["sum starts as 0", {}],
+        ["sum is now 5", {}],
+        ["sum is now 25", { "ask": { "text": "sum is 5, and the next n is 20. What is sum then?", "options": ["20", "25"], "answer": "25" } }],
+        ["total is 35", { "ask": { "text": "10 was the last item. What does reduce give back?", "options": ["the last item", "the last sum"], "answer": "the last sum" }, "reason": "The last sum is the result." }]
+      ]
+    },
+    { "file": "largest.js", "label": "The largest", "options": ["5", "20", "35"] },
+    { "file": "text-start.js", "label": "Start with a text", "options": ["35", "52010", "NaN"] },
+    { "file": "no-start.js", "label": "Empty, no start", "options": ["0", "undefined", "TypeError"] }
+  ]
+}

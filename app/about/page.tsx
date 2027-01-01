@@ -18,7 +18,7 @@ const sections = [
   },
   {
     title: "The idea",
-    text: `Show it. ${count("dsa")} algorithm lessons and ${count("system-design")} system design lessons play step by step, and say why each step happens. In the algorithm lessons you can also enter your own input.`,
+    text: `Show it. ${count("dsa")} algorithm lessons, ${count("javascript")} JavaScript lessons and ${count("system-design")} system design lessons play step by step, and say why each step happens. In the algorithm lessons you can also enter your own input, and in the JavaScript lessons you can change the program.`,
   },
   {
     title: "How it is built",
@@ -26,7 +26,7 @@ const sections = [
   },
   {
     title: "How the lessons are checked",
-    text: "Each algorithm is shown in JavaScript, Python, Java and C++. Tests run all four versions with many inputs and compare the answers. The animation has to give the same answer too.",
+    text: "Each algorithm is shown in JavaScript, Python, Java and C++. Tests run all four versions with many inputs and compare the answers. The animation has to give the same answer too. The programs of the JavaScript lessons are run for real, and the animation has to print the same.",
   },
   {
     title: "Your data",

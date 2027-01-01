@@ -1,0 +1,38 @@
+{
+  "drawing": "engine",
+  "ideas": [
+    "An async function runs normally, up to its first await.",
+    "At await it pauses and leaves the call stack. Other code can run.",
+    "When the promise is done, it goes on through the promise queue.",
+    "It always gives back a promise, also when you return a simple value."
+  ],
+  "uses": [
+    ["Loading data", "const response = await fetch(url) reads like normal code, but does not block the page."],
+    ["Forgotten await", "Without await you hold a promise, and not the value. This is the most common bug here."],
+    ["Errors", "Put try and catch around the await. It works as with normal code."]
+  ],
+  "intro": [
+    ["Pause, but do not block", "await stops this one function. The rest of the program goes on."],
+    ["Watch the call stack", "At the await, show() leaves the stack. Later it comes back."]
+  ],
+  "ending": [
+    ["One function, two parts", "A was before the await, and B after it. C could run in between."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "One await",
+      "options": ["A B C", "A C B", "C A B"],
+      "comments": [
+        ["Print A", { "ask": { "text": "show() is async. When does its first line run?", "options": ["Now", "Later"], "answer": "Now" }, "reason": "Up to the first await, it runs now, like any other function." }],
+        ["show() pauses", {}],
+        ["Print C", { "ask": { "text": "show() pauses at the await. What runs in the meantime?", "options": ["nothing", "the program"], "answer": "the program" }, "reason": "The program goes on with its next line." }],
+        ["show() goes on", {}]
+      ]
+    },
+    { "file": "with-timer.js", "label": "Wait for a timer", "options": ["A tea C", "A C tea", "C A tea"] },
+    { "file": "forgotten.js", "label": "A forgotten await", "options": ["string", "object", "undefined"] },
+    { "file": "two.js", "label": "Two at once", "options": ["A1 A2 B1 B2", "A1 B1 A2 B2", "A1 B1 B2 A2"] },
+    { "file": "error.js", "label": "try and await", "options": ["A no", "no", "A Error: no"] }
+  ]
+}

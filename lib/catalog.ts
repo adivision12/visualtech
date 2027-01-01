@@ -1,4 +1,5 @@
 import { dsa } from "./catalog/dsa.ts";
+import { javascript } from "./catalog/javascript.ts";
 import { systemDesign } from "./catalog/system-design.ts";
 
 export type ListedLesson = {
@@ -19,7 +20,7 @@ export type Subject = {
 };
 
 // The one list of everything on the site. Routes, menus and pages all read it.
-export const subjects: Subject[] = [dsa, systemDesign];
+export const subjects: Subject[] = [dsa, javascript, systemDesign];
 
 export const findSubject = (slug: string) => subjects.find((subject) => subject.slug === slug);
 

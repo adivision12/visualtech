@@ -1,0 +1,37 @@
+{
+  "drawing": "memory",
+  "ideas": [
+    "call runs a function now, with the this that you give it.",
+    "apply is the same, but takes the arguments as an array.",
+    "bind does not run anything. It makes a new function whose this is fixed.",
+    "A bound function keeps its this, even when it stands right of another dot."
+  ],
+  "uses": [
+    ["Event handlers", "In class components, people wrote this.onClick = this.onClick.bind(this)."],
+    ["Arrow functions", "Today () => user.hi() does the same job in most places."],
+    ["In interviews", "\"Write your own bind\" is a favourite. It needs a closure and call."]
+  ],
+  "intro": [
+    ["Borrow a function", "A method can work for another object. You only have to say who this is."],
+    ["Watch the yellow arrow", "It shows what this is during a call."]
+  ],
+  "ending": [
+    ["call is for now, bind is for later", "call lent the function to other once. bind fixed this for ever, so the dot did not count."]
+  ],
+  "versions": [
+    {
+      "file": "main.js",
+      "label": "call and bind",
+      "options": ["Asha Ravi", "Ravi Asha", "Ravi Ravi"],
+      "comments": [
+        ["Call user.hi.call(…)", { "ask": { "text": "call(other) runs the function. What is this?", "options": ["user", "other"], "answer": "other" } }],
+        ["Print Ravi", {}],
+        ["other.hi is a function", { "ask": { "text": "bind(user) comes next. Does it run hi?", "options": ["Yes", "No, a new function"], "answer": "No, a new function" }, "reason": "bind makes a new function and does not run it. Its this is fixed to user." }],
+        ["Call other.hi()", { "ask": { "text": "other stands left of the dot. What is this?", "options": ["user", "other"], "answer": "user" } }]
+      ]
+    },
+    { "file": "lost.js", "label": "Passed along", "options": ["Asha", "undefined", "TypeError"] },
+    { "file": "fixed.js", "label": "Passed with bind", "options": ["Asha", "undefined", "TypeError"] },
+    { "file": "apply.js", "label": "apply", "options": ["Ravi 3", "Ravi 1,2", "Asha 3"] }
+  ]
+}
