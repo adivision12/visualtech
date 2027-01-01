@@ -1,12 +1,13 @@
 import type { DsaContent } from "@/lib/dsa-content";
+import type { Output } from "@/lib/output";
 import { CodePanel } from "./code-panel";
 
 // The first page of a DSA lesson: the code, how it works and what it costs.
-export function AlgorithmFront({ code, how, costs }: Pick<DsaContent, "code" | "how" | "costs">) {
+export function AlgorithmFront({ code, how, costs, output }: Pick<DsaContent, "code" | "how" | "costs"> & { output?: Output }) {
   return (
     <div className="mt-6 grid items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <div className="min-w-0 overflow-clip rounded-3xl bg-stage-deep">
-        <CodePanel lines={code} />
+        <CodePanel lines={code} output={output} />
       </div>
       <div className="flex flex-col gap-8">
         <section>

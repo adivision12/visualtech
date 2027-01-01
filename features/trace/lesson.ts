@@ -97,14 +97,14 @@ export type TraceDefinition = Omit<Definition<Fields>, "check" | "run" | "harnes
 export type TraceContent = DsaContent<Input>;
 
 export type TraceLesson = Omit<TraceDefinition, "input"> &
-  Pick<TraceContent, "code" | "intro" | "ending"> & { input: Record<string, AnyField> };
+  Pick<TraceContent, "code" | "intro" | "ending" | "outputNote"> & { input: Record<string, AnyField> };
 
 export const lesson = <F extends Fields>(definition: Definition<F>) => definition as unknown as TraceDefinition;
 
 // Puts the two parts of a lesson together.
-export function createLesson(definition: TraceDefinition, { code, intro, ending, example }: TraceContent): TraceLesson {
+export function createLesson(definition: TraceDefinition, { code, intro, ending, outputNote, example }: TraceContent): TraceLesson {
   const fields = Object.entries(definition.input).map(([name, rules]) => [name, { ...rules, value: example[name] }]);
-  return { ...definition, code, intro, ending, input: Object.fromEntries(fields) };
+  return { ...definition, code, intro, ending, outputNote, input: Object.fromEntries(fields) };
 }
 
 export function exampleOf({ input }: TraceLesson): Input {

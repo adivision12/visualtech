@@ -5,6 +5,7 @@ import { CodePanel } from "@/components/code-panel";
 import { PlayerControls } from "@/components/player-controls";
 import { PlayerLayout, StageCaption } from "@/components/player-layout";
 import { StoryControls } from "@/components/story-controls";
+import type { Output } from "@/lib/output";
 import { pickQuestions } from "@/lib/questions";
 import { useLessonPlayer, type Quiz } from "@/lib/use-lesson-player";
 import { useStoryPlayer } from "@/lib/use-story-player";
@@ -17,11 +18,11 @@ import type { JsStep } from "./step";
 // These lessons are short, so unlike in the algorithms even the first question counts.
 const questionsOf = (steps: JsStep[]) => pickQuestions(steps.flatMap(({ ask }, i) => (ask ? [[i, ask]] : [])));
 
-export function WatchJs({ story, code }: Pick<JsLesson, "story" | "code">) {
+export function WatchJs({ story, code, output }: Pick<JsLesson, "story" | "code" | "output">) {
   const questions = useMemo(() => questionsOf(story.steps), [story]);
   const player = useStoryPlayer(story, questions);
   return (
-    <JsPanels steps={story.steps} index={player.shownIndex} code={code} quiz={player.quiz}>
+    <JsPanels steps={story.steps} index={player.shownIndex} code={code} output={output} quiz={player.quiz}>
       <StoryControls story={story} player={player} />
     </JsPanels>
   );
@@ -51,17 +52,17 @@ export function TryJs({ versions }: Pick<JsLesson, "versions">) {
   );
 }
 
-function PlayVersion({ code, steps }: JsLesson["versions"][number]) {
+function PlayVersion({ code, output, steps }: JsLesson["versions"][number]) {
   const questions = useMemo(() => questionsOf(steps), [steps]);
   const player = useLessonPlayer(steps.length, (index) => readingTime(steps[index].reason), false, questions);
   return (
     <>
       {/* On a phone the program comes first, because the learner has to read it before the guess. */}
       <div className="mt-4 overflow-clip rounded-2xl bg-stage-deep xl:hidden">
-        <CodePanel lines={code} activeLine={steps[player.shownIndex].line} />
+        <CodePanel lines={code} activeLine={steps[player.shownIndex].line} output={output} shownOutput={steps[player.shownIndex].prints.length} />
       </div>
       <div className="max-xl:[&_section[aria-label=Code]]:hidden">
-        <JsPanels steps={steps} index={player.shownIndex} code={code} quiz={player.quiz}>
+        <JsPanels steps={steps} index={player.shownIndex} code={code} output={output} quiz={player.quiz}>
           <PlayerControls stepCount={steps.length} {...player} />
         </JsPanels>
       </div>
@@ -69,11 +70,11 @@ function PlayVersion({ code, steps }: JsLesson["versions"][number]) {
   );
 }
 
-type JsPanelsProps = { steps: JsStep[]; index: number; code: string[]; quiz?: Quiz; children: ReactNode };
+type JsPanelsProps = { steps: JsStep[]; index: number; code: string[]; output: Output; quiz?: Quiz; children: ReactNode };
 
-function JsPanels({ steps, index, code, quiz, children }: JsPanelsProps) {
+function JsPanels({ steps, index, code, output, quiz, children }: JsPanelsProps) {
   const [measure, width] = useWidth();
-  const { result, reason, line } = steps[index];
+  const { result, reason, line, prints } = steps[index];
   const height = useMemo(() => pictureHeight(steps, width || 300), [steps, width]);
   return (
     <PlayerLayout
@@ -94,9 +95,10 @@ function JsPanels({ steps, index, code, quiz, children }: JsPanelsProps) {
           </div>
         </>
       }
-      {...{ result, reason, quiz, code }}
+      {...{ result, reason, quiz, code, output }}
       allReasons={steps.map(({ reason }) => reason)}
       activeLine={line}
+      shownOutput={prints.length}
     >
       {children}
     </PlayerLayout>

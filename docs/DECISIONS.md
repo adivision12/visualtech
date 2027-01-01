@@ -131,3 +131,11 @@ entry when a choice would be hard to guess from the code. Copy this format:
 - **Decision:** six speeds from 0.5× to 3×, all visible. The choice is kept in the browser, like the code language.
 - **Why:** the first version was one small button that changed on each press, and it was not found.
 - **How:** the waiting time and every movement use the same factor (`--pace`), so a movement always ends before the next step.
+
+## 2027-01-01: The output is under the code, but closed
+
+- **Decision:** every program has "Show output" under its code, with the reason of each line after `//`. Algorithms also
+  show their example input, which is always visible.
+- **Why:** the output in the animation comes and goes. Closed, because a learner may want to think first.
+- **How:** nothing is written by hand. The lines and reasons come from the same steps as the animation.
+- **Without it:** system design has no code, and stack, queue and linked list have many small actions instead of one answer.

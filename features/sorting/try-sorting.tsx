@@ -27,7 +27,7 @@ export function TrySorting({ slug, content }: { slug: SortSlug; content: SortCon
           player.restart();
         }}
       />
-      <SortPanels code={code} algorithm={algorithm} steps={steps} index={player.shownIndex} quiz={player.quiz}>
+      <SortPanels code={code} algorithm={algorithm} steps={steps} index={player.shownIndex} answerAt={steps.length - 1} quiz={player.quiz}>
         <PlayerControls stepCount={steps.length} {...player} />
       </SortPanels>
     </>

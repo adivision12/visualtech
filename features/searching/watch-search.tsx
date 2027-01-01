@@ -14,7 +14,7 @@ export function WatchSearch({ content }: { content: SearchContent }) {
   const player = useStoryPlayer(story, questions);
 
   return (
-    <SearchPanels {...content.example} code={content.code} steps={story.steps} index={player.shownIndex} quiz={player.quiz}>
+    <SearchPanels {...content.example} code={content.code} steps={story.steps} index={player.shownIndex} answerAt={story.chapters[2].start - 1} quiz={player.quiz}>
       <StoryControls story={story} player={player} />
     </SearchPanels>
   );

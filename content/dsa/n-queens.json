@@ -10,6 +10,7 @@
     ["Extra space", "O(n)", "One column for each row."]
   ],
   "example": { "size": 4 },
+  "outputNote": "One number for each row. It is the column where the queen stands.",
   "intro": [
     [
       "Queens that leave each other alone",

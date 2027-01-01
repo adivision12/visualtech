@@ -10,6 +10,7 @@
     ["Extra space", "O(size)", "The queue never holds more than one window."]
   ],
   "example": { "values": [1, 3, -1, -3, 5, 3], "size": 3 },
+  "outputNote": "The biggest number of each window, from left to right.",
   "intro": [
     ["The biggest in every window", "Checking all numbers of each window again would cost O(n × size)."],
     [

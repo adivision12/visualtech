@@ -9,6 +9,7 @@
     ["Extra space", "O(1)", "One new node."]
   ],
   "example": { "values": [8, 3, 12, 1, 6, 14], "value": 10 },
+  "outputNote": "The tree level by level, with the new number in its place.",
   "intro": [
     ["Where does a new number go?", "The tree must stay in order: smaller on the left, bigger on the right."],
     ["Search for it first", "The place where you would have found it is exactly the place to put it."]

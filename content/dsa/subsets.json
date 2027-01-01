@@ -10,6 +10,7 @@
     ["Extra space", "O(n)", "Besides the answers, one open decision for each number."]
   ],
   "example": { "values": [1, 2, 3] },
+  "outputNote": "Each number is either in or out. These are all the possible choices.",
   "intro": [
     [
       "Every possible selection",

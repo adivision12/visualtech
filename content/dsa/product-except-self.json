@@ -10,6 +10,7 @@
     ["Extra space", "O(1)", "Besides the answer itself."]
   ],
   "example": { "values": [2, 3, 4, 5] },
+  "outputNote": "For each place, all the other numbers multiplied.",
   "intro": [
     [
       "Multiply all the others",

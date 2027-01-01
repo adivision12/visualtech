@@ -3,7 +3,7 @@ import { PlayerLayout } from "@/components/player-layout";
 import { Stage } from "@/features/stage/stage";
 import type { Quiz } from "@/lib/use-lesson-player";
 import { BucketsView } from "./buckets-view";
-import { describeStep, toScenes } from "./scenes";
+import { describeStep, outputOf, toScenes } from "./scenes";
 import type { SortAlgorithm, SortStep } from "./step";
 import { TreeView } from "./tree-view";
 
@@ -12,11 +12,12 @@ type SortPanelsProps = {
   algorithm: SortAlgorithm;
   steps: SortStep[];
   index: number;
+  answerAt: number; // the step that gives the answer
   quiz?: Quiz;
   children: ReactNode; // the player controls
 };
 
-export function SortPanels({ code, algorithm, steps, index, quiz, children }: SortPanelsProps) {
+export function SortPanels({ code, algorithm, steps, index, answerAt, quiz, children }: SortPanelsProps) {
   const { showTree } = algorithm;
   const step = steps[index];
   const bubble = quiz?.question?.bubble;
@@ -46,6 +47,8 @@ export function SortPanels({ code, algorithm, steps, index, quiz, children }: So
       code={code}
       activeLine={step.line}
       variables={step.variables}
+      output={outputOf(steps)}
+      shownOutput={index >= answerAt ? 1 : 0}
       allVariables={steps.map(({ variables }) => variables)}
     >
       {children}

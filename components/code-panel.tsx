@@ -1,6 +1,8 @@
 "use client";
 
 import { languages, nameIn, type Language, type Section } from "@/lib/program";
+import type { Output } from "@/lib/output";
+import { OutputPanel } from "./output-panel";
 import { LanguageSwitch, useProgram } from "./programs";
 
 export type Variables = Record<string, number | string | null>;
@@ -11,6 +13,8 @@ type CodePanelProps = {
   activeLine?: number;
   variables?: Variables;
   allVariables?: Variables[]; // of every step, to keep room for the most
+  output?: Output;
+  shownOutput?: number; // how many of its lines are there so far
 };
 
 const keywords: Record<Language, string> = {
@@ -49,7 +53,7 @@ function highlight(line: string, tokens: RegExp) {
   return [...parts, line.slice(end)];
 }
 
-export function CodePanel({ lines: javascript, section, activeLine, variables = {}, allVariables = [variables] }: CodePanelProps) {
+export function CodePanel({ lines: javascript, section, activeLine, variables = {}, allVariables = [variables], output, shownOutput }: CodePanelProps) {
   const { language, program, hasChoice } = useProgram(section);
   const lines = program?.lines ?? javascript;
   const active = activeLine ? (program ? program.marks[activeLine] : [activeLine, activeLine]) : undefined;
@@ -61,7 +65,8 @@ export function CodePanel({ lines: javascript, section, activeLine, variables = 
   return (
     <section aria-label="Code" className="flex min-w-0 flex-col bg-stage-deep text-stage-ink">
       {hasChoice && <LanguageSwitch language={language} />}
-      <pre className="flex-1 overflow-x-auto py-5 font-mono text-sm leading-7">
+      {/* The output comes right after the last line, even when the panel is much taller than the code. */}
+      <pre className={`overflow-x-auto py-5 font-mono text-sm leading-7 ${output ? "" : "flex-1"}`}>
         <code className="relative block w-max min-w-full">
           {active ? (
             <span
@@ -90,6 +95,7 @@ export function CodePanel({ lines: javascript, section, activeLine, variables = 
       {activeLine === undefined && note && "note" in note && hasChoice && (
         <p className="px-5 pb-5 text-stage-muted">{note.note}</p>
       )}
+      {output && <OutputPanel output={output} shown={shownOutput} language={language} />}
       {most.length > 0 && size(most[0]) > 0 && (
         <div className="grid border-t-2 border-stage *:col-start-1 *:row-start-1">
           <VariableList variables={variables} rename={rename} />

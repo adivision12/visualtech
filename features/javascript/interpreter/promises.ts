@@ -80,7 +80,7 @@ export function printError(machine: Machine, value: Value, reason: string, line 
   const text = isOwn ? `Error: ${message}` : format(value);
   const id = machine.newId("error");
   machine.prints.push({ id: `print ${id}`, text, isError: true, at: machine.now });
-  machine.record("print", line, isOwn ? `Uncaught error: ${message}` : `Uncaught ${text}`, isOwn ? reason : `${message}.`);
+  machine.record("print", line, isOwn ? `Uncaught error: ${message}` : `Uncaught ${text}`, isOwn ? reason : `${message.replace(/\.$/, "")}.`);
 }
 
 // ---- Promise.all and the others

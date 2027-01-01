@@ -11,6 +11,7 @@ export type DsaContent<Example = Record<string, unknown>, Marks = never> = {
   tryExample?: Example;
   intro: Note<Marks>[];
   ending: Note<Marks>[];
+  outputNote?: string; // why the answer looks like this, for any input
   code: string[]; // the JavaScript version, line by line
 };
 
@@ -37,7 +38,7 @@ export function parseContent(json: string, file: string, { example, marks }: Sha
   const notes = list(marks ? tuple([text, text, marks], 2) : tuple([text, text]), 1);
   object(
     { how: list(text, 1), costs: list(tuple([text, text, text]), 1), example, intro: notes, ending: notes },
-    { description: text, tryExample: example },
+    { description: text, tryExample: example, outputNote: text },
   )(content, file);
   return content;
 }

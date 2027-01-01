@@ -10,6 +10,7 @@
     ["Extra space", "O(n)", "One waiting call for each disc."]
   ],
   "example": { "n": 3 },
+  "outputNote": "All moves, in order. AC means: move the top disc from peg A to peg C.",
   "intro": [
     ["Move the tower from A to C", "Move one disc at a time. A bigger disc may never lie on a smaller one."],
     [

@@ -10,6 +10,7 @@
     ["Extra space", "O(capacity)", "It never holds more than its limit."]
   ],
   "example": { "capacity": 3, "requests": ["a", "b", "c", "a", "d", "b"] },
+  "outputNote": "One answer for each request. true means it was in the cache, false means it was not.",
   "intro": [
     [
       "Keep what you will need again",

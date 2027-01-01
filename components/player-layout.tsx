@@ -3,6 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import type { Section } from "@/lib/program";
 import { paceOf, useSpeed } from "@/lib/use-speed";
+import type { Output } from "@/lib/output";
 import type { Quiz } from "@/lib/use-lesson-player";
 import { CodePanel, type Variables } from "./code-panel";
 import { PredictionSwitch } from "./prediction-switch";
@@ -20,6 +21,8 @@ type PlayerLayoutProps = {
   activeLine?: number;
   variables?: Variables;
   allVariables?: Variables[];
+  output?: Output;
+  shownOutput?: number;
 };
 
 // How every visual looks: the stage, why this step happens, the controls, and the code.
@@ -35,6 +38,8 @@ export function PlayerLayout({
   activeLine,
   variables,
   allVariables,
+  output,
+  shownOutput,
 }: PlayerLayoutProps) {
   const textRef = useRef<HTMLDivElement>(null);
   const question = quiz?.question;
@@ -81,7 +86,7 @@ export function PlayerLayout({
             {children}
           </div>
         </section>
-        {code && <CodePanel lines={code} section={section} activeLine={activeLine} variables={variables} allVariables={allVariables} />}
+        {code && <CodePanel lines={code} {...{ section, activeLine, variables, allVariables, output, shownOutput }} />}
       </div>
     </>
   );

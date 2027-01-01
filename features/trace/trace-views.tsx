@@ -9,6 +9,7 @@ import { useStoryPlayer } from "@/lib/use-story-player";
 import { createLesson, createTraceStory, exampleOf, trace, type TraceContent, type TraceLesson } from "./lesson";
 import type { TraceGroup } from "./lessons";
 import { loadDefinition } from "./lessons/load";
+import { exampleOutput, outputFor } from "./output";
 import { TraceForm } from "./trace-form";
 import { TracePanels } from "./trace-panels";
 
@@ -30,11 +31,12 @@ function LoadedTrace({ view, group, slug, content }: TraceViewProps) {
 
 function Watch({ lesson }: { lesson: TraceLesson }) {
   const story = useMemo(() => createTraceStory(lesson), [lesson]);
+  const output = useMemo(() => exampleOutput(lesson), [lesson]);
   const questions = useMemo(() => collectQuestions(story.steps), [story]);
   const player = useStoryPlayer(story, questions);
 
   return (
-    <TracePanels lesson={lesson} steps={story.steps} index={player.shownIndex} quiz={player.quiz}>
+    <TracePanels lesson={lesson} steps={story.steps} index={player.shownIndex} output={output} answerAt={story.chapters[2].start - 1} quiz={player.quiz}>
       <StoryControls story={story} player={player} />
     </TracePanels>
   );
@@ -42,7 +44,10 @@ function Watch({ lesson }: { lesson: TraceLesson }) {
 
 function Try({ lesson }: { lesson: TraceLesson }) {
   const [input, setInput] = useState(() => exampleOf(lesson));
-  const { steps } = useMemo(() => trace(lesson, input), [lesson, input]);
+  const { steps, output } = useMemo(() => {
+    const played = trace(lesson, input);
+    return { steps: played.steps, output: outputFor(lesson, input, played) };
+  }, [lesson, input]);
   const questions = useMemo(() => collectQuestions(steps), [steps]);
   const player = useLessonPlayer(steps.length, 2200, false, questions);
 
@@ -55,7 +60,7 @@ function Try({ lesson }: { lesson: TraceLesson }) {
           player.restart();
         }}
       />
-      <TracePanels lesson={lesson} steps={steps} index={player.shownIndex} quiz={player.quiz}>
+      <TracePanels lesson={lesson} steps={steps} index={player.shownIndex} output={output} answerAt={steps.length - 1} quiz={player.quiz}>
         <PlayerControls stepCount={steps.length} {...player} />
       </TracePanels>
     </>

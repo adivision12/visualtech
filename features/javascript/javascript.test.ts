@@ -64,6 +64,15 @@ for (const slug of jsSlugs()) {
     }
   });
 
+  test(`${slug}: the output under the code is what the program prints, each with a reason`, () => {
+    for (const { steps, output: { lines } } of lesson.versions) {
+      assert.deepEqual(lines.map(({ text }) => text), steps.at(-1)!.prints.map(({ text }) => text));
+      for (const { note } of lines) assert.match(note, /([^.]|\.\.\.")[.!?]$/, note);
+      // Lines are only ever added, so the first ones are always those that are there.
+      for (const { prints } of steps) assert.deepEqual(prints.map(({ text }) => text), lines.slice(0, prints.length).map(({ text }) => text));
+    }
+  });
+
   test(`${slug}: nothing is in two places at once`, () => {
     for (const { engine, result } of lesson.versions.flatMap(({ steps }) => steps)) {
       if (!engine) continue;

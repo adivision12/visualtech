@@ -3,6 +3,7 @@ import { PlayerLayout } from "@/components/player-layout";
 import { buildTree } from "@/features/stage/decision-tree";
 import { DecisionTreeView } from "@/features/stage/decision-tree-view";
 import { Stage } from "@/features/stage/stage";
+import type { Output } from "@/lib/output";
 import type { Quiz } from "@/lib/use-lesson-player";
 import type { TraceLesson, TraceStep } from "./lesson";
 import { toScenes } from "./scenes";
@@ -11,11 +12,13 @@ type TracePanelsProps = {
   lesson: Pick<TraceLesson, "code" | "tree">;
   steps: TraceStep[];
   index: number;
+  output?: Output;
+  answerAt?: number; // the step that gives the answer
   quiz?: Quiz;
   children: ReactNode; // the player controls
 };
 
-export function TracePanels({ lesson, steps, index, quiz, children }: TracePanelsProps) {
+export function TracePanels({ lesson, steps, index, output, answerAt = 0, quiz, children }: TracePanelsProps) {
   const { code, tree: treeRow } = lesson;
   const step = steps[index];
   const { scenes, tree } = useMemo(() => {
@@ -44,6 +47,8 @@ export function TracePanels({ lesson, steps, index, quiz, children }: TracePanel
       code={code}
       activeLine={step.line}
       variables={step.variables}
+      output={output}
+      shownOutput={index >= answerAt ? undefined : 0}
       allVariables={steps.map(({ variables }) => variables)}
     >
       {children}

@@ -10,6 +10,7 @@
     ["Extra space", "O(n)", "Besides the answers."]
   ],
   "example": { "values": [1, 2, 3] },
+  "outputNote": "Every possible order of the numbers, each one once.",
   "intro": [
     ["Every possible order", "In how many ways can 1, 2 and 3 stand in a row? We want to list them all."],
     [

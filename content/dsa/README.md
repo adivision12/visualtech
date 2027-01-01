@@ -5,6 +5,7 @@ One file per lesson, named after the last part of its address: `two-sum.json` is
 
 | Name | What it is |
 |---|---|
+| `outputNote` | Optional. Says under the code why the answer looks like this, for any input. Without it, the last step is used |
 | `description` | Optional. Replaces the summary of the catalog under the title |
 | `how` | The steps of "How it works" |
 | `costs` | `[name, cost, meaning]`, such as `["Time", "O(n)", "Every number is looked at once."]` |

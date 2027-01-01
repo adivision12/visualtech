@@ -10,6 +10,7 @@
     ["Extra space", "O(n)", "Every position could be waiting."]
   ],
   "example": { "values": [4, 2, 1, 5, 3] },
+  "outputNote": "One answer for each number. -1 means that no bigger number comes after it.",
   "intro": [
     [
       "Who is the next bigger one?",

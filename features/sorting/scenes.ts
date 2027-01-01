@@ -1,3 +1,4 @@
+import { answerLines, type Output } from "../../lib/output.ts";
 import type { Row, Scene } from "../stage/scene.ts";
 import type { SortStep } from "./step.ts";
 
@@ -6,6 +7,15 @@ export function describeStep({ compare, result }: SortStep) {
   const [left, right] = [compare.left.number, compare.right.number];
   const sign = left === right ? "=" : left < right ? "<" : ">";
   return `${left} ${sign} ${right}, ${result.charAt(0).toLowerCase()}${result.slice(1)}`;
+}
+
+// The numbers before the first step and after the last one.
+export function outputOf(steps: SortStep[]): Output {
+  const valuesOf = ({ items }: SortStep) => items.map(({ value }) => value);
+  return {
+    input: [["Array", valuesOf(steps[0]).join(", ")]],
+    lines: answerLines(valuesOf(steps.at(-1)!), "The same numbers, smallest first."),
+  };
 }
 
 export function toScenes(steps: SortStep[]): Scene[] {

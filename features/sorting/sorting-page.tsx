@@ -4,6 +4,8 @@ import { ProgramsProvider } from "@/components/programs";
 import { loadPrograms } from "@/lib/load-programs";
 import type { SortSlug } from "./algorithms";
 import { loadSortContent } from "./content";
+import { outputOf } from "./scenes";
+import { createSortStory } from "./story";
 import { TrySorting } from "./try-sorting";
 import { WatchSorting } from "./watch-sorting";
 
@@ -17,7 +19,7 @@ export function SortingPage({ slug, title, summary }: SortingPageProps) {
       <Lesson
         title={title}
         description={content.description ?? summary}
-        front={<AlgorithmFront {...content} />}
+        front={<AlgorithmFront {...content} output={outputOf(createSortStory(slug, content).steps)} />}
         watch={<WatchSorting slug={slug} content={content} />}
         tryIt={<TrySorting slug={slug} content={content} />}
       />

@@ -25,7 +25,7 @@ export function TrySearch({ content: { code, example } }: { content: SearchConte
           player.restart();
         }}
       />
-      <SearchPanels code={code} values={values} target={target} steps={steps} index={player.shownIndex} quiz={player.quiz}>
+      <SearchPanels code={code} values={values} target={target} steps={steps} index={player.shownIndex} answerAt={steps.length - 1} quiz={player.quiz}>
         <PlayerControls stepCount={steps.length} {...player} />
       </SearchPanels>
     </>

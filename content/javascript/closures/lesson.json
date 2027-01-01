@@ -26,9 +26,11 @@
       "comments": [
         ["a holds a function", { "ask": { "text": "makeCounter() ends now. What happens to its box with count?", "options": ["It goes away", "It stays"], "answer": "It stays" } }],
         ["Call makeCounter()", { "reason": "This is a second call, so it gets a second box." }],
-        ["Print 1", {}],
+        ["Print 1", { "reason": "The first call of a. Its count went from 0 to 1." }],
         ["count is now 2", { "ask": { "text": "a() runs again. What is count after that?", "options": ["1", "2"], "answer": "2" } }],
-        ["count is now 1", { "ask": { "text": "b() adds 1 to its count. What is count then?", "options": ["1", "3"], "answer": "1" }, "reason": "b remembers the other box. The count of a stays 2." }]
+        ["Print 2", { "reason": "a still remembers its count, so it went from 1 to 2." }],
+        ["count is now 1", { "ask": { "text": "b() adds 1 to its count. What is count then?", "options": ["1", "3"], "answer": "1" }, "reason": "b remembers the other box. The count of a stays 2." }],
+        ["Print 1", { "reason": "b has a count of its own, and this was its first call." }]
       ]
     },
     { "file": "same-function.js", "label": "One counter, two names", "options": ["1 2 1", "1 2 3", "1 1 1"] },

@@ -20,6 +20,7 @@ export function WatchSorting({ slug, content }: { slug: SortSlug; content: SortC
       algorithm={algorithm}
       steps={story.steps}
       index={player.shownIndex}
+      answerAt={story.chapters[2].start - 1}
       quiz={player.quiz}
     >
       <StoryControls story={story} player={player} />

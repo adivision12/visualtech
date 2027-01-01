@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fail, type Check, list, object, oneOf, parseJson, text, tuple } from "../../lib/check.ts";
+import type { Output } from "../../lib/output.ts";
 import { ask, type Question } from "../../lib/questions.ts";
 import { createStory, type Story } from "../../lib/story.ts";
 import type { PageElement } from "./interpreter/page.ts";
@@ -28,8 +29,9 @@ type Content = {
 
 export type JsLesson = Pick<Content, "drawing" | "showsAll" | "page" | "ideas" | "uses"> & {
   code: string[];
+  output: Output;
   story: Story<JsStep>;
-  versions: { label: string; code: string[]; steps: JsStep[] }[];
+  versions: { label: string; code: string[]; output: Output; steps: JsStep[] }[];
 };
 
 const notes = list(tuple([text, text]), 1);
@@ -56,6 +58,15 @@ export const readVersion = (slug: string, file: string) => readFileSync(join(fol
 
 export const outputOf = (steps: JsStep[]) => steps.at(-1)!.prints.map(({ text }) => text).join(" ");
 
+// Every printed line, with the reason of the step that printed it.
+export const explainOutput = (steps: JsStep[]): Output => ({
+  lines: steps.at(-1)!.prints.map(({ id, text, isError }) => ({
+    text,
+    isError,
+    note: steps.find(({ prints }) => prints.some((print) => print.id === id))!.reason,
+  })),
+});
+
 // Puts the lesson's own texts and questions on the steps of a program, from first to last.
 function addComments(steps: JsStep[], comments: Comment[], place: string) {
   let from = 0;
@@ -79,10 +90,10 @@ export function loadJsLesson(slug: string): JsLesson {
     const source = readVersion(slug, file);
     const { start, steps } = run(source, drawing, { showsAll, page });
     addComments(steps, comments, `${slug}/${file}`);
-    return { label, options, start, steps, code: source.split("\n") };
+    return { label, options, start, steps, code: source.split("\n"), output: explainOutput(steps) };
   });
 
-  const [{ code, start, steps }] = played;
+  const [{ code, output, start, steps }] = played;
   const say = (step: JsStep) => ([result, reason]: Note): JsStep => ({ ...step, line: 0, result, reason, ask: undefined, active: undefined, touched: undefined });
   return {
     drawing,
@@ -91,14 +102,16 @@ export function loadJsLesson(slug: string): JsLesson {
     ideas,
     uses,
     code,
+    output,
     story: createStory(intro.map(say(start)), steps, ending.map(say(steps.at(-1)!))),
-    versions: played.map(({ label, options, start, steps, code }) => {
+    versions: played.map(({ label, options, start, steps, code, output }) => {
       // Here the learner guesses the whole output first, and then watches why.
       const [first, ...rest] = steps.map((step): JsStep => ({ ...step, ask: undefined }));
       const guess = ask("What will this program print, in order?", options, outputOf(steps));
       return {
         label,
         code,
+        output,
         steps: [{ ...start, result: "Read the program", reason: "Think about what it prints. Then press Play or Next." }, { ...first, ask: guess }, ...rest],
       };
     }),
