@@ -2,7 +2,7 @@ import Link from "next/link";
 
 type BreadcrumbsProps = { links: { name: string; href: string }[] };
 
-// The way back up, for example: Data structures and algorithms / Fundamentals
+// The way back up, for example: DSA / Fundamentals
 export function Breadcrumbs({ links }: BreadcrumbsProps) {
   return (
     <nav aria-label="Breadcrumb" className="mb-3">

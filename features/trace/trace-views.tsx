@@ -3,7 +3,7 @@
 import { Suspense, use, useMemo, useState } from "react";
 import { PlayerControls } from "@/components/player-controls";
 import { StoryControls } from "@/components/story-controls";
-import { useStepPlayer } from "@/lib/use-step-player";
+import { useLessonPlayer } from "@/lib/use-lesson-player";
 import { useStoryPlayer } from "@/lib/use-story-player";
 import { createLesson, createTraceStory, exampleOf, trace, type TraceContent, type TraceLesson } from "./lesson";
 import type { TraceGroup } from "./lessons";
@@ -41,7 +41,7 @@ function Watch({ lesson }: { lesson: TraceLesson }) {
 function Try({ lesson }: { lesson: TraceLesson }) {
   const [input, setInput] = useState(() => exampleOf(lesson));
   const { steps } = useMemo(() => trace(lesson, input), [lesson, input]);
-  const player = useStepPlayer(steps.length, 2200);
+  const player = useLessonPlayer(steps.length, 2200);
 
   return (
     <>

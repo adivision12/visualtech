@@ -10,7 +10,7 @@ export function SiteHeader() {
   return (
     <header className="bg-stage-deep text-stage-ink">
       <div className="flex h-16 items-center justify-between px-4 sm:px-8">
-        <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold sm:text-2xl">
+        <Link href="/" className="flex items-center gap-2 py-2 font-display text-lg min-[375px]:text-xl font-bold sm:text-2xl">
           <span aria-hidden="true" className="flex items-end gap-0.75">
             <span className="h-3 w-2 rounded-xs bg-idle" />
             <span className="h-6 w-2 rounded-xs bg-active" />
@@ -18,7 +18,7 @@ export function SiteHeader() {
           </span>
           VisualTech
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-3 text-sm sm:gap-8 sm:text-base">
+        <nav aria-label="Main" className="flex items-center gap-2 text-[0.8125rem] min-[375px]:gap-3 min-[375px]:text-sm sm:gap-8 sm:text-base">
           <SearchButton />
           {links.map(({ name, href }) => (
             <Link key={href} href={href} className="py-3 font-medium whitespace-nowrap underline-offset-4 hover:underline">

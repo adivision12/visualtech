@@ -17,7 +17,7 @@ const at = ({ x, y }: { x: number; y: number }): CSSProperties => ({
   transform: `translate(${x}px, ${y}px)`,
 });
 
-const glide = "absolute top-0 left-0 motion-safe:transition-transform motion-safe:duration-600 motion-safe:ease-spring";
+const glide = "absolute top-0 left-0 motion-safe:transition-transform motion-safe:duration-[calc(600ms*var(--pace,1))] motion-safe:ease-spring";
 
 function toneFor({ active, done, out, from, range, columns, cells }: Row, index: number) {
   if (active?.includes(index)) return "piece-active";
@@ -176,7 +176,7 @@ function textSize(cell: Row["cells"][number], { width }: Box) {
 }
 
 const placed = (box: Box): CSSProperties => ({ ...at(box), width: box.width, height: box.height });
-const stretch = "absolute top-0 left-0 motion-safe:transition-[transform,width,height,opacity] motion-safe:duration-600 motion-safe:ease-spring";
+const stretch = "absolute top-0 left-0 motion-safe:transition-[transform,width,height,opacity] motion-safe:duration-[calc(600ms*var(--pace,1))] motion-safe:ease-spring";
 
 // What lies behind the blocks: frames, tubes, pegs and empty places.
 function Backdrop({ row }: { row: RowLayout }) {

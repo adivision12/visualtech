@@ -26,10 +26,10 @@ export default function Home() {
               systems behind large apps.
             </p>
             <nav aria-label="Subjects" className="mt-9 flex flex-wrap gap-4">
-              <Link href="/dsa" className="button button-main">
+              <Link href="/dsa" className="button button-main max-sm:w-full">
                 Learn algorithms
               </Link>
-              <Link href="/system-design" className="button border-stage-line! hover:bg-stage-deep!">
+              <Link href="/system-design" className="button max-sm:w-full border-stage-line! hover:bg-stage-deep!">
                 Learn system design
               </Link>
             </nav>
@@ -38,10 +38,10 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="mx-auto grid w-full max-w-7xl gap-x-14 gap-y-14 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-2">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-x-14 gap-y-14 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-2">
         {subjects.map((subject) => (
           <section key={subject.slug}>
-            <div className="grid grid-cols-2 overflow-clip rounded-3xl">
+            <div className="grid grid-cols-1 overflow-clip rounded-3xl sm:grid-cols-2 max-sm:*:nth-2:hidden">
               {pictures[subject.slug].map((slug) => (
                 <LessonPicture key={slug} slug={slug} />
               ))}

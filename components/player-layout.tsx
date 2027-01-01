@@ -1,5 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
 import type { Section } from "@/lib/program";
+import { paceOf, useSpeed } from "@/lib/use-speed";
 import { CodePanel, type Variables } from "./code-panel";
 
 type PlayerLayoutProps = {
@@ -28,10 +31,12 @@ export function PlayerLayout({
   variables,
   allVariables,
 }: PlayerLayoutProps) {
+  const pace = paceOf(useSpeed());
   // Of texts with nearly the same length, any one can need the most lines.
   const longest = allReasons.toSorted((a, b) => b.length - a.length).slice(0, 6);
   return (
     <div
+      style={pace}
       className={`mt-5 grid overflow-clip rounded-3xl bg-stage-deep ${
         code ? "xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" : "max-w-4xl"
       }`}

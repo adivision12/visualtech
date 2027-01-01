@@ -18,7 +18,7 @@ export default async function LessonLayout({
       <main className="min-w-0 flex-1 px-5 py-4 sm:px-8 md:py-6 lg:px-12">
         <Breadcrumbs
           links={[
-            { name: subject.name, href: `/${subject.slug}` },
+            { name: subject.shortName, href: `/${subject.slug}` },
             { name: level.name, href: levelHref },
           ]}
         />

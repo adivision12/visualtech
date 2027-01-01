@@ -10,14 +10,14 @@ export function HeroDemo({ demos }: { demos: HomeDemo[] }) {
   const [chosen, setChosen] = useState(0);
   return (
     <div>
-      <div role="group" aria-label="Choose an example" className="mb-5 flex flex-wrap justify-center gap-2">
+      <div role="group" aria-label="Choose an example" className="mb-5 flex justify-center gap-1 sm:gap-2">
         {demos.map(({ name }, i) => (
           <button
             key={name}
             type="button"
             aria-pressed={i === chosen}
             onClick={() => setChosen(i)}
-            className="min-h-11 rounded-xl px-4 font-semibold text-stage-muted hover:text-stage-ink aria-pressed:bg-stage-ink aria-pressed:text-stage"
+            className="min-h-11 rounded-xl px-2.5 text-sm font-semibold whitespace-nowrap text-stage-muted sm:px-4 sm:text-base hover:text-stage-ink aria-pressed:bg-stage-ink aria-pressed:text-stage"
           >
             {name}
           </button>

@@ -5,7 +5,7 @@ type ViewProps = Pick<State, "items" | "touched">;
 const toneFor = (item: Item, touched: State["touched"]) =>
   item.id === touched?.id ? "piece-active" : "piece-idle";
 
-const glide = "motion-safe:transition-transform motion-safe:duration-600 motion-safe:ease-spring";
+const glide = "motion-safe:transition-transform motion-safe:duration-[calc(600ms*var(--pace,1))] motion-safe:ease-spring";
 
 // The number that was just taken out leaves through the open end.
 function Leaving({ items, touched, className }: ViewProps & { className: string }) {

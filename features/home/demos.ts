@@ -20,6 +20,6 @@ export function createDemos(): HomeDemo[] {
   return [
     { name: "Bubble sort", scenes: toSortScenes(sortSteps) },
     { name: "Binary search", scenes: toSearchScenes(values, 23, createBinarySearchSteps(values, 23, search.code)) },
-    { name: "Matching brackets", scenes: toTraceScenes(trace(brackets, exampleOf(brackets)).steps) },
+    { name: "Brackets", scenes: toTraceScenes(trace(brackets, exampleOf(brackets)).steps) },
   ];
 }

@@ -1,6 +1,6 @@
 # Product plan
 
-**Status:** written 2027-01-01. Step 1 is approved and in progress. The other steps are proposals.
+**Status:** written 2027-01-01. Step 1 is done: the site is online. The other steps are proposals.
 The current order is in [the roadmap](ROADMAP.md).
 
 ## Goal

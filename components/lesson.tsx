@@ -40,10 +40,11 @@ function LessonContent({
   view,
 }: LessonProps & { view: View }) {
   const path = usePathname();
-  const views = [
+  // On a phone there is only room for the short names.
+  const views: { name: View; href: string; label: string; short?: string }[] = [
     { name: "front", href: "", label: tryIt ? "Algorithm" : "Overview" },
-    { name: "watch", href: "?view=watch", label: "Understand visually" },
-    ...(tryIt ? [{ name: "try", href: "?view=try", label: "Try it yourself" }] : []),
+    { name: "watch", href: "?view=watch", label: "Understand visually", short: "Watch" },
+    ...(tryIt ? [{ name: "try" as const, href: "?view=try", label: "Try it yourself", short: "Try it" }] : []),
   ];
   const headingRef = useRef<HTMLHeadingElement>(null);
   const shownView = useRef(view);
@@ -61,13 +62,13 @@ function LessonContent({
         <h1 ref={headingRef} tabIndex={-1} className="text-4xl font-bold outline-none sm:text-5xl">
           {title}
         </h1>
-        <nav aria-label="Ways to learn" className="flex rounded-2xl bg-soft p-1">
-          {views.map(({ name, href, label }) => (
+        <nav aria-label="Ways to learn" className="flex rounded-2xl bg-soft p-1 max-sm:w-full">
+          {views.map(({ name, href, label, short }) => (
             <Link
               key={name}
               href={`${path}${href}`}
               aria-current={name === view ? "page" : undefined}
-              className={`flex min-h-11 items-center rounded-xl px-3 text-center leading-tight font-semibold sm:px-4 ${
+              className={`flex min-h-11 items-center justify-center rounded-xl px-3 font-semibold whitespace-nowrap max-sm:flex-1 sm:px-4 ${
                 name === view
                   ? "bg-surface"
                   : name === "watch"
@@ -75,7 +76,8 @@ function LessonContent({
                     : "text-muted hover:text-ink"
               }`}
             >
-              {label}
+              {short && <span className="sm:hidden">{short}</span>}
+              <span className={short && "max-sm:hidden"}>{label}</span>
             </Link>
           ))}
         </nav>

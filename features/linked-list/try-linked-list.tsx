@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { PlayerControls } from "@/components/player-controls";
 import { TextField } from "@/components/text-field";
 import { describeNumberProblem } from "@/lib/parse-numbers";
-import { useStepPlayer } from "@/lib/use-step-player";
+import { useLessonPlayer } from "@/lib/use-lesson-player";
 import {
   createStartStep,
   deleteSteps,
@@ -25,7 +25,7 @@ export function TryLinkedList({ content: { code, example } }: { content: LinkedL
   const [errors, setErrors] = useState<{ value?: string; position?: string }>({});
   const valueRef = useRef<HTMLInputElement>(null);
   const positionRef = useRef<HTMLInputElement>(null);
-  const { playFromStart, ...player } = useStepPlayer(steps.length, 1800);
+  const { playFromStart, ...player } = useLessonPlayer(steps.length, 1800);
   // The last step holds the finished list, even while an earlier one is shown.
   const list = readList(steps.at(-1)!);
 
@@ -68,7 +68,7 @@ export function TryLinkedList({ content: { code, example } }: { content: LinkedL
         }}
         className="mt-5 flex flex-wrap items-start gap-x-3 gap-y-5"
       >
-        <div className="w-36">
+        <div className="min-w-0 flex-1 sm:w-36 sm:flex-none">
           <TextField
             ref={valueRef}
             name="value"
@@ -81,7 +81,7 @@ export function TryLinkedList({ content: { code, example } }: { content: LinkedL
             error={errors.value}
           />
         </div>
-        <div className="w-36">
+        <div className="min-w-0 flex-1 sm:w-36 sm:flex-none">
           <TextField
             ref={positionRef}
             name="position"
@@ -94,7 +94,7 @@ export function TryLinkedList({ content: { code, example } }: { content: LinkedL
             error={errors.position}
           />
         </div>
-        <div className="flex flex-wrap gap-3 sm:mt-8">
+        <div className="flex gap-3 max-sm:w-full max-sm:*:flex-auto sm:mt-8">
           <button
             type="submit"
             className="button button-main"

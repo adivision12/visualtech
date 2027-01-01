@@ -66,7 +66,7 @@ export function CodePanel({ lines: javascript, section, activeLine, variables = 
           {active ? (
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 border-l-4 border-active bg-active/20 motion-safe:transition-[transform,height] motion-safe:duration-300"
+              className="absolute inset-x-0 top-0 border-l-4 border-active bg-active/20 motion-safe:transition-[transform,height] motion-safe:duration-[calc(300ms*var(--pace,1))]"
               style={{
                 transform: `translateY(${(active[0] - 1) * 1.75}rem)`,
                 height: `${(active[1] - active[0] + 1) * 1.75}rem`,

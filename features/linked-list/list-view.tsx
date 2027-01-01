@@ -10,7 +10,7 @@ type Place = { slot: number; row: 0 | 1 };
 
 const toCqw = (slots: number) => `${(slots * 100) / SLOTS}cqw`;
 
-const slide = "motion-safe:transition-transform motion-safe:duration-600 motion-safe:ease-spring";
+const slide = "motion-safe:transition-transform motion-safe:duration-[calc(600ms*var(--pace,1))] motion-safe:ease-spring";
 
 // Arrows go side to side within a row, and bottom to top between rows.
 function arrowEnds(from: Place, to: Place): [Point, Point] {
@@ -39,7 +39,7 @@ function Arrow({ from, to, faded }: { from: Place; to: Place; faded: boolean }) 
 
   return (
     <div
-      className={`absolute top-0 left-0 h-0.75 origin-left -translate-y-1/2 transition-opacity duration-500 after:absolute after:top-1/2 after:right-0 after:size-2 after:-translate-y-1/2 after:rotate-45 after:border-t-3 after:border-r-3 after:border-stage-line motion-safe:transition-[left,top,width,rotate,opacity] starting:opacity-0 ${
+      className={`absolute top-0 left-0 h-0.75 origin-left -translate-y-1/2 transition-opacity duration-[calc(500ms*var(--pace,1))] after:absolute after:top-1/2 after:right-0 after:size-2 after:-translate-y-1/2 after:rotate-45 after:border-t-3 after:border-r-3 after:border-stage-line motion-safe:transition-[left,top,width,rotate,opacity] starting:opacity-0 ${
         faded ? "opacity-30" : ""
       } bg-stage-line`}
       style={{

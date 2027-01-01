@@ -1,6 +1,6 @@
 # Going online
 
-What is left to do, in order. Everything in the code is ready.
+Steps 1 to 3 were done on 2027-01-01. The site is at [visualtech-two.vercel.app](https://visualtech-two.vercel.app).
 
 ## 1. Choose the GitHub account
 

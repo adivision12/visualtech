@@ -14,7 +14,7 @@ export function BucketsView({ buckets, rows }: { buckets: Buckets; rows: number 
         {columns.map(({ label, values, active }) => (
           <div key={label} className="text-center">
             <div
-              className={`flex flex-col-reverse gap-0.5 rounded-lg border-2 border-t-0 p-0.5 transition-colors duration-300 ${
+              className={`flex flex-col-reverse gap-0.5 rounded-lg border-2 border-t-0 p-0.5 transition-colors duration-[calc(300ms*var(--pace,1))] ${
                 active ? "border-active bg-active/15" : "border-stage-line"
               }`}
               style={{ height: `${rows * 2 + 0.5}rem` }}

@@ -30,7 +30,7 @@ const BUBBLE_TOP = 6;
 const ARROW_ROOM = 46;
 const TITLE = 28;
 const ROW_GAP = 22;
-const INDEX_ROOM = 20;
+const INDEX_ROOM = 26;
 const POINTER_STEM = 16;
 const POINTER_LINE = 24;
 const BAR_FOOT = 30; // the lowest part of a bar, which holds its number
@@ -270,7 +270,7 @@ export function createLayout(scenes: Scene[], width: number, withBubble = true) 
         ? []
         : Array.from({ length: plan.slots - row.cells.length }, (_, i) => slotBox(row.cells.length + i)),
       indexes: plan.showIndexes
-        ? row.cells.map((_, i) => ({ x: centre(place(i)), y: floor + 2 }))
+        ? row.cells.map((_, i) => ({ x: centre(place(i)), y: floor + 8 }))
         : [],
       pointers,
       frame,

@@ -60,7 +60,7 @@ export function TraceForm({ lesson, onRun }: TraceFormProps) {
       ))}
       <button
         type="submit"
-        className="button button-main sm:mt-8"
+        className="button button-main max-sm:w-full sm:mt-8"
       >
         Show steps
       </button>

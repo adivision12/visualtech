@@ -37,8 +37,8 @@ export function TryStructure({ name, code }: { name: StructureName; code: string
   return (
     <>
       <div className="mt-5 flex flex-wrap items-start gap-x-8 gap-y-5">
-        <form noValidate onSubmit={handleSubmit} className="flex items-start gap-3">
-          <div className="w-40">
+        <form noValidate onSubmit={handleSubmit} className="flex items-start gap-3 max-sm:w-full">
+          <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
             <TextField
               ref={inputRef}
               name="value"
@@ -58,7 +58,7 @@ export function TryStructure({ name, code }: { name: StructureName; code: string
             {addName}
           </button>
         </form>
-        <div className="flex flex-wrap gap-3 sm:mt-8">
+        <div className="flex gap-3 max-sm:w-full max-sm:*:flex-auto sm:mt-8">
           <button type="button" className="button" onClick={() => dispatch({ type: "remove" })}>
             {removeName}
           </button>

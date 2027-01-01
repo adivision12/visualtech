@@ -8,7 +8,7 @@ import { draw } from "@/features/your-code/draw";
 import { CodeError } from "@/features/your-code/instrument";
 import { record, show } from "@/features/your-code/recorder";
 import { samples } from "@/features/your-code/samples";
-import { useStepPlayer } from "@/lib/use-step-player";
+import { useLessonPlayer } from "@/lib/use-lesson-player";
 
 type Try = { code: string; input: number[] };
 type Result = { steps: TraceStep[]; isRight: boolean; answer: string; expected: string } | { error: string };
@@ -108,7 +108,7 @@ export function Preview({ shownCode }: { shownCode: Record<string, string> }) {
 }
 
 function Player({ code, steps }: { code: string; steps: TraceStep[] }) {
-  const player = useStepPlayer(steps.length, 2000);
+  const player = useLessonPlayer(steps.length, 2000);
   const lesson = useMemo(() => ({ code: code.split("\n") }), [code]);
   return (
     <TracePanels lesson={lesson} steps={steps} index={player.index}>

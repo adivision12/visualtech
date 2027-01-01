@@ -58,7 +58,7 @@ export default async function LevelPage({ params }: PageProps<"/[subject]/[level
 
 function ReadyLessons({ topic, levelHref }: { topic: Topic; levelHref: string }) {
   return (
-    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {topic.lessons.map(({ slug, title, summary }) => (
         <li key={title}>
           <Link

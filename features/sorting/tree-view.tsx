@@ -47,7 +47,7 @@ export function TreeView({ step }: { step: SortStep }) {
         return (
           <div
             key={id}
-            className="absolute top-0 left-0 motion-safe:transition-transform motion-safe:duration-600 motion-safe:ease-spring"
+            className="absolute top-0 left-0 motion-safe:transition-transform motion-safe:duration-[calc(600ms*var(--pace,1))] motion-safe:ease-spring"
             style={{ transform: `translate(calc(${x}cqw - 50%), ${y}rem)` }}
           >
             <div className={`piece size-11! rounded-full! ${toneFor(step, position)}`}>{value}</div>

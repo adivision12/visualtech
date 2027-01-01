@@ -116,3 +116,9 @@ entry when a choice would be hard to guess from the code. Copy this format:
 - **Decision:** the feedback link opens a GitHub issue that is already filled in.
 - **Why:** no server, no database and no spam filter.
 - **Cost:** visitors need a GitHub account. `FEEDBACK_URL` can point to a form instead.
+
+## 2027-01-01: One speed for all lessons
+
+- **Decision:** six speeds from 0.5× to 3×, all visible. The choice is kept in the browser, like the code language.
+- **Why:** the first version was one small button that changed on each press, and it was not found.
+- **How:** the waiting time and every movement use the same factor (`--pace`), so a movement always ends before the next step.
