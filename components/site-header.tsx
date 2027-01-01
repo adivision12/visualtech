@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SearchButton } from "./search-button";
 
 const links = [
+  { name: "Paths", href: "/paths", isWide: true }, // on phones, the home page and the footer lead there
   { name: "DSA", href: "/dsa" },
   { name: "JavaScript", short: "JS", href: "/javascript" },
   { name: "System design", short: "Systems", href: "/system-design" },
@@ -21,8 +22,8 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Main" className="flex items-center gap-2 text-[0.8125rem] min-[375px]:gap-3 min-[375px]:text-sm sm:gap-8 sm:text-base">
           <SearchButton />
-          {links.map(({ name, short, href }) => (
-            <Link key={href} href={href} aria-label={name} className="py-3 font-medium whitespace-nowrap underline-offset-4 hover:underline">
+          {links.map(({ name, short, href, isWide }) => (
+            <Link key={href} href={href} aria-label={name} className={`py-3 font-medium whitespace-nowrap underline-offset-4 hover:underline ${isWide ? "max-sm:hidden" : ""}`}>
               {short ? (
                 <>
                   <span className="sm:hidden">{short}</span>

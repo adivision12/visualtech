@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { NextLesson } from "@/components/next-lesson";
 import { FinishButton } from "@/components/progress";
 import { LessonContent } from "@/features/lesson-content";
 import { findLesson, lessonParams } from "@/lib/catalog";
+import { pathsWith } from "@/lib/paths";
 import { feedbackLink, pageMetadata, site } from "@/lib/site";
 
 type LessonPageProps = PageProps<"/[subject]/[level]/[lesson]">;
@@ -32,14 +33,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       <LessonContent {...lesson} />
       <div className="mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-5 border-t border-line pt-6">
         <FinishButton slug={lesson.slug} />
-        {next && (
-          <p className="sm:text-lg">
-            Next:{" "}
-            <Link href={next.href} className="inline-block py-2 font-medium underline underline-offset-4">
-              {next.title}
-            </Link>
-          </p>
-        )}
+        <NextLesson next={next} paths={pathsWith(lesson.slug)} />
       </div>
       {feedback && (
         <p className="mt-4 text-muted">

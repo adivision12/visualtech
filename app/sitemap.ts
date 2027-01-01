@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { readyLessons, subjects } from "@/lib/catalog";
+import { paths as learningPaths } from "@/lib/paths";
 import { site } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -10,5 +11,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...readyLessons(level).map((lesson) => `/${slug}/${level.slug}/${lesson.slug}`),
     ]),
   ]);
-  return ["/", "/about", ...paths].map((path) => ({ url: new URL(path, site.url).href }));
+  return ["/", "/about", "/paths", "/revise", ...learningPaths.map(({ slug }) => `/paths/${slug}`), ...paths].map((path) => ({ url: new URL(path, site.url).href }));
 }

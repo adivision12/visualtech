@@ -4,6 +4,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { createServer, type AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
+import { paths } from "../lib/paths.ts";
 import { readyLessons, subjects } from "../lib/catalog.ts";
 
 let server: ChildProcess;
@@ -54,7 +55,9 @@ async function visit(path: string) {
   };
 }
 
-const pages = subjects.flatMap((subject) => [
+const pages = [
+  ...paths.map(({ slug, name }) => ({ path: `/paths/${slug}`, heading: name })),
+  ...subjects.flatMap((subject) => [
   { path: `/${subject.slug}`, heading: subject.name },
   ...subject.levels.flatMap((level) => [
     { path: `/${subject.slug}/${level.slug}`, heading: level.name },
@@ -63,9 +66,10 @@ const pages = subjects.flatMap((subject) => [
       heading: title,
     })),
   ]),
-]);
+]),
+];
 
-const allPaths = ["/", "/about", ...pages.map(({ path }) => path)];
+const allPaths = ["/", "/about", "/paths", "/revise", ...pages.map(({ path }) => path)];
 
 test("every page opens with its own heading, title and description", async () => {
   const titles = new Set<string>();

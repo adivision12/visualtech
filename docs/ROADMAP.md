@@ -11,7 +11,8 @@ Noted 2027-01-01. Ready: 97 DSA lessons, each in JavaScript, Python, Java and C+
 2. **Predict, then see:** a lesson pauses and asks "what happens next?". Built in
    117 lessons, with a switch to turn it off. [The plan](PREDICT_PLAN.md).
 3. **JavaScript:** 35 lessons are ready, from values and references to the event loop. [The plan](JAVASCRIPT_PLAN.md).
-4. **Paths and revision.**
+4. **Paths and revision:** done. Four paths (`lib/paths.ts`) and "Revise today" (`lib/progress.ts`).
+   Left for later: two sorting algorithms that race on the same numbers.
 5. **React.**
 6. **AI, small and optional.**
 7. **What people open most**, or the lessons that are planned already: distributed systems and data at scale (15),

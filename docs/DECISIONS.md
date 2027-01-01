@@ -139,3 +139,10 @@ entry when a choice would be hard to guess from the code. Copy this format:
 - **Why:** the output in the animation comes and goes. Closed, because a learner may want to think first.
 - **How:** nothing is written by hand. The lines and reasons come from the same steps as the animation.
 - **Without it:** system design has no code, and stack, queue and linked list have many small actions instead of one answer.
+
+## 2027-01-01: Paths and revision without login
+
+- **Decision:** a path is only an ordered list of lessons that exist. Finished lessons come back after 1, 3, 7 and 21 days.
+- **How:** the browser saves, for each finished lesson, how often it was revised and the day it was last seen. The older
+  format, a list without days, is still read. Those lessons are due at once, at most 5 shown at a time.
+- **Cost:** progress stays on one device, and is lost when the browser's data is deleted.

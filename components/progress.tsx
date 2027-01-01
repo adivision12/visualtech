@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { toggleFinished, useFinished } from "@/lib/progress";
 
 // A tick beside the title of a finished lesson.
@@ -41,7 +42,11 @@ export function FinishButton({ slug }: { slug: string }) {
             <span aria-hidden="true" className="font-bold text-accent">
               ✓{" "}
             </span>
-            Finished
+            Finished. It comes back in{" "}
+            <Link href="/revise" className="underline underline-offset-4">
+              Revise
+            </Link>
+            .
           </>
         )}
       </p>

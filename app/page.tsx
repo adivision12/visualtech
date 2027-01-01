@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createDemos } from "@/features/home/demos";
 import { HeroDemo } from "@/features/home/hero-demo";
 import { LessonPicture } from "@/features/lesson-picture";
+import { paths } from "@/lib/paths";
 import { readyLessons, subjects } from "@/lib/catalog";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -71,6 +72,21 @@ export default function Home() {
           </section>
         ))}
       </div>
+
+      <section className="mx-auto w-full max-w-7xl px-5 pb-16 sm:px-8">
+        <h2 className="text-3xl font-bold sm:text-4xl">Not sure where to start?</h2>
+        <p className="mt-2 text-lg text-muted">Pick a goal, and follow a clear order of lessons.</p>
+        <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {paths.map(({ slug, name, about }) => (
+            <li key={slug}>
+              <Link href={`/paths/${slug}`} className="block h-full rounded-2xl border-2 border-transparent bg-surface p-5 hover:border-accent">
+                <span className="text-xl font-semibold">{name}</span>
+                <span className="mt-1 block text-muted">{about}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }
