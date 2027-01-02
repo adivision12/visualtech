@@ -7,7 +7,7 @@
       "rows": [["file"], ["server", "browser"]],
       "start": { "file": ["m|NEXT_PUBLIC_MAP_KEY", "p|PAY_KEY"] }
     },
-    "sent": { "kind": "table", "title": "A closer look", "columns": ["checkout.tsx as you wrote it"], "start": [["log(env.NEXT_PUBLIC_MAP_KEY)"], ["log(env.PAY_KEY)"]], "beside": true }
+    "sent": { "kind": "table", "title": "A closer look", "columns": ["checkout.tsx as you wrote it"], "start": [["log(env.NEXT_PUBLIC_MAP_KEY)"], ["log(env.PAY_KEY)"]] }
   },
   "ideas": [
     "Values from .env are only for the server, until you say something else.",

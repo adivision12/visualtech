@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, type ReactNode } from "react";
+import { showPicture } from "@/lib/show-picture";
 
 type LessonProps = {
   title: string;
@@ -50,18 +51,26 @@ function LessonContent({
   ];
   const headingRef = useRef<HTMLHeadingElement>(null);
   const shownView = useRef(view);
+  const lessonRef = useRef<HTMLDivElement>(null);
 
   // The clicked link disappears with its view, so give keyboard focus a new home.
   useEffect(() => {
     if (shownView.current === view) return;
     shownView.current = view;
     headingRef.current?.focus({ preventScroll: true });
+    if (view !== "watch") return;
+    // The lesson starts to play, so bring its picture into view. Two frames later it has its height,
+    // and Next.js has done its own scrolling.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => lessonRef.current && showPicture(lessonRef.current));
+    });
+    return () => cancelAnimationFrame(frame);
   }, [view]);
 
   return (
-    <div className="max-w-6xl">
+    <div ref={lessonRef} className="max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-        <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-semibold outline-none sm:text-4xl">
+        <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-semibold outline-none">
           {title}
         </h1>
         <nav aria-label="Ways to learn" className="flex rounded-xl bg-soft p-1 max-sm:w-full">
@@ -87,7 +96,8 @@ function LessonContent({
       {view === "front" && <p className="mt-4 max-w-[60ch] text-lg text-muted">{description}</p>}
 
       {view === "front" && front}
-      {view === "watch" && watch}
+      {/* The player fills the window, also when its picture is small. */}
+      {view === "watch" && <div className="xl:[--player-room:min(100svh_-_12.5rem,54rem)]">{watch}</div>}
       {view === "try" && tryIt}
     </div>
   );

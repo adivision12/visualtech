@@ -3,7 +3,7 @@
   "run": "sql",
   "panels": {
     "book": { "kind": "table", "title": "The index, sorted", "columns": ["last", "first", "row"], "start": [["Khan", "Asha", "4"], ["Khan", "Ben", "1"], ["Mehta", "Chen", "5"], ["Rao", "Ben", "2"], ["Shah", "Asha", "3"]] },
-    "result": { "kind": "table", "title": "Result", "beside": true, "columns": ["phone"] }
+    "result": { "kind": "table", "title": "Result", "columns": ["phone"] }
   },
   "ideas": [
     "An index on two columns is sorted by the first one, and then by the second one.",

@@ -4,7 +4,7 @@
   "panels": {
     "time": { "kind": "time", "lanes": ["Request for Asha", "Request for Ben"], "end": 3500 },
     "effects": { "kind": "lists", "lists": { "asha": "Effect: Asha", "ben": "Effect: Ben" } },
-    "screen": { "kind": "screen", "beside": true }
+    "screen": { "kind": "screen" }
   },
   "ideas": [
     "Answers do not always arrive in the order in which you asked. This is called a race.",

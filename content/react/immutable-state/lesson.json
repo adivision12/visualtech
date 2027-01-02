@@ -6,7 +6,7 @@
       "kind": "tree",
       "nodes": { "state": { "label": "React keeps", "has": ["array A"] }, "one": { "in": "state", "label": "list", "tag": "array A", "has": ["Task 1: open"] } }
     },
-    "screen": { "kind": "screen", "beside": true }
+    "screen": { "kind": "screen" }
   },
   "ideas": [
     "React does not look into an array or an object. It only asks if it is the same one as before.",

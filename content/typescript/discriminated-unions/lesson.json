@@ -3,7 +3,7 @@
   "run": "typescript",
   "panels": {
     "states": { "kind": "table", "title": "Which fields are there?", "columns": ["loading", "error", "posts"], "start": [["true", "-", "-"], ["false", "offline", "-"], ["false", "-", "2 posts"]] },
-    "screen": { "kind": "screen", "title": "What the person sees", "sketch": true, "beside": true }
+    "screen": { "kind": "screen", "title": "What the person sees", "sketch": true }
   },
   "ideas": [
     "Many optional fields in one type also allow combinations that make no sense.",

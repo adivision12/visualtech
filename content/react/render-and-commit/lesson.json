@@ -7,7 +7,7 @@
       "lists": { "trigger": "1 Trigger", "render": "2 Render", "commit": "3 Commit", "page": "Elements of the page (DOM)" },
       "rows": [["trigger", "render", "commit"], ["page"]]
     },
-    "screen": { "kind": "screen", "title": "What you see", "beside": true }
+    "screen": { "kind": "screen", "title": "What you see" }
   },
   "ideas": [
     "Every change of the page has three steps: trigger, render and commit.",

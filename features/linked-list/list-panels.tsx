@@ -8,10 +8,11 @@ type ListPanelsProps = {
   steps: ListStep[];
   index: number;
   quiz?: Quiz;
+  tabs?: ReactNode; // the chapters
   children: ReactNode; // the player controls
 };
 
-export function ListPanels({ steps, index, quiz, children }: ListPanelsProps) {
+export function ListPanels({ steps, index, quiz, tabs, children }: ListPanelsProps) {
   const step = steps[index];
   const { result, reason, method, line, variables } = step;
   return (
@@ -22,8 +23,9 @@ export function ListPanels({ steps, index, quiz, children }: ListPanelsProps) {
           <ListView step={step} />
         </>
       }
-      {...{ result, reason, variables, quiz }}
+      {...{ result, reason, variables, quiz, tabs }}
       code={method.lines}
+      codeRoom={Math.max(...steps.map(({ method }) => method.lines.length))}
       allReasons={steps.map(({ reason }) => reason)}
       activeLine={line}
       section={method.section}

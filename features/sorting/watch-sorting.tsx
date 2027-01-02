@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { StoryControls } from "@/components/story-controls";
+import { PlayerControls } from "@/components/player-controls";
+import { StoryTabs } from "@/components/story-tabs";
 import { useStoryPlayer } from "@/lib/use-story-player";
 import { sortAlgorithms, type SortSlug } from "./algorithms";
 import { SortPanels } from "./sort-panels";
@@ -22,8 +23,9 @@ export function WatchSorting({ slug, content }: { slug: SortSlug; content: SortC
       index={player.shownIndex}
       answerAt={story.chapters[2].start - 1}
       quiz={player.quiz}
+      tabs={<StoryTabs chapters={story.chapters} player={player} />}
     >
-      <StoryControls story={story} player={player} />
+      <PlayerControls stepCount={story.steps.length} {...player} />
     </SortPanels>
   );
 }

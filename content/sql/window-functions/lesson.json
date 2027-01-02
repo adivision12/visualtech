@@ -3,7 +3,7 @@
   "run": "sql",
   "panels": {
     "sales": { "kind": "table", "title": "sales", "columns": ["day", "seller", "amount"], "start": [["1", "Asha", "10"], ["2", "Ben", "40"], ["3", "Asha", "30"], ["4", "Ben", "20"]] },
-    "result": { "kind": "table", "title": "Result", "beside": true, "columns": ["seller", "total"] }
+    "result": { "kind": "table", "title": "Result", "columns": ["seller", "total"] }
   },
   "ideas": [
     "A window function looks at other rows, and writes its answer next to each row.",

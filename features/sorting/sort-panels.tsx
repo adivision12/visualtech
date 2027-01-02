@@ -14,10 +14,11 @@ type SortPanelsProps = {
   index: number;
   answerAt: number; // the step that gives the answer
   quiz?: Quiz;
+  tabs?: ReactNode; // the chapters
   children: ReactNode; // the player controls
 };
 
-export function SortPanels({ code, algorithm, steps, index, answerAt, quiz, children }: SortPanelsProps) {
+export function SortPanels({ code, algorithm, steps, index, answerAt, quiz, tabs, children }: SortPanelsProps) {
   const { showTree } = algorithm;
   const step = steps[index];
   const bubble = quiz?.question?.bubble;
@@ -43,6 +44,7 @@ export function SortPanels({ code, algorithm, steps, index, answerAt, quiz, chil
       result={bubble ?? describeStep(step)}
       reason={step.reason}
       quiz={quiz}
+      tabs={tabs}
       allReasons={steps.map(({ reason }) => reason)}
       code={code}
       activeLine={step.line}

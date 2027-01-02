@@ -7,7 +7,7 @@
       "lists": { "field": "1 In the field", "change": "2 onChange", "render": "4 Render", "state": "3 State" },
       "rows": [["field", "change"], ["render", "state"]]
     },
-    "screen": { "kind": "screen", "beside": true }
+    "screen": { "kind": "screen" }
   },
   "ideas": [
     "With value, a field always shows the state. This is called a controlled input.",

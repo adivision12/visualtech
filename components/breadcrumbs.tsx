@@ -5,7 +5,7 @@ type BreadcrumbsProps = { links: { name: string; href: string }[] };
 // The way back up, for example: DSA / Fundamentals
 export function Breadcrumbs({ links }: BreadcrumbsProps) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-3">
+    <nav aria-label="Breadcrumb" className="mb-2 lg:mb-1">
       <ol className="flex flex-wrap items-center gap-x-2">
         {links.map(({ name, href }, index) => (
           <li key={href} className="flex items-center gap-x-2">
@@ -14,7 +14,7 @@ export function Breadcrumbs({ links }: BreadcrumbsProps) {
                 /
               </span>
             )}
-            <Link href={href} className="inline-block py-2 underline underline-offset-4">
+            <Link href={href} className="inline-block py-2 underline underline-offset-4 lg:py-1">
               {name}
             </Link>
           </li>

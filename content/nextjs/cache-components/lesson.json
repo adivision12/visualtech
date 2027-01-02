@@ -8,7 +8,7 @@
       "border": { "in": "page", "label": "Suspense" },
       "cart": { "in": "border", "label": "Cart", "tag": "fresh" }
     } },
-    "screen": { "kind": "screen", "url": "the stored page", "beside": true }
+    "screen": { "kind": "screen", "url": "the stored page" }
   },
   "ideas": [
     "With cacheComponents, you decide for each part of a page when it is made, and not for the whole page.",

@@ -6,7 +6,7 @@
       "kind": "tree",
       "nodes": { "App": { "has": ["likes: 0"] }, "Title": { "in": "App", "has": ["text: Beach"] }, "Comments": { "in": "App", "has": ["open: false"] } }
     },
-    "screen": { "kind": "screen", "beside": true }
+    "screen": { "kind": "screen" }
   },
   "ideas": [
     "A component renders again when its state changes, or when its parent renders.",

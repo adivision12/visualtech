@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { PlayerLayout, StageCaption } from "@/components/player-layout";
-import { StoryControls } from "@/components/story-controls";
+import { PlayerControls } from "@/components/player-controls";
+import { StoryTabs } from "@/components/story-tabs";
 import { pickQuestions } from "@/lib/questions";
 import { useStoryPlayer } from "@/lib/use-story-player";
 import { useWidth } from "@/lib/use-width";
@@ -40,13 +41,14 @@ export function WatchTour({ story, panels, programs, output }: Pick<Tour, "story
       }
       {...{ result, reason, output }}
       quiz={player.quiz}
+      tabs={<StoryTabs chapters={story.chapters} player={player} />}
       code={program.lines}
       files={{ names: programs.map(({ name }) => name), current: file, room: Math.max(...programs.map(({ lines }) => lines.length)) }}
       allReasons={steps.map(({ reason }) => reason)}
       activeLine={lines}
       shownOutput={prints.length}
     >
-      <StoryControls story={story} player={player} />
+      <PlayerControls stepCount={story.steps.length} {...player} />
     </PlayerLayout>
   );
 }

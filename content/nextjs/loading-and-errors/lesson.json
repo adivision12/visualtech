@@ -8,7 +8,7 @@
       "missing": { "in": "loading", "label": "not-found.tsx" },
       "page": { "in": "missing", "label": "page.tsx" }
     } },
-    "screen": { "kind": "screen", "url": "shop.com/orders", "beside": true }
+    "screen": { "kind": "screen", "url": "shop.com/orders" }
   },
   "ideas": [
     "loading.tsx is shown while the page waits for its data.",

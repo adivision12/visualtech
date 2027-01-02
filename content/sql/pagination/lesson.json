@@ -3,7 +3,7 @@
   "run": "sql",
   "panels": {
     "posts": { "kind": "table", "title": "posts", "columns": ["id", "title"], "start": [["1", "Hello"], ["2", "Tips"], ["3", "News"], ["4", "Photo"]] },
-    "result": { "kind": "table", "title": "On the screen", "beside": true, "columns": ["id", "title"] },
+    "result": { "kind": "table", "title": "On the screen", "columns": ["id", "title"] },
     "read": { "kind": "lists", "lists": { "offset": "OFFSET reads", "cursor": "Cursor reads" }, "rows": [["offset", "cursor"]] }
   },
   "ideas": [

@@ -14,7 +14,7 @@
       "links": [["browser", "page"], ["phone", "route"], ["desk", "route"], ["page", "db"], ["route", "db"]],
       "start": { "db": { "rows": ["shoes: 3"] } }
     },
-    "answer": { "kind": "table", "title": "The answer", "columns": ["part", "value"], "beside": true }
+    "answer": { "kind": "table", "title": "The answer", "columns": ["part", "value"] }
   },
   "ideas": [
     "A file called route.ts makes an address that answers with data and not with a page.",

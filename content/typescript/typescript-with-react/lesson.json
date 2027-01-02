@@ -3,7 +3,7 @@
   "run": "typescript",
   "panels": {
     "tree": { "kind": "tree", "nodes": { "App": {}, "Card": { "in": "App" }, "input": { "in": "App" } } },
-    "types": { "kind": "table", "title": "Who writes the type?", "columns": ["name", "type", "by you"], "beside": true }
+    "types": { "kind": "table", "title": "Who writes the type?", "columns": ["name", "type", "by you"] }
   },
   "ideas": [
     "A component is a function, and its props are its parameter. So you write a type for the props.",

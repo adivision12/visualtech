@@ -2,7 +2,7 @@
   "files": ["layout.tsx", "root-layout.tsx", "page.tsx"],
   "panels": {
     "tree": { "kind": "tree", "title": "Components", "nodes": { "RootLayout": { "tag": "layout" } } },
-    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com/shop/shoes", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com/shop/shoes" }
   },
   "ideas": [
     "A layout is a component around pages. The page comes in as children.",

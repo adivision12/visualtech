@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ComingGrid } from "@/components/coming-grid";
+import { FirstWindow } from "@/components/first-window";
 import { PathBar } from "@/components/path-progress";
 import { QuestionsList } from "@/components/questions-list";
 import { StructuredData } from "@/components/structured-data";
@@ -28,7 +29,7 @@ const pictures: Record<string, string> = {
   "system-design": "message-queue",
 };
 
-const heroShows = ["use-state", "bubble-sort", "load-balancer"];
+const heroShows = ["use-state", "bubble-sort", "message-queue"];
 
 const count = (subject: Subject) => subject.levels.flatMap(readyLessons).length;
 const total = subjects.reduce((sum, subject) => sum + count(subject), 0);
@@ -68,26 +69,24 @@ export default function Home() {
         }}
       />
 
-      <section className="border-b border-line">
-        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
-          <div>
-            <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl xl:text-6xl">See how code works, one step at a time</h1>
-            <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted">
-              {total} visual lessons, from algorithms to React, Node.js and system design. Watch each step, predict the next one, and understand why.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/roadmap" className="button button-main">
-                Find your roadmap
-              </Link>
-              <a href="#subjects" className="button">
-                See all subjects
-              </a>
-            </div>
-            <p className="mt-5 text-muted">Free, and without a login.</p>
+      <FirstWindow>
+        <div>
+          <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl xl:text-6xl">See how code works, one step at a time</h1>
+          <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted">
+            {total} visual lessons, from algorithms to React, Node.js and system design. Watch each step, predict the next one, and understand why.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/roadmap" className="button button-main">
+              Find your roadmap
+            </Link>
+            <a href="#subjects" className="button">
+              See all subjects
+            </a>
           </div>
-          <LiveShow shows={createShows(heroShows)} hrefs={Object.fromEntries(heroShows.map((slug) => [slug, lessonLinks[slug].href]))} />
+          <p className="mt-5 text-muted">Free, and without a login.</p>
         </div>
-      </section>
+        <LiveShow shows={createShows(heroShows)} hrefs={Object.fromEntries(heroShows.map((slug) => [slug, lessonLinks[slug].href]))} />
+      </FirstWindow>
 
       <section id="subjects" className="mx-auto w-full max-w-7xl scroll-mt-4 px-5 pt-16 sm:px-8 lg:pt-24">
         <h2 className="text-3xl font-semibold sm:text-4xl">What do you want to understand?</h2>

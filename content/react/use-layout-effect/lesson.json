@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "order": { "kind": "lists", "title": "What happens, in order", "lists": { "late": "With useEffect", "early": "With useLayoutEffect" }, "rows": [["late"], ["early"]] },
-    "screen": { "kind": "screen", "title": "What the person sees", "beside": true }
+    "screen": { "kind": "screen", "title": "What the person sees" }
   },
   "ideas": [
     "To paint means that the browser shows the changed page on the screen.",

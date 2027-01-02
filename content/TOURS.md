@@ -85,9 +85,9 @@ Ask about things worth guessing: "How often does Counter render now?", "What is 
 
 ## The pictures
 
-Every panel has a `kind`. All can have `"title"`, and `"beside": true` puts it next to the one before on a wide
-screen. Use **1 or 2 panels**, rarely 3: on a phone they stand under each other, and the whole picture may be
-at most 560 px high. The console appears by itself when something is printed.
+Every panel has a `kind`, and all can have a `"title"`. Use **1 or 2 panels**, rarely 3. On a phone they stand below
+each other, and the whole picture may be at most 560 px high. On a wide screen the layout puts them in two columns by
+itself, when that makes the picture shorter and every text still fits. The console appears by itself when something is printed.
 A long line there goes on in the next one, so only single words have to be shorter than 27 letters.
 
 Colours mean the same everywhere: **blue** = happens now, **green** = done or good, **red** = broken or bad,

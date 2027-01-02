@@ -6,7 +6,7 @@
       "kind": "tree",
       "nodes": { "App": {}, "Cart": { "in": "App" }, "Boundary": { "in": "App" }, "Reviews": { "in": "Boundary" } }
     },
-    "screen": { "kind": "screen", "beside": true }
+    "screen": { "kind": "screen" }
   },
   "ideas": [
     "When a component throws an error while it renders, and nobody catches it, React removes the whole app.",

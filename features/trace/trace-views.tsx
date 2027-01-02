@@ -2,7 +2,7 @@
 
 import { Suspense, use, useMemo, useState } from "react";
 import { PlayerControls } from "@/components/player-controls";
-import { StoryControls } from "@/components/story-controls";
+import { StoryTabs } from "@/components/story-tabs";
 import { collectQuestions } from "@/lib/questions";
 import { useLessonPlayer } from "@/lib/use-lesson-player";
 import { useStoryPlayer } from "@/lib/use-story-player";
@@ -36,8 +36,8 @@ function Watch({ lesson }: { lesson: TraceLesson }) {
   const player = useStoryPlayer(story, questions);
 
   return (
-    <TracePanels lesson={lesson} steps={story.steps} index={player.shownIndex} output={output} answerAt={story.chapters[2].start - 1} quiz={player.quiz}>
-      <StoryControls story={story} player={player} />
+    <TracePanels lesson={lesson} steps={story.steps} index={player.shownIndex} output={output} answerAt={story.chapters[2].start - 1} quiz={player.quiz} tabs={<StoryTabs chapters={story.chapters} player={player} />}>
+      <PlayerControls stepCount={story.steps.length} {...player} />
     </TracePanels>
   );
 }

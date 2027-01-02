@@ -3,7 +3,7 @@
   "run": "typescript",
   "panels": {
     "users": { "kind": "table", "title": "The list of users", "columns": ["name", "points"], "start": [["Asha", "5"], ["Ben", "0"]] },
-    "flow": { "kind": "lists", "lists": { "user": "user", "points": "?.points", "result": "?? none" }, "rows": [["user", "points", "result"]], "beside": true }
+    "flow": { "kind": "lists", "lists": { "user": "user", "points": "?.points", "result": "?? none" }, "rows": [["user", "points", "result"]] }
   },
   "ideas": [
     "find gives a user or undefined. TypeScript puts undefined into the type, so you cannot forget it.",

@@ -7,7 +7,7 @@
       "lists": { "cart": "cart (real)", "shown": "shown", "server": "On the way to the server" },
       "rows": [["cart", "shown"], ["server"]]
     },
-    "screen": { "kind": "screen", "title": "The page", "beside": true }
+    "screen": { "kind": "screen", "title": "The page" }
   },
   "ideas": [
     "An optimistic update shows the result at once, before the server has answered.",

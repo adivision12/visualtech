@@ -7,7 +7,7 @@
       "title": "Components",
       "nodes": { "App": {}, "Picker": { "in": "App", "has": ["state: 1"] }, "Price": { "in": "App", "has": ["state: 1"] } }
     },
-    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser" }
   },
   "ideas": [
     "When two components need the same value, do not give each of them a copy.",

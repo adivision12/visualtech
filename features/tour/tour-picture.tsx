@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { SystemPicture } from "../system/system-picture.tsx";
-import { createFlowLayout, createTourLayout, wrapPrint, type Box } from "./layout.ts";
+import { createFlowLayout, createTourLayout, wrapPrint, type Box, type Place } from "./layout.ts";
 import type { FilesState, FlowState, ListsState, PanelConfig, PanelState, ScreenState, TableState, TimeState, TreeState } from "./panels.ts";
 import type { TourStep } from "./tour.ts";
 import { describeFiles, FilesView } from "./views/files-view.tsx";
@@ -10,11 +10,11 @@ import { describeTable, TableView } from "./views/table-view.tsx";
 import { describeTime, TimeView } from "./views/time-view.tsx";
 import { at, code, describeTree, Parcel, TreeView } from "./views/tree-view.tsx";
 
-export type TourPictureProps = { panels: Record<string, PanelConfig>; steps: TourStep[]; index: number; width: number };
+export type TourPictureProps = { panels: Record<string, PanelConfig>; steps: TourStep[]; index: number; width: number; room?: number };
 
 // Draws one step of a code tour. It holds no state, so it works on the server as well.
-export function TourPicture({ panels, steps, index, width }: TourPictureProps) {
-  const layout = createTourLayout(panels, steps, width);
+export function TourPicture({ panels, steps, index, width, room }: TourPictureProps) {
+  const layout = createTourLayout(panels, steps, width, room);
   const step = steps[index];
   const before = steps[index - 1];
   const link = step.link;
@@ -31,12 +31,12 @@ export function TourPicture({ panels, steps, index, width }: TourPictureProps) {
               </p>
             )}
             <div className="absolute top-0 left-0" style={at(inner)}>
-              <Panel config={config} states={steps.map(({ panels }) => panels[name])} index={index} width={inner.width} step={step} />
+              <Panel config={config} states={steps.map(({ panels }) => panels[name])} index={index} {...inner} step={step} />
             </div>
           </div>
         );
       })}
-      {link && <Crossing key={index} from={layout.places[link[0]].outer} to={layout.places[link[1]].outer} text={link[2]} size={{ width, height: layout.height }} />}
+      {link && <Crossing key={index} from={layout.places[link[0]]} to={layout.places[link[1]]} places={Object.values(layout.places)} text={link[2]} size={{ width, height: layout.height }} />}
       {layout.console && (
         <div aria-hidden="true" className="absolute top-0 left-0 rounded-xl bg-stage-deep px-3 pt-0.5" style={at(layout.console)}>
           <p className="text-[0.8125rem] leading-6 font-semibold text-stage-muted sm:text-sm sm:leading-6">Console</p>
@@ -46,7 +46,7 @@ export function TourPicture({ panels, steps, index, width }: TourPictureProps) {
               <div key={id} className="absolute top-0 left-0" style={at(layout.prints[id])}>
                 <div className={`piece ${isNew ? "pop" : ""} ${isError ? "piece-hot" : "piece-done"} ${code}`}>
                   <span className="leading-4.5">
-                    {wrapPrint(text, width).map((line, i) => (
+                    {wrapPrint(text, layout.console!.width).map((line, i) => (
                       <span key={i} className="block">
                         {line}
                       </span>
@@ -62,16 +62,16 @@ export function TourPicture({ panels, steps, index, width }: TourPictureProps) {
   );
 }
 
-type PanelProps = { config: PanelConfig; states: PanelState[]; index: number; width: number; step: TourStep };
+type PanelProps = { config: PanelConfig; states: PanelState[]; index: number; width: number; height: number; step: TourStep };
 
-function Panel({ config, states, step, ...rest }: PanelProps) {
+function Panel({ config, states, step, height, ...rest }: PanelProps) {
   switch (config.kind) {
     case "tree":
       return <TreeView states={states as TreeState[]} {...rest} />;
     case "screen":
-      return <ScreenView states={states as ScreenState[]} click={step.click} field={step.field} {...rest} />;
+      return <ScreenView states={states as ScreenState[]} click={step.click} field={step.field} height={height} {...rest} />;
     case "lists":
-      return <ListsView config={config} states={states as ListsState[]} {...rest} />;
+      return <ListsView config={config} states={states as ListsState[]} height={height} {...rest} />;
     case "time":
       return <TimeView config={config} states={states as TimeState[]} {...rest} />;
     case "files":
@@ -85,20 +85,37 @@ function Panel({ config, states, step, ...rest }: PanelProps) {
   }
 }
 
+const middle = ({ x, y, width, height }: Box) => ({ x: x + width / 2, y: y + height / 2 });
+
+// The line goes from edge to edge, so it does not cover what is inside. Past other panels it stays at the side.
+function edgeToEdge({ outer: from }: Place, { outer: to, inner, hasFrame }: Place, others: Place[]) {
+  const [a, b] = [middle(from), middle(to)];
+  const isBeside = from.x + from.width <= to.x || to.x + to.width <= from.x;
+  if (isBeside) {
+    const side = Math.sign(b.x - a.x);
+    const start = a.x + side * (from.width / 2 - 10);
+    const end = b.x - side * (to.width / 2 - 3);
+    return `M${start} ${a.y} C${start + side * 20} ${a.y} ${end - side * 20} ${b.y} ${end} ${b.y}`;
+  }
+  const isDown = b.y > a.y;
+  const start = isDown ? from.y + from.height - 10 : from.y + 10;
+  const end = isDown ? (hasFrame ? to.y + 5 : inner.y + 3) : to.y + to.height - 3;
+  const isPast = others.some(({ outer: { x, y, width } }) => y > Math.min(a.y, b.y) && y < Math.max(a.y, b.y) && x < a.x && x + width > a.x);
+  const x = isPast ? Math.min(from.x + from.width, to.x + to.width) - 12 : a.x;
+  return `M${x} ${start} L${isPast ? x : b.x} ${end}`;
+}
+
 // Something that goes from one panel to another, such as a change that React writes to the page.
-function Crossing({ from, to, text, size }: { from: Box; to: Box; text: string; size: { width: number; height: number } }) {
-  const isBeside = Math.abs(from.y - to.y) < 4;
-  const centre = ({ x, y, width, height }: Box) => ({ x: x + width / 2, y: y + Math.min(height / 2, 90) });
-  const [a, b] = [centre(from), centre(to)];
-  const start = isBeside ? a : { x: a.x, y: from.y + from.height / 2 };
-  const end = isBeside ? b : { x: b.x, y: to.y + to.height / 2 };
-  const way = `M${start.x} ${start.y} L${end.x} ${end.y}`;
+type CrossingProps = { from: Place; to: Place; places: Place[]; text: string; size: { width: number; height: number } };
+
+function Crossing({ from, to, places, text, size }: CrossingProps) {
+  const [a, b] = [middle(from.outer), middle(to.outer)];
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-4">
       <svg className="absolute inset-0 overflow-visible" {...size}>
-        <path d={way} pathLength={1} markerEnd="url(#arrow-trail)" className="arrow draw trail stroke-active stroke-[3.5]" />
+        <path d={edgeToEdge(from, to, places.filter((place) => place !== from && place !== to))} pathLength={1} markerEnd="url(#arrow-trail)" className="arrow draw trail stroke-active stroke-[3.5]" />
       </svg>
-      <div className="travel absolute top-0 left-0" style={{ offsetPath: `path("${way}")`, offsetDistance: "100%", offsetRotate: "0deg", "--leave": "200ms" } as CSSProperties}>
+      <div className="travel absolute top-0 left-0" style={{ offsetPath: `path("M${a.x} ${a.y} L${b.x} ${b.y}")`, offsetDistance: "100%", offsetRotate: "0deg", "--leave": "200ms" } as CSSProperties}>
         <Parcel>{text}</Parcel>
       </div>
     </div>

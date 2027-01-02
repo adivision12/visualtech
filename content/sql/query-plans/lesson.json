@@ -3,7 +3,7 @@
   "run": "sql",
   "panels": {
     "users": { "kind": "table", "title": "users", "columns": ["id", "name", "city"], "start": [["1", "Ben", "Delhi"], ["2", "Dana", "Pune"], ["3", "Asha", "Goa"], ["4", "Chen", "Agra"]] },
-    "index": { "kind": "lists", "beside": true, "lists": { "names": "Index: name and row" }, "rows": [["names"]] },
+    "index": { "kind": "lists", "lists": { "names": "Index: name and row" }, "rows": [["names"]] },
     "result": { "kind": "table", "title": "Result", "columns": ["city"] }
   },
   "ideas": [

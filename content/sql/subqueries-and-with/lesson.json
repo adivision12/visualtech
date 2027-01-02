@@ -3,7 +3,7 @@
   "run": "sql",
   "panels": {
     "staff": { "kind": "table", "title": "staff", "columns": ["id", "name", "team", "salary"], "start": [["1", "Asha", "web", "60"], ["2", "Ben", "web", "40"], ["3", "Chen", "app", "90"], ["4", "Dana", "app", "70"]] },
-    "small": { "kind": "table", "title": "The small answer", "beside": true, "columns": ["average"] },
+    "small": { "kind": "table", "title": "The small answer", "columns": ["average"] },
     "result": { "kind": "table", "title": "Result", "columns": ["name", "salary"] }
   },
   "ideas": [

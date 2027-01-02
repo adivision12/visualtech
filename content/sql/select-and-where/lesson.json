@@ -3,7 +3,7 @@
   "run": "sql",
   "panels": {
     "products": { "kind": "table", "title": "products", "columns": ["id", "name", "price", "stock"], "start": [["1", "Lamp", "30", "4"], ["2", "Desk", "120", "2"], ["3", "Chair", "45", "0"], ["4", "Mug", "8", "9"], ["5", "Plant", "20", "3"]] },
-    "result": { "kind": "table", "title": "Result", "beside": true, "columns": ["id", "name", "price", "stock"] }
+    "result": { "kind": "table", "title": "Result", "columns": ["id", "name", "price", "stock"] }
   },
   "ideas": [
     "WHERE tests each row for itself. Only a row that passes is in the answer.",

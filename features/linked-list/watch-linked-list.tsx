@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { StoryControls } from "@/components/story-controls";
+import { PlayerControls } from "@/components/player-controls";
+import { StoryTabs } from "@/components/story-tabs";
 import { collectQuestions } from "@/lib/questions";
 import { useStoryPlayer } from "@/lib/use-story-player";
 import type { LinkedListContent } from "./linked-list";
@@ -14,8 +15,8 @@ export function WatchLinkedList({ content }: { content: LinkedListContent }) {
   const player = useStoryPlayer(story, questions);
 
   return (
-    <ListPanels steps={story.steps} index={player.shownIndex} quiz={player.quiz}>
-      <StoryControls story={story} player={player} />
+    <ListPanels steps={story.steps} index={player.shownIndex} quiz={player.quiz} tabs={<StoryTabs chapters={story.chapters} player={player} />}>
+      <PlayerControls stepCount={story.steps.length} {...player} />
     </ListPanels>
   );
 }

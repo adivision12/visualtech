@@ -11,8 +11,7 @@
       "kind": "table",
       "title": "Found, when you are in:",
       "columns": ["path", "project", "shop"],
-      "start": [["menu.txt", "", ""], ["shop/menu.txt", "", ""], ["safe", "", ""]],
-      "beside": true
+      "start": [["menu.txt", "", ""], ["shop/menu.txt", "", ""], ["safe", "", ""]]
     }
   },
   "ideas": [

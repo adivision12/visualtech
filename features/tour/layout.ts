@@ -99,6 +99,16 @@ export function createScreenLayout(states: ScreenState[]) {
   return { top, height: top + 24 + most(heights, 40), heightOfLine };
 }
 
+// About how wide a line is.
+export function lineWidth(line: ScreenLine) {
+  const parts = [line].flat().map((text) => {
+    const { kind, text: shown } = readLine(text);
+    const extra = { title: 0, button: 24, input: 30, item: 14, check: 26, link: 0, error: 20, loading: 8, image: 40, text: 0 }[kind];
+    return shown.length * (kind === "title" ? 9.6 : 7.5) + extra;
+  });
+  return sum(parts) + 8 * (parts.length - 1);
+}
+
 // ---- Lists
 
 const LIST_HEAD = 28;
@@ -106,7 +116,7 @@ const LIST_ITEM = 30;
 const LIST_GAP = 6;
 const AREA_GAP = 10;
 
-export function createListsLayout(config: ListsConfig, states: ListsState[], width: number) {
+export function createListsLayout(config: ListsConfig, states: ListsState[], width: number, available = 0) {
   const isTight = width < 300;
   const [letter, pad, room] = isTight ? [6.7, 5, 6] : [letterOf(width) - 0.4, 8, 12];
   const names = Object.keys(config.lists);
@@ -142,8 +152,11 @@ export function createListsLayout(config: ListsConfig, states: ListsState[], wid
     row.forEach((name) => (areas[name].height = height));
     y += height + AREA_GAP;
   }
+  // The last row fills the room that is left.
+  const extra = Math.max(0, available - (y - AREA_GAP));
+  for (const name of rows.at(-1)!) areas[name].height += extra;
   return {
-    height: y - AREA_GAP,
+    height: y - AREA_GAP + extra,
     isTight,
     areas,
     placesAt: ({ lists }: ListsState): Record<string, Box> => Object.assign({}, ...names.map((name) => inside(name, lists[name]))),
@@ -235,10 +248,12 @@ export function createFlowLayout(config: FlowConfig, states: PanelState[], width
 const PANEL_GAP = 12;
 const PADDING = 12;
 const TITLE = 26;
-const BESIDE = 560; // from here on there is room for two
+const COLUMN = 240; // the least room that a column needs
+const WORTH = 50; // what two columns have to save, because one is easier to follow
 const framed = ["tree", "time", "files", "table"]; // the others have a border of their own
+const CONSOLE = "console";
 
-export function panelHeight(config: PanelConfig, states: PanelState[], width: number): number {
+function panelHeight(config: PanelConfig, states: PanelState[], width: number): number {
   switch (config.kind) {
     case "tree":
       return createTreeLayout(states as TreeState[], width).height;
@@ -254,6 +269,37 @@ export function panelHeight(config: PanelConfig, states: PanelState[], width: nu
       return createTableLayout(states as TableState[], width).height;
     case "flow":
       return createFlowLayout(config, states, width).height;
+  }
+}
+
+// Is every text of a picture readable at this width?
+function panelFits(config: PanelConfig, states: PanelState[], width: number): boolean {
+  switch (config.kind) {
+    case "tree": {
+      const { places } = createTreeLayout(states as TreeState[], width);
+      return Object.values(places).every(({ x, width: own }) => x >= 0 && x + own <= width);
+    }
+    case "screen":
+      return (states as ScreenState[]).every(({ lines }) => lines.every((line) => lineWidth(line) <= width - 24));
+    case "lists": {
+      const { fits, areas } = createListsLayout(config, states as ListsState[], width);
+      return (
+        Object.entries(config.lists).every(([name, title]) => title.length * 7.4 <= areas[name].width - 16) &&
+        (states as ListsState[]).every(({ lists }) => Object.entries(lists).every(([name, items]) => items.every((item) => fits(name, readItem(item).text))))
+      );
+    }
+    case "time": {
+      const { xOf } = createTimeLayout(config, states as TimeState[], width);
+      return (states.at(-1) as TimeState).bars.every(([, from, to, text = ""]) => text.length * 7 + 4 <= xOf(to) - xOf(from));
+    }
+    case "files": {
+      const { rows, fits } = createFilesLayout(states as FilesState[], width);
+      return rows.every(fits);
+    }
+    case "table":
+      return createTableLayout(states as TableState[], width).needed <= width;
+    case "flow":
+      return Math.max(...Object.values(config.parts).map(({ at }) => at[0])) < 2;
   }
 }
 
@@ -298,38 +344,86 @@ export function consolePlaces(steps: Pick<TourStep, "prints">[], width: number) 
 
 export type Place = { outer: Box; inner: Box; hasFrame: boolean };
 
-export function createTourLayout(panels: Record<string, PanelConfig>, steps: TourStep[], width: number) {
-  const rows: string[][] = [];
-  for (const [name, { beside }] of Object.entries(panels)) {
-    if (beside && width >= BESIDE && rows.length) rows.at(-1)!.push(name);
-    else rows.push([name]);
-  }
-  const places: Record<string, Place> = {};
-  let y = 0;
-  for (const row of rows) {
-    const own = (width - PANEL_GAP * (row.length - 1)) / row.length;
-    const heights = row.map((name, i) => {
-      const config = panels[name];
-      const hasFrame = framed.includes(config.kind);
-      const [side, top, bottom] = [hasFrame ? PADDING : 0, config.title ? TITLE + (hasFrame ? 6 : 0) : hasFrame ? PADDING : 0, hasFrame ? PADDING : 0];
-      const x = i * (own + PANEL_GAP);
-      const inner = { x: x + side, y: y + top, width: own - side * 2, height: 0 };
-      inner.height = panelHeight(config, steps.map((step) => step.panels[name]), inner.width);
-      places[name] = { outer: { x, y, width: own, height: top + inner.height + bottom }, inner, hasFrame };
-      return places[name].outer.height;
-    });
-    for (const name of row) {
-      if (places[name].hasFrame) {
-        const { outer, inner } = places[name];
-        // The smaller one of two is in the middle of its frame.
-        if (!["files", "table"].includes(panels[name].kind)) inner.y += (Math.max(...heights) - outer.height) / 2;
-        outer.height = Math.max(...heights);
+// Below each other, or a part of them in two columns when that makes the picture clearly shorter.
+function arrange(count: number, full: number[], half: number[], canShare: boolean[]) {
+  const stack = (heights: number[]) => sum(heights) + PANEL_GAP * Math.max(0, heights.length - 1);
+  let best = { from: count, split: count, to: count, cost: stack(full) - WORTH };
+  for (let from = 0; from < count; from++) {
+    for (let to = from + 2; to <= count && canShare.slice(from, to).every(Boolean); to++) {
+      for (let split = from + 1; split < to; split++) {
+        const [left, right] = [stack(half.slice(from, split)), stack(half.slice(split, to))];
+        const height = stack([...full.slice(0, from), Math.max(left, right), ...full.slice(to)]);
+        const cost = height + Math.abs(left - right) * 0.15; // columns of about the same height look better
+        if (cost < best.cost) best = { from, split, to, cost };
       }
     }
-    y += Math.max(...heights) + PANEL_GAP;
   }
+  return best;
+}
+
+// With more `room` than it needs, every row of the picture gets a part of it.
+export function createTourLayout(panels: Record<string, PanelConfig>, steps: TourStep[], width: number, room = 0) {
   const hasConsole = steps.some(({ prints }) => prints.length > 0);
-  const { places: prints, height } = hasConsole ? consolePlaces(steps, width) : { places: {}, height: 0 };
-  const console = hasConsole ? { x: 0, y, width, height } : undefined;
-  return { height: hasConsole ? y + height : y - PANEL_GAP, places, console, prints };
+  const names = [...Object.keys(panels), ...(hasConsole ? [CONSOLE] : [])];
+  const statesOf = (name: string) => steps.map((step) => step.panels[name]);
+
+  // The room around a picture, for its border and its title.
+  const edgesOf = (name: string) => {
+    const { kind, title } = panels[name];
+    const hasFrame = framed.includes(kind);
+    const pad = hasFrame ? PADDING : 0;
+    return { hasFrame, pad, top: title ? TITLE + (hasFrame ? 6 : 0) : pad };
+  };
+  const heightAt = (name: string, own: number) => {
+    if (name === CONSOLE && hasConsole) return consolePlaces(steps, own).height;
+    const { pad, top } = edgesOf(name);
+    return top + panelHeight(panels[name], statesOf(name), own - pad * 2) + pad;
+  };
+  const fitsAt = (name: string, own: number) => (name === CONSOLE && hasConsole) || panelFits(panels[name], statesOf(name), own - edgesOf(name).pad * 2);
+
+  const column = Math.floor((width - PANEL_GAP) / 2);
+  const full = names.map((name) => heightAt(name, width));
+  const canSplit = column >= COLUMN;
+  const half = canSplit ? names.map((name) => heightAt(name, column)) : full;
+  const { from, split, to } = arrange(names.length, full, half, names.map((name) => canSplit && fitsAt(name, column)));
+
+  const places: Record<string, Place> = {};
+  let console: Box | undefined;
+  const put = (name: string, x: number, y: number, own: number, height: number, room = height) => {
+    if (name === CONSOLE && hasConsole) {
+      console = { x, y, width: own, height: room };
+      return;
+    }
+    const { hasFrame, pad, top } = edgesOf(name);
+    const { kind } = panels[name];
+    const extra = room - height;
+    // A picture with a fixed size stands in the middle of the room, and the others fill it.
+    const isFixed = ["tree", "time", "flow"].includes(kind);
+    const inner = { x: x + pad, y: y + top + (isFixed ? extra / 2 : 0), width: own - pad * 2, height: height - top - pad + (isFixed ? 0 : extra) };
+    places[name] = { outer: { x, y, width: own, height: room }, inner, hasFrame };
+  };
+  // Places pictures below each other. Each gets its part of the extra room, and the last one also what is left.
+  const stackUp = (start: number, end: number, x: number, top: number, own: number, heights: number[], extra: number, left = 0) => {
+    let y = top;
+    for (let i = start; i < end; i++) {
+      const height = heights[i] + extra + (i === end - 1 ? left : 0);
+      put(names[i], x, y, own, heights[i], height);
+      y += height + PANEL_GAP;
+    }
+    return y;
+  };
+
+  const heightOf = (heights: number[], start: number, end: number) => sum(heights.slice(start, end)) + PANEL_GAP * Math.max(0, end - start - 1);
+  const [left, right] = [heightOf(half, from, split), heightOf(half, split, to)];
+  const shared = Math.max(left, right); // the height of the two columns
+  const rows = [...full.slice(0, from), ...(to > from ? [shared] : []), ...full.slice(to)];
+  const extra = Math.max(0, room - heightOf(rows, 0, rows.length)) / rows.length;
+
+  let y = stackUp(0, from, 0, 0, width, full, extra);
+  if (to > from) {
+    stackUp(from, split, 0, y, column, half, extra / (split - from), shared - left);
+    stackUp(split, to, width - column, y, column, half, extra / (to - split), shared - right);
+    y = stackUp(to, names.length, 0, y + shared + extra + PANEL_GAP, width, full, extra);
+  }
+  return { height: y - PANEL_GAP, places, console, prints: console ? consolePlaces(steps, console.width).places : {} };
 }

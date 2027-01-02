@@ -12,7 +12,7 @@
       "links": [["browser", "server"]],
       "start": { "browser": { "rows": [] }, "server": { "rows": ["app.jsx", "chart.jsx"] } }
     },
-    "screen": { "kind": "screen", "title": "The page", "beside": true }
+    "screen": { "kind": "screen", "title": "The page" }
   },
   "ideas": [
     "lazy makes a component whose code is loaded when it is first needed.",

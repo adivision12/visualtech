@@ -10,7 +10,7 @@
       },
       "links": [["browser", "pages"], ["browser", "proxy"], ["proxy", "pages"]]
     },
-    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com", "start": ["# Shop"], "beside": true }
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com", "start": ["# Shop"] }
   },
   "ideas": [
     "proxy.ts runs before the page. It sees the address, the cookies and the headers of a request.",

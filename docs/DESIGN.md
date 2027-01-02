@@ -40,6 +40,24 @@ So these are our rules:
 - **The guide sign** (`components/guide.tsx`), three bars from the logo, stands beside a sentence that explains a step.
 - **Movement explains.** Lessons play and can be paused. Nothing else moves by itself.
 
+## One screen
+
+A visitor looks at the first screen of a laptop, about 1280 × 650. On 2027-01-02 the owner saw that the demo panel was
+higher than that, and every lesson was too. So:
+
+- **The first section fills the window exactly.** Nothing of the next section and no footer is visible at the bottom edge, at any
+  window size. `FirstWindow` (words on the left, something to use on the right) does this for home, subjects, roadmaps, paths and
+  interviews. Other pages put the class `first-window` around their head and their first section. In a lesson, the player fills
+  the window, and "Mark as finished" starts below it.
+- **The demo panel fits the first screen.** Tabs and the link are one row, the sentence and the pause button are one
+  row, and the three examples are rather flat ones. They all take the same room, so nothing jumps (`features/home/shows.ts`, with a test).
+- **The sentence and the buttons of a lesson are always on the screen.** They stand together at the bottom, also when the
+  picture is higher than the window. On a phone this starts with the first press, because before it they would hide the picture.
+  Opening "Watch" and every button bring the picture into view when a part of it is hidden (`lib/show-picture.ts`).
+- **The program never decides the height.** Beside a picture it scrolls in its own place, and follows the line that runs.
+- **Pictures use the width first.** On a wide screen, parts of a picture go into two columns (`features/tour/layout.ts`).
+- **An arrow goes from edge to edge.** It never covers a text.
+
 ## Reach
 
 - Every page has its own title, description and picture for shared links.

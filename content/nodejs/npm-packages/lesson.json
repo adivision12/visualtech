@@ -11,8 +11,7 @@
       "kind": "files",
       "title": "Your project",
       "files": ["package.json"],
-      "labels": { "package.json": "^1.2.3" },
-      "beside": true
+      "labels": { "package.json": "^1.2.3" }
     }
   },
   "ideas": [

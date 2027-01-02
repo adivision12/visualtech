@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "tree": { "kind": "tree", "title": "Who calls whom", "nodes": { "App": {}, "Menu": { "in": "App" }, "Lamp": { "in": "App" } } },
-    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser" }
   },
   "ideas": [
     "A custom hook is a function that calls other hooks. Its name starts with use.",

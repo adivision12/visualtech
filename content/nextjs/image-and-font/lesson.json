@@ -2,7 +2,7 @@
   "files": ["first-try.tsx", "page.tsx", "layout.tsx"],
   "panels": {
     "screen": { "kind": "screen", "title": "Browser", "url": "shop.com/shoes", "start": ["# Red shoes", "Light shoes for long days.", "[Buy]"] },
-    "loaded": { "kind": "table", "title": "What the browser loads", "columns": ["file", "kind", "size"], "beside": true }
+    "loaded": { "kind": "table", "title": "What the browser loads", "columns": ["file", "kind", "size"] }
   },
   "ideas": [
     "A picture without a size makes the page jump, because the browser cannot keep a place for it.",

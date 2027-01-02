@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "renders": { "kind": "lists", "lists": { "first": "First render", "second": "Second render", "asked": "Asked for the next render" }, "rows": [["first", "second"], ["asked"]] },
-    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser" }
   },
   "ideas": [
     "Every render gets its own value from useState. This value never changes.",

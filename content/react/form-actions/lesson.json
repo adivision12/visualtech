@@ -9,7 +9,7 @@
       "rows": [["join"], ["pending", "result"]],
       "start": { "pending": ["p|false"], "result": ["r|{}"] }
     },
-    "screen": { "kind": "screen", "title": "The page", "beside": true }
+    "screen": { "kind": "screen", "title": "The page" }
   },
   "ideas": [
     "Give a form a function with action, and React calls it with everything that was typed.",

@@ -15,7 +15,7 @@ export default async function LessonLayout({
   return (
     <div className="flex flex-1">
       <LessonSidebar levelHref={levelHref} topics={topics} />
-      <main className="min-w-0 flex-1 px-5 py-4 sm:px-8 md:py-6 lg:px-12">
+      <main className="min-w-0 flex-1 px-5 py-4 sm:px-8 xl:px-10">
         <Breadcrumbs
           links={[
             { name: subject.shortName, href: `/${subject.slug}` },

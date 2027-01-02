@@ -6,8 +6,7 @@
       "kind": "lists",
       "lists": { "wait": "Waits", "asked": "Asked for", "calls": "isIntersecting" },
       "rows": [["wait", "asked"], ["calls"]],
-      "later": ["calls"],
-      "beside": true
+      "later": ["calls"]
     }
   },
   "ideas": [

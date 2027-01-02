@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "values": { "kind": "table", "title": "What the braces give", "columns": ["In the braces", "Value"], "start": [["=== 0 ? a : b", ""], ["length && b", ""], ["length > 0 && b", ""]] },
-    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser" }
   },
   "ideas": [
     "There is no special syntax. Inside the braces you write JavaScript, and React draws the value.",

@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "tree": { "kind": "tree", "title": "Components", "nodes": { "App": {}, "Counter": { "in": "App" } } },
-    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser" }
   },
   "ideas": [
     "State is a value that React keeps for one component between its renders.",

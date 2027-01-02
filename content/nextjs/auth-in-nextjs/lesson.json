@@ -12,7 +12,7 @@
       },
       "links": [["asha", "page"], ["asha", "action"], ["ben", "page"], ["ben", "action"], ["page", "layer"], ["action", "layer"]]
     },
-    "db": { "kind": "table", "title": "Database", "columns": ["what", "value", "whose"], "start": [["order 7", "Red shoes", "Asha"], ["order 8", "Blue bag", "Ben"]], "beside": true }
+    "db": { "kind": "table", "title": "Database", "columns": ["what", "value", "whose"], "start": [["order 7", "Red shoes", "Asha"], ["order 8", "Blue bag", "Ben"]] }
   },
   "ideas": [
     "A login answers who you are. A permission answers what you may do. You need both checks.",

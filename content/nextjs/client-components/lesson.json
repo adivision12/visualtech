@@ -2,7 +2,7 @@
   "files": ["page.tsx", "like-button.tsx", "heart.tsx", "fold.tsx"],
   "panels": {
     "tree": { "kind": "tree", "title": "Where the code goes", "nodes": { "Page": { "tag": "server" } } },
-    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com/shoes", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com/shoes" }
   },
   "ideas": [
     "A file that starts with \"use client\" is also sent to the browser. There it can have state and react to clicks.",

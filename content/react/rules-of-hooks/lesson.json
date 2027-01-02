@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "wrong": { "kind": "table", "title": "React's list for Wrong", "columns": ["place", "value", "hook"] },
-    "right": { "kind": "table", "title": "React's list for Right", "beside": true, "columns": ["place", "value", "hook"] },
+    "right": { "kind": "table", "title": "React's list for Right", "columns": ["place", "value", "hook"] },
     "screen": { "kind": "screen" }
   },
   "ideas": [

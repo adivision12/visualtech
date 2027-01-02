@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "work": { "kind": "time", "title": "What React works on", "lanes": ["Transition: the field", "Transition: the list", "One render: field and list"], "end": 20, "unit": "steps" },
-    "screen": { "kind": "screen", "title": "The page", "beside": true }
+    "screen": { "kind": "screen", "title": "The page" }
   },
   "ideas": [
     "Some updates are urgent, such as a letter in a field. Others can wait, such as a long list.",

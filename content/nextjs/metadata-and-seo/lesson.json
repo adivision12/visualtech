@@ -2,7 +2,7 @@
   "files": ["layout.tsx", "page.tsx", "sitemap.ts"],
   "panels": {
     "screen": { "kind": "screen", "title": "What people see", "url": "a chat with Ben", "start": ["Look at these shoes:", "@ shop.com/products/7"] },
-    "tags": { "kind": "table", "title": "In the head of the HTML", "columns": ["tag", "value"], "beside": true }
+    "tags": { "kind": "table", "title": "In the head of the HTML", "columns": ["tag", "value"] }
   },
   "ideas": [
     "Search engines and chat apps read the head of your HTML. Next.js writes it from your metadata.",

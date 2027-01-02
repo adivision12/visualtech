@@ -7,7 +7,7 @@
       "lists": { "state": "React keeps", "sent": "A click sends", "reducer": "Reducer gets" },
       "rows": [["state"], ["sent", "reducer"]]
     },
-    "screen": { "kind": "screen", "beside": true }
+    "screen": { "kind": "screen" }
   },
   "ideas": [
     "A reducer is one function: it gets the state and an action, and returns the next state.",

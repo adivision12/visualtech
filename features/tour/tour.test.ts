@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { createFilesLayout, createListsLayout, createScreenLayout, createTableLayout, createTimeLayout, createTourLayout, createTreeLayout, type Box } from "./layout.ts";
+import { createFilesLayout, createListsLayout, createScreenLayout, createTableLayout, createTimeLayout, createTourLayout, createTreeLayout, lineWidth, type Box } from "./layout.ts";
 import { findTourFolder, loadTour, tourSlugs, tourSubjects, type Tour } from "./lessons.ts";
-import { readItem, readLine, readLook, type FilesState, type FlowConfig, type ListsState, type PanelConfig, type PanelState, type ScreenLine, type ScreenState, type TableState, type TimeState, type TreeState } from "./panels.ts";
+import { readItem, readLook, type FilesState, type FlowConfig, type ListsState, type PanelConfig, type PanelState, type ScreenLine, type ScreenState, type TableState, type TimeState, type TreeState } from "./panels.ts";
 import { checkTypes } from "./real/check-types.ts";
 import { runNode } from "./real/run-node.ts";
 import { runReact } from "./real/run-react.ts";
@@ -14,7 +14,7 @@ import type { Frame } from "./tour.ts";
 // ONLY=slug,slug runs a few lessons, while one is being written.
 const only = process.env.ONLY?.split(",");
 const all = tourSubjects.flatMap((subject) => tourSlugs(subject)).filter((slug) => !only || only.includes(slug));
-const WIDTHS = [254, 311, 480, 720];
+const WIDTHS = [254, 311, 480, 524, 555, 587, 720]; // phones, a small laptop, the home page, a laptop, a tablet
 const framesOf = ({ lesson }: Tour) => [...lesson.intro, ...lesson.running, ...lesson.ending];
 
 for (const slug of all) {
@@ -131,7 +131,8 @@ for (const slug of all) {
     for (const width of WIDTHS) {
       const layout = createTourLayout(tour.panels, steps, width);
       assert.ok(layout.height <= (width < 400 ? 560 : 620), `${layout.height} px high at ${width} px`);
-      for (const prints of new Set(steps.map(({ prints }) => prints))) checkBoxes(prints.map(({ id }) => layout.prints[id]), width, `console at ${width} px`);
+      for (const prints of new Set(steps.map(({ prints }) => prints))) checkBoxes(prints.map(({ id }) => layout.prints[id]), layout.console?.width ?? width, `console at ${width} px`);
+      checkBoxes([...Object.values(layout.places).map(({ outer }) => outer), ...(layout.console ? [layout.console] : [])], width, `the parts at ${width} px`);
       for (const [name, config] of Object.entries(tour.panels)) {
         checkPanel(config, steps.map(({ panels }) => panels[name]), layout.places[name].inner.width, `${name} at ${width} px`);
       }
@@ -178,7 +179,7 @@ function checkPanel(config: PanelConfig, states: PanelState[], width: number, wh
       for (const { lines } of states as ScreenState[]) {
         for (const line of lines) {
           const parts = [line].flat();
-          const needed = parts.reduce((total, text) => total + widthOf(text), 8 * (parts.length - 1));
+          const needed = lineWidth(line);
           assert.ok(needed <= width - 24, `"${parts.join(" ")}" needs ${Math.round(needed)} px: ${where}`);
         }
       }
@@ -228,13 +229,6 @@ function checkFlow({ parts }: FlowConfig, width: number, where: string) {
   // The longest word of a name cannot be cut.
   for (const { label } of Object.values(parts)) for (const word of label.split(/[ -]/)) assert.ok(word.length * (width < 400 ? 6.8 : 7.4) <= room, `"${label}" does not fit: ${where}`);
 }
-
-const widthOf = (line: string) => {
-  const { kind, text } = readLine(line);
-  const letter = kind === "title" ? 9.6 : 7.5;
-  const extra = { title: 0, button: 24, input: 30, item: 14, check: 26, link: 0, error: 20, loading: 8, image: 40, text: 0 }[kind];
-  return text.length * letter + extra;
-};
 
 function checkBoxes(places: Box[], width: number, where: string) {
   places.forEach((a, i) => {

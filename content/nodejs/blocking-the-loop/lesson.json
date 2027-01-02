@@ -3,7 +3,7 @@
   "run": "node",
   "panels": {
     "once": { "kind": "time", "title": "Report 1, all at once (ms)", "lanes": ["The one thread", "Asha"], "end": 550 },
-    "pieces": { "kind": "time", "title": "Report 2, in five pieces (ms)", "lanes": ["The one thread", "Ben"], "end": 550, "beside": true }
+    "pieces": { "kind": "time", "title": "Report 2, in five pieces (ms)", "lanes": ["The one thread", "Ben"], "end": 550 }
   },
   "ideas": [
     "All your JavaScript runs on one thread. While one function computes, every request and every timer waits.",

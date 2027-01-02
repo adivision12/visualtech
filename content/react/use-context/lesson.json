@@ -13,7 +13,7 @@
       "links": [["provider", "page"], ["page", "greeting"], ["provider", "context"], ["context", "greeting"]],
       "start": { "provider": { "rows": ["guest"] } }
     },
-    "screen": { "kind": "screen", "beside": true }
+    "screen": { "kind": "screen" }
   },
   "ideas": [
     "Context gives a value to every component below, no matter how deep it is.",

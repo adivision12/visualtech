@@ -25,32 +25,38 @@ const sections = [
     title: "How it is built",
     text: "With Next.js, React and TypeScript. Every lesson is a file with content and a small program. Shared pictures turn its steps into moving blocks, arrows, component trees and queues. All pages are built in advance, so there is no database and no login.",
   },
-  {
-    title: "Who makes it",
-    text: "VisualTech is made by Aditya Singh, a developer who also learns with it. The code is public, and every message helps to decide what comes next.",
-  },
 ];
+
+const maker = {
+  title: "Who makes it",
+  text: "VisualTech is made by Aditya Singh, a developer who also learns with it. The code is public, and every message helps to decide what comes next.",
+};
+
+const wide = "mx-auto w-full max-w-7xl px-5 sm:px-8";
 
 export default function AboutPage() {
   return (
     <main className="flex-1">
-      <section className="border-b border-line bg-soft">
-        <div className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
-          <div>
-            <h1 className="text-4xl font-semibold sm:text-5xl">About VisualTech</h1>
-            <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted">A place to see how tech works. For people who understand a thing when they can watch it move.</p>
-          </div>
-        </div>
-      </section>
-
-      <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
-        <dl className="grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-2">
-          {sections.map(({ title, text }) => (
-            <div key={title}>
-              <dt className="text-xl font-semibold">{title}</dt>
-              <dd className="mt-2 max-w-[60ch] leading-relaxed text-muted">{text}</dd>
+      {/* The head and what VisualTech is fill the first window. */}
+      <div className="first-window flex flex-col">
+        <section className="border-b border-line bg-soft">
+          <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8">
+            <div>
+              <h1 className="text-4xl font-semibold sm:text-5xl">About VisualTech</h1>
+              <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted">A place to see how tech works. For people who understand a thing when they can watch it move.</p>
             </div>
+          </div>
+        </section>
+        <dl className={`${wide} grid flex-1 grid-cols-1 content-center gap-x-14 gap-y-10 py-12 lg:grid-cols-2`}>
+          {sections.map((section) => (
+            <Text key={section.title} {...section} />
           ))}
+        </dl>
+      </div>
+
+      <div className={`${wide} border-t border-line py-14 lg:py-20`}>
+        <dl className="grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-2">
+          <Text {...maker} />
           <div className="card p-6">
             <dt className="text-xl font-semibold">Today</dt>
             <dd className="mt-3">
@@ -76,5 +82,14 @@ export default function AboutPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+function Text({ title, text }: { title: string; text: string }) {
+  return (
+    <div>
+      <dt className="text-xl font-semibold">{title}</dt>
+      <dd className="mt-2 max-w-[60ch] leading-relaxed text-muted">{text}</dd>
+    </div>
   );
 }

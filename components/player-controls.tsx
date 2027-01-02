@@ -7,48 +7,38 @@ type PlayerControlsProps = Pick<
 > & { stepCount: number };
 
 const small =
-  "flex h-12 items-center justify-center rounded-xl border border-line font-semibold hover:bg-soft disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent";
+  "flex h-11 items-center justify-center rounded-lg border border-line font-medium hover:bg-soft disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent";
 
-export function PlayerControls({
-  index,
-  stepCount,
-  isAtEnd,
-  isPlaying,
-  goTo,
-  togglePlay,
-  isWaiting,
-  skip,
-}: PlayerControlsProps) {
+// One row where there is room. Otherwise the slider stands above the buttons.
+export function PlayerControls({ index, stepCount, isAtEnd, isPlaying, goTo, togglePlay, isWaiting, skip }: PlayerControlsProps) {
   return (
-    <div>
-      <label className="flex items-center gap-4">
-        <span className="shrink-0 font-medium tabular-nums">
-          Step {index + 1} of {stepCount}
-        </span>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <label className="flex basis-full items-center gap-3 @lg:flex-1 @lg:basis-0">
+        <span className="sr-only">Step</span>
         <input
           type="range"
           min={1}
           max={stepCount}
           value={index + 1}
           onChange={(event) => goTo(Number(event.target.value) - 1)}
-          className="h-9 min-w-0 flex-1 accent-accent"
+          className="h-8 min-w-0 flex-1 accent-accent"
         />
+        <span className="shrink-0 text-sm font-medium text-muted tabular-nums">
+          {index + 1} / {stepCount}
+        </span>
       </label>
-      {/* Side by side where there is room, otherwise the speed goes below. */}
-      <div className="mt-2 flex flex-wrap gap-3">
-        <div className="grid flex-[1_1_15rem] grid-cols-3 gap-3">
-          <button type="button" className={small} disabled={index === 0} onClick={() => goTo(index - 1)}>
-            Back
-          </button>
-          <button type="button" className={isWaiting ? small : "button button-main h-12 rounded-xl px-2!"} onClick={togglePlay}>
-            {isPlaying ? "Pause" : isAtEnd && !isWaiting ? "Replay" : "Play"}
-          </button>
-          <button type="button" className={small} disabled={isAtEnd && !isWaiting} onClick={() => (isWaiting ? skip() : goTo(index + 1))}>
-            {isWaiting ? "Skip" : "Next"}
-          </button>
-        </div>
-        <SpeedControl />
+      <div className="grid flex-1 grid-cols-3 gap-2 @lg:flex-none @lg:grid-cols-[4rem_5rem_4rem]">
+        <button type="button" className={small} disabled={index === 0} onClick={() => goTo(index - 1)}>
+          Back
+        </button>
+        <button type="button" className={isWaiting ? small : "button button-main px-2!"} onClick={togglePlay}>
+          {isPlaying ? "Pause" : isAtEnd && !isWaiting ? "Replay" : "Play"}
+        </button>
+        <button type="button" className={small} disabled={isAtEnd && !isWaiting} onClick={() => (isWaiting ? skip() : goTo(index + 1))}>
+          {isWaiting ? "Skip" : "Next"}
+        </button>
       </div>
+      <SpeedControl />
     </div>
   );
 }

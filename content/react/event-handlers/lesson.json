@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "tree": { "kind": "tree", "title": "What each button gets", "nodes": { "App": {}, "Wrong": { "in": "App", "has": ["save()"] }, "Right": { "in": "App", "has": ["save"] }, "Like": { "in": "App", "has": ["onLike"] } } },
-    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser" }
   },
   "ideas": [
     "An event handler is a function that you give to React. React calls it when the event happens.",

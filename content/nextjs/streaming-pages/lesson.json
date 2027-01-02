@@ -3,7 +3,7 @@
   "panels": {
     "time": { "kind": "time", "title": "What has the server sent? (ms)", "lanes": ["Without Suspense", "With Suspense"], "end": 2400 },
     "before": { "kind": "screen", "title": "Without Suspense", "sketch": true },
-    "after": { "kind": "screen", "title": "With Suspense", "sketch": true, "beside": true }
+    "after": { "kind": "screen", "title": "With Suspense", "sketch": true }
   },
   "ideas": [
     "Without Suspense, the whole page waits for its slowest part.",

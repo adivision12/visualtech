@@ -2,7 +2,7 @@
   "files": ["page.tsx"],
   "panels": {
     "files": { "kind": "files", "title": "Your project", "files": ["app/page.tsx"] },
-    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com" }
   },
   "ideas": [
     "Every folder inside app is one part of the address.",

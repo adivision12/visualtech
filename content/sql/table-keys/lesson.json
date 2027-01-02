@@ -3,7 +3,7 @@
   "run": "sql",
   "panels": {
     "customers": { "kind": "table", "title": "customers", "columns": ["id", "name"], "start": [["1", "Asha"], ["2", "Ben"]] },
-    "orders": { "kind": "table", "title": "orders", "beside": true, "columns": ["id", "customer_id", "item"], "start": [["10", "1", "Lamp"], ["11", "2", "Desk"]] }
+    "orders": { "kind": "table", "title": "orders", "columns": ["id", "customer_id", "item"], "start": [["10", "1", "Lamp"], ["11", "2", "Desk"]] }
   },
   "ideas": [
     "A primary key is the number of a row. No two rows have the same one.",

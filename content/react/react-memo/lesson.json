@@ -12,7 +12,7 @@
         "Jam": { "in": "App" }
       }
     },
-    "screen": { "kind": "screen", "beside": true }
+    "screen": { "kind": "screen" }
   },
   "ideas": [
     "memo skips a component when all of its props are the same as the last time.",

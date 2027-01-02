@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "tree": { "kind": "tree", "title": "Components", "nodes": { "App": {}, "Plate": { "in": "App", "label": "Item" }, "Glass": { "in": "App", "label": "Item" } } },
-    "screen": { "kind": "screen", "beside": true }
+    "screen": { "kind": "screen" }
   },
   "ideas": [
     "Props are the values that a parent gives to a child. The child gets them as one object.",

@@ -53,7 +53,7 @@ const rules: [RegExp, keyof typeof icons][] = [
 export function PartIcon({ label, isBusy }: { label: string; isBusy?: boolean }) {
   const name = rules.find(([pattern]) => pattern.test(label))?.[1] ?? "server";
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className={`size-6 fill-none stroke-current stroke-[1.9] sm:size-7 ${isBusy && name === "gear" ? "work" : ""}`} strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={`size-6 shrink-0 fill-none stroke-current stroke-[1.9] sm:size-7 ${isBusy && name === "gear" ? "work" : ""}`} strokeLinecap="round" strokeLinejoin="round">
       <path d={icons[name]} />
     </svg>
   );

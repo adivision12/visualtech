@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "screen": { "kind": "screen", "title": "Browser", "url": "Tab: New tab" },
-    "effects": { "kind": "table", "title": "The three effects", "beside": true, "columns": ["effect", "array", "before", "now"], "start": [["1", "none", "", ""], ["2", "[ ]", "", ""], ["3", "[likes]", "", ""]] }
+    "effects": { "kind": "table", "title": "The three effects", "columns": ["effect", "array", "before", "now"], "start": [["1", "none", "", ""], ["2", "[ ]", "", ""], ["3", "[likes]", "", ""]] }
   },
   "ideas": [
     "An effect is code that React runs after it has changed the page.",

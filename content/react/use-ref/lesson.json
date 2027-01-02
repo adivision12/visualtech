@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "kept": { "kind": "lists", "title": "What React keeps for App", "lists": { "shown": "State: shown", "box": "Ref: box", "field": "Ref: field" }, "rows": [["shown", "box"], ["field"]] },
-    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser" }
   },
   "ideas": [
     "useRef gives you a box with one property, current. React keeps the same box for every render.",

@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { StoryControls } from "@/components/story-controls";
+import { PlayerControls } from "@/components/player-controls";
+import { StoryTabs } from "@/components/story-tabs";
 import { useStoryPlayer } from "@/lib/use-story-player";
 import { askWhereNext } from "./questions";
 import { SearchPanels } from "./search-panels";
@@ -14,8 +15,8 @@ export function WatchSearch({ content }: { content: SearchContent }) {
   const player = useStoryPlayer(story, questions);
 
   return (
-    <SearchPanels {...content.example} code={content.code} steps={story.steps} index={player.shownIndex} answerAt={story.chapters[2].start - 1} quiz={player.quiz}>
-      <StoryControls story={story} player={player} />
+    <SearchPanels {...content.example} code={content.code} steps={story.steps} index={player.shownIndex} answerAt={story.chapters[2].start - 1} quiz={player.quiz} tabs={<StoryTabs chapters={story.chapters} player={player} />}>
+      <PlayerControls stepCount={story.steps.length} {...player} />
     </SearchPanels>
   );
 }

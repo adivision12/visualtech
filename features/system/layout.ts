@@ -1,6 +1,8 @@
 import type { Message, PartState, SystemLesson, SystemStep } from "./system.ts";
 
-const HEAD = 76; // the icon and the name
+const HEAD = 76; // the icon above the name
+const FLAT_HEAD = 50; // the icon beside the name
+const FLAT = 136; // from this width on, both fit beside each other
 const PADDING = 6;
 const NOTE_ROOM = 42; // between two parts, for a note and an arrow
 export const TRAVEL = 1000; // how long a message is on its way
@@ -34,8 +36,9 @@ export function createSystemLayout(
   const columns = Math.max(...places.map(([column]) => column)) + 1;
   const rows = Math.max(...places.map(([, row]) => row)) + 1;
   const pitch = width / columns;
-  const partWidth = Math.min(160, pitch * 0.74);
-  const heightOf = (name: string) => HEAD + (displays[name] ? displays[name] + PADDING : 0);
+  const partWidth = Math.min(168, pitch * 0.74);
+  const isFlat = partWidth >= FLAT;
+  const heightOf = (name: string) => (isFlat ? FLAT_HEAD : HEAD) + (displays[name] ? displays[name] + PADDING : 0);
 
   // Only parts that stand above each other need room between them.
   const needs = names.flatMap((name) =>
@@ -105,7 +108,7 @@ export function createSystemLayout(
     return `M${a.x} ${a.y} L${line(from, to).slice(1)} L${b.x} ${b.y}`;
   }
 
-  return { height, box, line, journey };
+  return { height, isFlat, box, line, journey };
 }
 
 const toPath = (points: Point[]) =>

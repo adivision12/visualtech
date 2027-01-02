@@ -13,7 +13,7 @@
       },
       "links": [["laptop", "git"], ["git", "build"], ["build", "cdn"], ["build", "server"], ["browser", "cdn"], ["cdn", "server"], ["browser", "server"]]
     },
-    "made": { "kind": "table", "title": "What is made when", "columns": ["what", "made", "from"], "beside": true }
+    "made": { "kind": "table", "title": "What is made when", "columns": ["what", "made", "from"] }
   },
   "ideas": [
     "next build turns your code into small files, checks the types and makes the HTML of static pages.",

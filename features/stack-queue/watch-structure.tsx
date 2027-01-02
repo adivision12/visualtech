@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { StoryControls } from "@/components/story-controls";
+import { PlayerControls } from "@/components/player-controls";
+import { StoryTabs } from "@/components/story-tabs";
 import { useStoryPlayer } from "@/lib/use-story-player";
 import { askWhichOne, createStructureStory } from "./story";
 import { StructurePanels } from "./structure-panels";
@@ -18,9 +19,10 @@ export function WatchStructure({ name, content }: { name: StructureName; content
       code={content.code}
       state={story.steps[player.shownIndex]}
       quiz={player.quiz}
+      tabs={<StoryTabs chapters={story.chapters} player={player} />}
       allReasons={story.steps.map(({ reason }) => reason)}
     >
-      <StoryControls story={story} player={player} />
+      <PlayerControls stepCount={story.steps.length} {...player} />
     </StructurePanels>
   );
 }

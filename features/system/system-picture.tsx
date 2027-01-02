@@ -17,7 +17,7 @@ const FEW = 4; // this many messages on one line are enough to show a rush
 export function SystemPicture({ parts, links, ring, width, displays = {}, step = {}, stepKey }: SystemPictureProps) {
   const { send = [], state = {}, off = [], down = [], hot = [], big = [], cut, open = [], notes = {}, add = [], hidden = [], unlinked = [] } = step;
   const on = step.on ?? send.filter(([, , , fate]) => fate !== "lost").map(([, to]) => to).concat(add);
-  const { height, box, line, journey } = createSystemLayout({ parts, ring }, displays, width);
+  const { height, isFlat, box, line, journey } = createSystemLayout({ parts, ring }, displays, width);
   const times = departures(send);
   const isDrawn = (link: [string, string]) =>
     !link.some((name) => hidden.includes(name)) && !unlinked.some((other) => isSameLink(link, other));
@@ -53,9 +53,9 @@ export function SystemPicture({ parts, links, ring, width, displays = {}, step =
           <div key={name} className={`absolute ${add.includes(name) ? "arrive" : ""}`} style={box(name)}>
             <div className={`machine relative size-full ${big.includes(name) ? "scale-112" : ""}`} style={{ "--late": late } as CSSProperties}>
               <div key={isDown ? "down" : isHot ? `hot ${stepKey}` : "well"} className={`piece late flex-col rounded-lg! p-1 ${look} ${isDown || isHot ? "shake" : ""}`}>
-                <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1">
+                <div className={`flex min-h-0 flex-1 items-center justify-center ${isFlat ? "gap-2 text-left" : "flex-col gap-1"}`}>
                   <PartIcon label={part.label} isBusy={isBusy} />
-                  <span className="text-xs sm:text-base sm:leading-tight">{part.label}</span>
+                  <span className={isFlat ? "text-sm leading-tight" : "text-xs sm:text-base sm:leading-tight"}>{part.label}</span>
                 </div>
                 {displays[name] && <PartDisplay state={value} label={part.label} height={displays[name]} />}
               </div>

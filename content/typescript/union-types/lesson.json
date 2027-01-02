@@ -3,7 +3,7 @@
   "run": "typescript",
   "panels": {
     "can": { "kind": "table", "title": "What can you call on id?", "columns": ["method", "string", "number", "id"], "start": [["trim", "✓", "✗", ""], ["toFixed", "✗", "✓", ""], ["toString", "✓", "✓", ""]] },
-    "words": { "kind": "lists", "lists": { "allowed": "Allowed", "given": "You give" }, "rows": [["allowed", "given"]], "start": { "allowed": ["string", "number"] }, "beside": true }
+    "words": { "kind": "lists", "lists": { "allowed": "Allowed", "given": "You give" }, "rows": [["allowed", "given"]], "start": { "allowed": ["string", "number"] } }
   },
   "ideas": [
     "The sign | means “or”. string | number takes a text or a number.",

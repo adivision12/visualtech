@@ -3,7 +3,7 @@
   "run": "sql",
   "panels": {
     "staff": { "kind": "table", "title": "staff", "columns": ["name", "team", "salary"], "start": [["Asha", "web", "90"], ["Ben", "web", "90"], ["Chen", "web", "70"], ["Dana", "app", "80"], ["Emil", "app", "60"]] },
-    "result": { "kind": "table", "title": "Result", "beside": true, "columns": ["name", "salary"] }
+    "result": { "kind": "table", "title": "Result", "columns": ["name", "salary"] }
   },
   "ideas": [
     "OFFSET skips rows, not values. With equal salaries, it gives the wrong answer.",

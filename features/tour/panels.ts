@@ -93,7 +93,7 @@ export type FlowState = Omit<SystemStep, "result" | "reason" | "ask">;
 
 // ---- All of them
 
-type Shared = { title?: string; beside?: true }; // beside: next to the one before, when there is room
+type Shared = { title?: string };
 export type PanelConfig = Shared &
   (
     | ({ kind: "tree" } & TreeConfig)

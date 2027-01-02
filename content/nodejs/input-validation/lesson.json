@@ -3,7 +3,7 @@
   "run": "node",
   "panels": {
     "body": { "kind": "table", "title": "The body of the request", "columns": ["field", "value", "check"] },
-    "users": { "kind": "table", "title": "Saved users", "columns": ["name", "age", "isAdmin"], "start": [], "beside": true }
+    "users": { "kind": "table", "title": "Saved users", "columns": ["name", "age", "isAdmin"], "start": [] }
   },
   "ideas": [
     "Everything in a request comes from outside: the body, the address and the headers.",

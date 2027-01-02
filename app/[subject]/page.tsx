@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FirstWindow } from "@/components/first-window";
 import { ContinueLink, LevelProgress } from "@/components/progress";
 import { QuestionsList } from "@/components/questions-list";
 import { StructuredData } from "@/components/structured-data";
@@ -47,21 +48,19 @@ export default async function SubjectPage({ params }: PageProps<"/[subject]">) {
         }}
       />
 
-      <section className="border-b border-line">
-        <div className={`${wide} grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16`}>
-          <div>
-            <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl xl:text-6xl">{subject.name}</h1>
-            <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted">{promise}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ContinueLink lessons={lessons} startHref={start.href} startLabel={start.label} />
-              <a href="#lessons" className="button">
-                See {lessons.length} lessons
-              </a>
-            </div>
+      <FirstWindow>
+        <div>
+          <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl xl:text-6xl">{subject.name}</h1>
+          <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted">{promise}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ContinueLink lessons={lessons} startHref={start.href} startLabel={start.label} />
+            <a href="#lessons" className="button">
+              See {lessons.length} lessons
+            </a>
           </div>
-          <LiveShow shows={createShows(shows)} hrefs={Object.fromEntries(shows.map((slug) => [slug, lessonLinks[slug].href]))} />
         </div>
-      </section>
+        <LiveShow shows={createShows(shows)} hrefs={Object.fromEntries(shows.map((slug) => [slug, lessonLinks[slug].href]))} />
+      </FirstWindow>
 
       <section id="lessons" className={`${wide} scroll-mt-4 pt-16 lg:pt-24`}>
         <h2 className="text-3xl font-semibold sm:text-4xl">Your way through</h2>
@@ -139,18 +138,23 @@ export default async function SubjectPage({ params }: PageProps<"/[subject]">) {
 
       <QuestionsList items={questions} />
 
-      <nav aria-label="Other subjects" className={`${wide} grid grid-cols-1 gap-5 pb-20 sm:grid-cols-2 lg:grid-cols-3`}>
-        {subjects
-          .filter((other) => other !== subject)
-          .map((other) => (
-            <Link key={other.slug} href={`/${other.slug}`} className="card flex items-start gap-4 p-5">
-              <SubjectIcon slug={other.slug} />
-              <span>
-                <span className="block text-lg font-semibold">{other.name}</span>
-                <span className="mt-1 block text-muted">{other.about}</span>
-              </span>
-            </Link>
-          ))}
+      <nav aria-labelledby="others" className={`${wide} pb-20`}>
+        <h2 id="others" className="text-3xl font-semibold sm:text-4xl">
+          Other subjects
+        </h2>
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {subjects
+            .filter((other) => other !== subject)
+            .map((other) => (
+              <Link key={other.slug} href={`/${other.slug}`} className="card flex items-start gap-4 p-5">
+                <SubjectIcon slug={other.slug} />
+                <span>
+                  <span className="block text-lg font-semibold">{other.name}</span>
+                  <span className="mt-1 block text-muted">{other.about}</span>
+                </span>
+              </Link>
+            ))}
+        </div>
       </nav>
     </main>
   );

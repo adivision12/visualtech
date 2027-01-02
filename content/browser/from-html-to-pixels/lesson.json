@@ -2,9 +2,9 @@
   "files": ["index.html", "style.css"],
   "panels": {
     "dom": { "kind": "tree", "title": "DOM, from the HTML", "nodes": {} },
-    "css": { "kind": "lists", "lists": { "rules": "CSSOM, from the CSS" }, "rows": [["rules"]], "beside": true },
+    "css": { "kind": "lists", "lists": { "rules": "CSSOM, from the CSS" }, "rows": [["rules"]] },
     "render": { "kind": "tree", "title": "Render tree, from both", "nodes": {} },
-    "screen": { "kind": "screen", "beside": true, "url": "bakery.com", "sketch": true }
+    "screen": { "kind": "screen", "url": "bakery.com", "sketch": true }
   },
   "ideas": [
     "HTML becomes the DOM, and CSS becomes the CSSOM. Both together become the render tree.",

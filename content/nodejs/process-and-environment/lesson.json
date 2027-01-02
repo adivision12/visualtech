@@ -15,8 +15,7 @@
       "kind": "table",
       "title": "What pay.js gets, and how it ends",
       "columns": ["", "1st run", "2nd run"],
-      "start": [["argv", "", ""], ["PAY_KEY", "", ""], ["folder", "", ""], ["exit code", "", ""]],
-      "beside": true
+      "start": [["argv", "", ""], ["PAY_KEY", "", ""], ["folder", "", ""], ["exit code", "", ""]]
     }
   },
   "ideas": [

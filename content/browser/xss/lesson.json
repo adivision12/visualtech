@@ -2,7 +2,7 @@
   "files": ["page.js", "comments.jsx", "server.js"],
   "panels": {
     "dom": { "kind": "tree", "title": "The page (DOM)", "nodes": { "list": { "label": "#comments" } } },
-    "screen": { "kind": "screen", "title": "Browser", "beside": true, "start": ["# Comments"] }
+    "screen": { "kind": "screen", "title": "Browser", "start": ["# Comments"] }
   },
   "ideas": [
     "HTML is text and code in one. So a text from a stranger can become a command.",

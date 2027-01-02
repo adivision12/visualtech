@@ -3,7 +3,7 @@
   "panels": {
     "time": { "kind": "time", "lanes": ["HTML", "JavaScript"], "end": 1000, "unit": "ms" },
     "table": { "kind": "table", "title": "What each side has made", "columns": ["server", "browser"] },
-    "screen": { "kind": "screen", "url": "shop.com", "beside": true }
+    "screen": { "kind": "screen", "url": "shop.com" }
   },
   "ideas": [
     "The server sends finished HTML, so people see the page before any JavaScript has arrived.",

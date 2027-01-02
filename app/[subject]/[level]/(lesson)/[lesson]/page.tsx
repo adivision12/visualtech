@@ -59,7 +59,10 @@ export default async function LessonPage({ params }: LessonPageProps) {
           ],
         }}
       />
-      <LessonContent {...lesson} />
+      {/* The lesson has the first window for itself. What comes after it starts below. */}
+      <div className="min-h-[calc(100svh-7rem)]">
+        <LessonContent {...lesson} />
+      </div>
       <div className="mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-5 border-t border-line pt-6">
         <FinishButton slug={lesson.slug} />
         <NextLesson next={next} paths={pathsWith(lesson.slug)} />

@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "timers": { "kind": "lists", "title": "Timers that run", "lists": { "messy": "Messy effect", "tidy": "Tidy effect" } },
-    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser" }
   },
   "ideas": [
     "An effect can return a function, the cleanup. It stops what the effect has started.",

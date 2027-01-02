@@ -14,7 +14,7 @@ const flag: Check = (value, place) => {
 const node = object({}, { in: text, label: text, tag: text, has: names });
 const screenLine: Check = (value, place) => (typeof value === "string" ? undefined : list(text, 2)(value, place));
 const screen = list(screenLine);
-const shared = { title: text, beside: flag };
+const shared = { title: text };
 
 const configs: Record<PanelKind, Check> = {
   tree: object({ kind: text, nodes: named(node) }, shared),

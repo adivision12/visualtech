@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "renders": { "kind": "tree", "title": "Each render has its own values", "nodes": { "first": { "label": "Render 1", "has": ["stuck: 0", "fresh: 0"] } } },
-    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser" }
   },
   "ideas": [
     "A function remembers the variables of the render in which it was made. This is a closure.",

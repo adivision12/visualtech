@@ -2,7 +2,7 @@
   "files": ["page.tsx", "products.ts"],
   "panels": {
     "tree": { "kind": "tree", "title": "One file, many pages", "nodes": { "File": { "label": "products/" }, "Shoes": { "in": "File", "label": "shoes" }, "Bag": { "in": "File", "label": "bag" }, "Hat": { "in": "File", "label": "hat" } } },
-    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com" }
   },
   "ideas": [
     "A folder in square brackets, such as [slug], fits every value at this place of the address.",

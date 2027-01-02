@@ -3,7 +3,7 @@
   "run": "sql",
   "panels": {
     "staff": { "kind": "table", "title": "staff", "columns": ["id", "name", "boss"], "start": [["1", "Asha", "NULL"], ["2", "Ben", "1"], ["3", "Chen", "1"], ["4", "Dana", "2"]] },
-    "result": { "kind": "table", "title": "Result", "beside": true, "columns": ["name"] }
+    "result": { "kind": "table", "title": "Result", "columns": ["name"] }
   },
   "ideas": [
     "NULL means that a value is missing. It is not 0, and not an empty text.",

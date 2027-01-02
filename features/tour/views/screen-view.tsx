@@ -2,11 +2,11 @@ import { createScreenLayout, SCREEN_GAP } from "../layout.ts";
 import { readLine, type ScreenState } from "../panels.ts";
 import type { ViewProps } from "./tree-view.tsx";
 
-type ScreenViewProps = ViewProps<ScreenState> & { click?: string; field?: string };
+type ScreenViewProps = ViewProps<ScreenState> & { height: number; click?: string; field?: string };
 
 // A small browser window with the page as the person sees it.
-export function ScreenView({ states, index, width, click, field }: ScreenViewProps) {
-  const { height, top, heightOfLine } = createScreenLayout(states);
+export function ScreenView({ states, index, width, height, click, field }: ScreenViewProps) {
+  const { top, heightOfLine } = createScreenLayout(states);
   const { url, lines } = states[index];
   const before = states[index - 1]?.lines.flat() ?? lines.flat();
   return (

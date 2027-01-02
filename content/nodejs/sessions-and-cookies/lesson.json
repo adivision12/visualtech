@@ -11,7 +11,7 @@
       "links": [["browser", "server"]],
       "start": { "browser": { "rows": [] }, "server": { "rows": [] } }
     },
-    "cookie": { "kind": "table", "title": "The cookie", "columns": ["part", "what it does"], "beside": true }
+    "cookie": { "kind": "table", "title": "The cookie", "columns": ["part", "what it does"] }
   },
   "ideas": [
     "HTTP has no memory, so each request has to say again who it is from.",

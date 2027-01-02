@@ -21,7 +21,7 @@ export function TimeView({ config, states, index, width }: ViewProps<TimeState> 
       ))}
       <div className="absolute inset-x-0 h-0.5 rounded bg-stage-line" style={{ top: layout.axis }} />
       {config.lanes.map((name) => (
-        <p key={name} className="absolute left-1 truncate text-[0.8125rem] leading-5 font-semibold text-stage-ink sm:text-sm sm:leading-5" style={{ top: layout.lane(name), maxWidth: width }}>
+        <p key={name} className="absolute left-2 z-3 truncate rounded-sm bg-[color-mix(in_srgb,var(--color-stage-deep)_45%,var(--color-stage))] px-1 text-[0.8125rem] leading-5 font-semibold text-stage-ink sm:text-sm sm:leading-5" style={{ top: layout.lane(name), maxWidth: width - 8 }}>
           {name}
         </p>
       ))}

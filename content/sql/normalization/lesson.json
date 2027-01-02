@@ -3,7 +3,7 @@
   "run": "sql",
   "panels": {
     "orders": { "kind": "table", "title": "orders", "columns": ["id", "item", "customer_id", "city"], "start": [["10", "Lamp", "1", "Pune"], ["11", "Desk", "2", "Agra"], ["12", "Bag", "1", "Pune"]] },
-    "customers": { "kind": "table", "title": "customers", "beside": true, "columns": ["id", "name"], "start": [["1", "Asha"], ["2", "Ben"]] },
+    "customers": { "kind": "table", "title": "customers", "columns": ["id", "name"], "start": [["1", "Asha"], ["2", "Ben"]] },
     "result": { "kind": "table", "title": "Result", "columns": ["city"] }
   },
   "ideas": [

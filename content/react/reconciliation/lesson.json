@@ -7,7 +7,7 @@
       "title": "Components and their state",
       "nodes": { "App": { "has": ["turn: 0"] }, "place": { "in": "App", "label": "Player" } }
     },
-    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser" }
   },
   "ideas": [
     "React compares the new result with the old one, place by place.",

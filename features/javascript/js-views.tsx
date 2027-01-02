@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { CodePanel } from "@/components/code-panel";
 import { PlayerControls } from "@/components/player-controls";
 import { PlayerLayout, StageCaption } from "@/components/player-layout";
-import { StoryControls } from "@/components/story-controls";
+import { StoryTabs } from "@/components/story-tabs";
 import type { Output } from "@/lib/output";
 import { pickQuestions } from "@/lib/questions";
 import { useLessonPlayer, type Quiz } from "@/lib/use-lesson-player";
@@ -22,8 +22,8 @@ export function WatchJs({ story, code, output }: Pick<JsLesson, "story" | "code"
   const questions = useMemo(() => questionsOf(story.steps), [story]);
   const player = useStoryPlayer(story, questions);
   return (
-    <JsPanels steps={story.steps} index={player.shownIndex} code={code} output={output} quiz={player.quiz}>
-      <StoryControls story={story} player={player} />
+    <JsPanels steps={story.steps} index={player.shownIndex} code={code} output={output} quiz={player.quiz} tabs={<StoryTabs chapters={story.chapters} player={player} />}>
+      <PlayerControls stepCount={story.steps.length} {...player} />
     </JsPanels>
   );
 }
@@ -70,9 +70,9 @@ function PlayVersion({ code, output, steps }: JsLesson["versions"][number]) {
   );
 }
 
-type JsPanelsProps = { steps: JsStep[]; index: number; code: string[]; output: Output; quiz?: Quiz; children: ReactNode };
+type JsPanelsProps = { steps: JsStep[]; index: number; code: string[]; output: Output; quiz?: Quiz; tabs?: ReactNode; children: ReactNode };
 
-function JsPanels({ steps, index, code, output, quiz, children }: JsPanelsProps) {
+function JsPanels({ steps, index, code, output, quiz, tabs, children }: JsPanelsProps) {
   const [measure, width] = useWidth();
   const { result, reason, line, prints } = steps[index];
   const height = useMemo(() => pictureHeight(steps, width || 300), [steps, width]);
@@ -95,7 +95,7 @@ function JsPanels({ steps, index, code, output, quiz, children }: JsPanelsProps)
           </div>
         </>
       }
-      {...{ result, reason, quiz, code, output }}
+      {...{ result, reason, quiz, tabs, code, output }}
       allReasons={steps.map(({ reason }) => reason)}
       activeLine={line}
       shownOutput={prints.length}

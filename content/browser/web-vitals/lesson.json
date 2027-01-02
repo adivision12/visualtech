@@ -2,7 +2,7 @@
   "files": ["before.html", "after.html"],
   "panels": {
     "screen": { "kind": "screen", "title": "On the phone", "url": "bakery.com", "sketch": true },
-    "vitals": { "kind": "table", "title": "Core Web Vitals", "columns": ["name", "this page", "good"], "beside": true }
+    "vitals": { "kind": "table", "title": "Core Web Vitals", "columns": ["name", "this page", "good"] }
   },
   "ideas": [
     "LCP is the time until the biggest picture or text is drawn. Good is 2.5 seconds or less.",

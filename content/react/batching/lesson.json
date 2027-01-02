@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "react": { "kind": "lists", "lists": { "state": "State in React", "line": "Waiting for the next render" }, "rows": [["state"], ["line"]] },
-    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser" }
   },
   "ideas": [
     "React waits until your handler is done. Then it renders once for all changes together.",

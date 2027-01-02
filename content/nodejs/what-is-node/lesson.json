@@ -13,7 +13,7 @@
       "links": [["v8", "libuv"], ["libuv", "system"]],
       "start": { "v8": { "rows": [] }, "libuv": { "rows": [] } }
     },
-    "names": { "kind": "table", "columns": ["name", "Browser", "Node"], "start": [["window", "", ""], ["process", "", ""], ["setTimeout", "", ""], ["node:fs", "", ""]], "beside": true }
+    "names": { "kind": "table", "columns": ["name", "Browser", "Node"], "start": [["window", "", ""], ["process", "", ""], ["setTimeout", "", ""], ["node:fs", "", ""]] }
   },
   "ideas": [
     "Node.js is a program that runs JavaScript without a browser.",

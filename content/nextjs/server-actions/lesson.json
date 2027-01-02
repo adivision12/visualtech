@@ -12,7 +12,7 @@
       "links": [["browser", "server"], ["server", "db"], ["attacker", "server"]],
       "start": { "db": { "rows": ["Love them"] } }
     },
-    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com/reviews", "start": ["# Reviews", "- Love them", ["(Your review)", "[Send]"]], "beside": true }
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com/reviews", "start": ["# Reviews", "- Love them", ["(Your review)", "[Send]"]] }
   },
   "ideas": [
     "A Server Action is a function that the browser can call and that runs on the server.",

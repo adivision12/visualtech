@@ -79,6 +79,20 @@ h3 {
   text-wrap: balance;
 }
 
+@layer base {
+  /* The footer never stands in the first window, also on a page with little text. */
+  main {
+    min-height: calc(100svh - 4rem);
+  }
+
+  /* No single word alone on the last line. Only the style, because text-wrap would also undo "nowrap". */
+  p,
+  li,
+  dd {
+    text-wrap-style: pretty;
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
@@ -96,6 +110,11 @@ dialog::backdrop {
 }
 
 @layer components {
+  /* The first section of a page ends where the window ends, so nothing of the next one is visible. The head of the site has 4rem. */
+  .first-window {
+    min-height: calc(100svh - 4rem);
+  }
+
   .stage-floor {
     color: var(--color-stage-ink);
     background: var(--color-stage);

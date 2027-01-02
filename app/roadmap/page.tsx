@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ComingGrid } from "@/components/coming-grid";
+import { FirstWindow } from "@/components/first-window";
 import { PathStart } from "@/components/path-progress";
 import { RoadMap } from "@/components/road-map";
 import { SubjectIcon } from "@/components/subject-icon";
@@ -25,42 +26,29 @@ const wide = "mx-auto w-full max-w-7xl px-5 sm:px-8";
 export default function RoadmapPage() {
   return (
     <main className="flex-1">
-      <section className="border-b border-line bg-soft">
-        <div className={`${wide} py-12 lg:py-16`}>
-          <h1 className="text-4xl font-semibold sm:text-5xl">Roadmaps</h1>
-          <p className="mt-4 max-w-[60ch] text-lg text-muted">
+      <FirstWindow>
+        <div>
+          <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl xl:text-6xl">Roadmaps</h1>
+          <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted">
             Where do you want to go? Each map shows the whole way, stage by stage. Every lesson on it is ready, and you see how far you are.
           </p>
-          <ul className="mt-8 flex flex-wrap gap-3">
-            {jobs.map(({ slug, name }) => (
-              <li key={slug}>
-                <a href={`#${slug}`} className="button">
-                  {name}
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
-      </section>
-
+        <ul className="space-y-4">
+          {jobs.map((path) => (
+            <li key={path.slug}>
+              <a href={`#${path.slug}`} className="card group block p-5 sm:px-6">
+                <span className="block text-xl font-semibold group-hover:text-accent">{path.name}</span>
+                <span className="mt-1 block text-muted">{path.about}</span>
+                <span className="mt-2 block text-sm font-medium">
+                  {path.parts.length} stages, {slugsOf(path).length} lessons. {path.time}.
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </FirstWindow>
       {jobs.map((path) => (
-        <section key={path.slug} id={path.slug} className="scroll-mt-4 border-b border-line">
-          <div className={`${wide} py-14 lg:py-20`}>
-            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-              <div>
-                <h2 className="text-3xl font-semibold sm:text-4xl">{path.name}</h2>
-                <p className="mt-3 max-w-[60ch] text-lg text-muted">{path.about}</p>
-                <p className="mt-2 text-muted">
-                  {slugsOf(path).length} lessons. {path.time}.
-                </p>
-              </div>
-              <PathStart path={path.slug} lessons={slugsOf(path).map((slug) => lessonLinks[slug])} />
-            </div>
-            <div className="mt-10">
-              <RoadMap href={`/paths/${path.slug}`} parts={path.parts} />
-            </div>
-          </div>
-        </section>
+        <JobMap key={path.slug} path={path} />
       ))}
 
       <section className={`${wide} py-14 lg:py-20`}>
@@ -114,5 +102,27 @@ export default function RoadmapPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+function JobMap({ path }: { path: (typeof jobs)[number] }) {
+  return (
+    <section id={path.slug} className="scroll-mt-4 border-b border-line">
+      <div className={`${wide} py-14 lg:py-20`}>
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+          <div>
+            <h2 className="text-3xl font-semibold sm:text-4xl">{path.name}</h2>
+            <p className="mt-3 max-w-[60ch] text-lg text-muted">{path.about}</p>
+            <p className="mt-2 text-muted">
+              {slugsOf(path).length} lessons. {path.time}.
+            </p>
+          </div>
+          <PathStart path={path.slug} lessons={slugsOf(path).map((slug) => lessonLinks[slug])} />
+        </div>
+        <div className="mt-10">
+          <RoadMap href={`/paths/${path.slug}`} parts={path.parts} />
+        </div>
+      </div>
+    </section>
   );
 }

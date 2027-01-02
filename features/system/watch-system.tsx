@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { PlayerLayout, StageCaption } from "@/components/player-layout";
-import { StoryControls } from "@/components/story-controls";
+import { PlayerControls } from "@/components/player-controls";
+import { StoryTabs } from "@/components/story-tabs";
 import { pickQuestions } from "@/lib/questions";
 import { useStoryPlayer } from "@/lib/use-story-player";
 import { displayHeights } from "./layout";
@@ -31,9 +32,10 @@ export function WatchSystem({ lesson }: { lesson: SystemLesson }) {
       result={result}
       reason={reason}
       quiz={player.quiz}
+      tabs={<StoryTabs chapters={story.chapters} player={player} />}
       allReasons={story.steps.map(({ reason }) => reason)}
     >
-      <StoryControls story={story} player={player} />
+      <PlayerControls stepCount={story.steps.length} {...player} />
     </PlayerLayout>
   );
 }

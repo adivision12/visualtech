@@ -7,45 +7,36 @@ export type PracticeQuestion = { question: string; answer: string; title: string
 
 // One question after the other, in a new order each time. The answer stays closed until you want it.
 export function InterviewPractice({ questions }: { questions: PracticeQuestion[] }) {
-  const [order, setOrder] = useState<number[]>([]);
+  // The page is built with the first question, and the others follow in a random order.
+  const [order, setOrder] = useState<number[]>([0]);
   const [place, setPlace] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
 
-  const start = () => {
-    setOrder(shuffled(questions.length));
-    setPlace(0);
-    setIsOpen(false);
-  };
   const next = () => {
-    if (place + 1 === order.length) return start();
-    setPlace(place + 1);
+    const isLast = place + 1 === questions.length;
+    if (place === 0) setOrder([order[0], ...shuffled(questions.length).filter((i) => i !== order[0])]);
+    if (isLast) setOrder(shuffled(questions.length));
+    setPlace(isLast ? 0 : place + 1);
     setIsOpen(false);
   };
-
-  if (order.length === 0) {
-    return (
-      <div className="stage-floor rounded-xl p-6 sm:p-8">
-        <h2 className="text-2xl font-semibold">Practise like in an interview</h2>
-        <p className="mt-2 max-w-[60ch] text-stage-muted">You get one question at a time. Say your answer out loud, and then compare it with ours.</p>
-        <button type="button" onClick={start} className="button button-main mt-6">
-          Ask me a question
-        </button>
-      </div>
-    );
-  }
 
   const { question, answer, title, href } = questions[order[place]];
   return (
-    <div className="stage-floor rounded-xl p-6 sm:p-8">
-      <p className="text-sm text-stage-muted">
-        Question {place + 1} of {order.length}
+    // Room for a question with its answer, so the buttons stay in their place.
+    <div className="stage-floor flex flex-col rounded-xl p-5 sm:min-h-118 sm:p-7">
+      <div className="border-b border-stage-line/40 pb-4">
+        <h2 className="text-xl font-semibold">Practise like in an interview</h2>
+        <p className="mt-1 text-stage-muted">Say your answer out loud, and then compare it with ours.</p>
+      </div>
+      <p className="mt-5 text-sm text-stage-muted">
+        Question {place + 1} of {questions.length}
       </p>
-      <h2 className="mt-2 max-w-[40ch] text-2xl leading-snug font-semibold" aria-live="polite">
+      <h3 className="mt-1 max-w-[40ch] text-2xl leading-snug font-semibold" aria-live="polite">
         {question}
-      </h2>
+      </h3>
       {isOpen && (
         <>
-          <p className="mt-4 max-w-[65ch] text-lg leading-relaxed">{answer}</p>
+          <p className="mt-3 max-w-[65ch] text-lg leading-relaxed">{answer}</p>
           <p className="mt-3 text-stage-muted">
             See it move:{" "}
             <Link href={href} className="text-stage-ink underline underline-offset-4">
@@ -54,7 +45,7 @@ export function InterviewPractice({ questions }: { questions: PracticeQuestion[]
           </p>
         </>
       )}
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="mt-auto flex flex-wrap gap-3 pt-6">
         {!isOpen && (
           <button type="button" onClick={() => setIsOpen(true)} className="button button-main">
             Show the answer

@@ -43,9 +43,9 @@ const makers: Record<string, () => Show> = {
     return { slug: "valid-parentheses", name: "Valid brackets", kind: "stage", scenes: toTraceScenes(steps), says: reasons(steps) };
   },
   "event-loop": () => jsShow("event-loop", "Event loop"),
-  closures: () => jsShow("closures", "Closures"),
+  debounce: () => jsShow("debounce", "Debounce"),
   "values-and-references": () => jsShow("values-and-references", "References"),
-  "load-balancer": () => systemShow("load-balancer", "Load balancer"),
+  cdn: () => systemShow("cdn", "CDN"),
   caching: () => systemShow("caching", "Caching"),
   "message-queue": () => systemShow("message-queue", "Message queue"),
 };
@@ -68,8 +68,8 @@ const tourNames: Record<string, string> = {
   "group-by": "Group by",
   "window-functions": "Windows",
   "from-html-to-pixels": "Pixels",
-  cors: "CORS",
-  "browser-cache": "Cache",
+  "from-address-to-page": "An address",
+  xss: "XSS",
 };
 
 function tourShow(slug: string): Show {
@@ -96,14 +96,15 @@ function systemShow(slug: string, name: string): Show {
 // Server only. The browser gets finished steps, not the algorithms.
 export const createShows = (slugs: string[]) => slugs.map((slug) => (slug in makers ? makers[slug]() : tourShow(slug)));
 
+// Rather flat ones, so the whole panel is on the first screen of a laptop.
 export const showsOf: Record<string, string[]> = {
   dsa: ["bubble-sort", "binary-search", "valid-parentheses"],
-  javascript: ["event-loop", "closures", "values-and-references"],
+  javascript: ["event-loop", "debounce", "values-and-references"],
   react: ["use-state", "lists-and-keys", "react-memo"],
   nextjs: ["file-routing", "server-components", "streaming-pages"],
   nodejs: ["node-event-loop", "first-server", "streams"],
   typescript: ["narrowing", "union-types", "generics"],
-  browser: ["from-html-to-pixels", "cors", "browser-cache"],
+  browser: ["from-html-to-pixels", "from-address-to-page", "xss"],
   sql: ["inner-join", "group-by", "window-functions"],
-  "system-design": ["load-balancer", "caching", "message-queue"],
+  "system-design": ["message-queue", "caching", "cdn"],
 };

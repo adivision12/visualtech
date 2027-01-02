@@ -1,6 +1,9 @@
 import type { Question, Questions } from "@/lib/questions";
 
-const option = "flex min-h-12 items-center justify-center rounded-lg border border-accent px-1 py-1 text-center text-sm leading-tight font-semibold min-[375px]:text-base";
+// The answers stand beside the question where there is room.
+export const asks = "flex flex-wrap items-center gap-x-5 gap-y-2.5 *:first:flex-[1_1_16rem] *:last:grow";
+
+const option = "flex min-h-11 items-center justify-center rounded-lg border border-accent px-1 py-1 text-center sm:px-4 text-sm leading-tight font-semibold min-[375px]:text-base";
 
 type QuestionOptionsProps = { question: Question; onChoose: (option: string) => void };
 
@@ -12,7 +15,7 @@ function answers(options: string[]) {
 
 export function QuestionOptions({ question: { options }, onChoose }: QuestionOptionsProps) {
   return (
-    <div role="group" aria-label="Your answer" className={`mt-3 ${answers(options)}`}>
+    <div role="group" aria-label="Your answer" className={answers(options)}>
       {options.map((text) => (
         <button key={text} type="button" onClick={() => onChoose(text)} className={`${option} bg-tint text-accent hover:bg-accent hover:text-on-accent`}>
           {text}
@@ -26,9 +29,9 @@ type FeedbackProps = { isRight: boolean; answer: string };
 
 export function Feedback({ isRight, answer }: FeedbackProps) {
   return (
-    <p className={`font-semibold ${isRight ? "text-accent" : ""}`}>
-      {isRight ? "✓ You got it" : `Not quite. The answer is: ${answer}`}
-    </p>
+    <strong className={`font-semibold ${isRight ? "text-accent" : ""}`}>
+      {isRight ? "✓ You got it. " : `Not quite. The answer is: ${answer}. `}
+    </strong>
   );
 }
 
@@ -52,8 +55,10 @@ export function QuizRoom({ questions, reasons }: { questions: Questions; reasons
       ))}
       {[...new Set([...asked.map(([step]) => Number(step)), last])].map((step) => (
         <div key={step} aria-hidden="true" className="invisible max-w-[65ch]">
-          {questions[step] && <Feedback isRight={false} answer={questions[step].answer} />}
-          <p>{reasons[step]}</p>
+          <p>
+            {questions[step] && <Feedback isRight={false} answer={questions[step].answer} />}
+            {reasons[step]}
+          </p>
           {step === last && <Score right={asked.length} of={asked.length} />}
         </div>
       ))}
@@ -63,9 +68,10 @@ export function QuizRoom({ questions, reasons }: { questions: Questions; reasons
 
 function QuestionRoom({ text, options }: Question) {
   return (
-    <div aria-hidden="true" className="invisible">
+    // On a phone it may take more, because the text stands at the bottom of the screen and grows upwards.
+    <div aria-hidden="true" className={`invisible max-sm:hidden ${asks}`}>
       <p className="max-w-[65ch] font-semibold">{text}</p>
-      <div className={`mt-3 ${answers(options)}`}>
+      <div className={answers(options)}>
         {options.map((text) => (
           <span key={text} className={option}>
             {text}

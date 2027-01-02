@@ -3,7 +3,7 @@
   "run": "sql",
   "panels": {
     "orders": { "kind": "table", "title": "orders", "columns": ["id", "city", "item", "price"], "start": [["1", "Pune", "Lamp", "20"], ["2", "Delhi", "Desk", "50"], ["3", "Pune", "Chair", "30"], ["4", "Delhi", "Lamp", "10"], ["5", "Goa", "Sofa", "40"]] },
-    "groups": { "kind": "lists", "beside": true, "lists": { "delhi": "Delhi", "pune": "Pune", "goa": "Goa" }, "rows": [["delhi", "pune", "goa"]] },
+    "groups": { "kind": "lists", "lists": { "delhi": "Delhi", "pune": "Pune", "goa": "Goa" }, "rows": [["delhi", "pune", "goa"]] },
     "result": { "kind": "table", "title": "Result", "columns": ["city", "orders", "total"] }
   },
   "ideas": [

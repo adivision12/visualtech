@@ -5,8 +5,8 @@ import { at, code, looks, type ViewProps } from "./tree-view.tsx";
 const glide = "absolute top-0 left-0 motion-safe:transition-transform motion-safe:duration-[calc(700ms*var(--pace,1))] motion-safe:ease-spring";
 
 // Named lists, such as a call stack and its queues. An item that changes its list moves there.
-export function ListsView({ config, states, index, width }: ViewProps<ListsState> & { config: ListsConfig }) {
-  const layout = createListsLayout(config, states, width);
+export function ListsView({ config, states, index, width, height }: ViewProps<ListsState> & { config: ListsConfig; height: number }) {
+  const layout = createListsLayout(config, states, width, height);
   const { lists, on } = states[index];
   const font = layout.isTight ? "font-mono text-[0.6875rem] whitespace-nowrap" : code;
   const before = states[index - 1];

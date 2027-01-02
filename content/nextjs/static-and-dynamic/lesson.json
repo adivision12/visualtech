@@ -3,7 +3,7 @@
   "panels": {
     "pages": { "kind": "lists", "title": "When is each page made?", "lists": { "build": "Once, at build", "visit": "At each visit" }, "rows": [["build", "visit"]],
       "start": { "build": ["/|○ /", "/news|○ /news", "/search|○ /search", "/help|○ /help"] } },
-    "screen": { "kind": "screen", "url": "shop.com", "beside": true }
+    "screen": { "kind": "screen", "url": "shop.com" }
   },
   "ideas": [
     "Next.js makes a page during the build when it can. This is a static page, and everybody gets the same HTML.",

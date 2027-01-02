@@ -16,7 +16,7 @@ const inLanguage = (text: string, language: Language) =>
 export function OutputPanel({ output: { input, lines }, shown = lines.length, language }: OutputPanelProps) {
   const sign = language === "python" ? "#" : "//";
   return (
-    <section aria-label="Output" className="border-t-2 border-stage px-5 py-3">
+    <section aria-label="Output" className="max-h-1/2 shrink-0 overflow-y-auto border-t-2 border-stage px-5 py-2">
       {input && (
         <dl className="mb-2">
           <dt className="font-semibold text-stage-muted">Input</dt>

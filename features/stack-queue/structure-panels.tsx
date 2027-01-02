@@ -10,13 +10,14 @@ type StructurePanelsProps = {
   state: State;
   allReasons?: string[];
   quiz?: Quiz;
+  tabs?: ReactNode; // the chapters
   children?: ReactNode; // the player controls, when there is a player
 };
 
 // Two lines, for when the learner decides what happens next.
 const reservedReason = ["-".repeat(60) + " " + "-".repeat(30)];
 
-export function StructurePanels({ name, code, state, allReasons = reservedReason, quiz, children }: StructurePanelsProps) {
+export function StructurePanels({ name, code, state, allReasons = reservedReason, quiz, tabs, children }: StructurePanelsProps) {
   const { exitName, exitIndex } = structures[name];
   const { items, line, result, reason } = state;
 
@@ -32,6 +33,7 @@ export function StructurePanels({ name, code, state, allReasons = reservedReason
       reason={reason}
       allReasons={allReasons}
       quiz={quiz}
+      tabs={tabs}
       code={code}
       activeLine={line}
       variables={{

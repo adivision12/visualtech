@@ -14,10 +14,11 @@ type SearchPanelsProps = {
   index: number;
   answerAt: number; // the step that gives the answer
   quiz?: Quiz;
+  tabs?: ReactNode; // the chapters
   children: ReactNode; // the player controls
 };
 
-export function SearchPanels({ code, values, target, steps, index, answerAt, quiz, children }: SearchPanelsProps) {
+export function SearchPanels({ code, values, target, steps, index, answerAt, quiz, tabs, children }: SearchPanelsProps) {
   const { kind, low, high, mid, line, reason } = steps[index];
   const scenes = useMemo(() => toScenes(values, target, steps), [values, target, steps]);
 
@@ -27,6 +28,7 @@ export function SearchPanels({ code, values, target, steps, index, answerAt, qui
       result={scenes[index].bubble}
       reason={reason}
       quiz={quiz}
+      tabs={tabs}
       allReasons={steps.map(({ reason }) => reason)}
       code={code}
       activeLine={line}

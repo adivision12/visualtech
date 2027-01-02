@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "rows": { "kind": "lists", "lists": { "before": "Before", "after": "After" }, "rows": [["before", "after"]] },
-    "screen": { "kind": "screen", "beside": true }
+    "screen": { "kind": "screen" }
   },
   "ideas": [
     "A key tells React which row is which when a list changes.",

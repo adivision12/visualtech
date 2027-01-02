@@ -3,7 +3,7 @@
   "run": "typescript",
   "panels": {
     "parts": { "kind": "lists", "lists": { "ts": "You write", "js": "Node runs", "gone": "Removed" }, "rows": [["ts", "js"], ["gone"]], "start": { "ts": ["interface", ": User", ": number", "nextAge()"] } },
-    "value": { "kind": "table", "title": "A user", "columns": ["field", "type says", "really is"], "start": [["name", "string", ""], ["age", "number", ""]], "beside": true }
+    "value": { "kind": "table", "title": "A user", "columns": ["field", "type says", "really is"], "start": [["name", "string", ""], ["age", "number", ""]] }
   },
   "ideas": [
     "TypeScript checks your code before it runs. Then all types are removed, and plain JavaScript is left.",

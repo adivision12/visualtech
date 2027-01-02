@@ -3,7 +3,7 @@
   "run": "react",
   "panels": {
     "tree": { "kind": "tree", "title": "Plain objects", "nodes": {} },
-    "screen": { "kind": "screen", "beside": true }
+    "screen": { "kind": "screen" }
   },
   "ideas": [
     "JSX is a nicer way to write function calls. A build tool translates it before the browser gets it.",

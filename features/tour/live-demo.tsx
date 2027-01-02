@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { CodePanel } from "@/components/code-panel";
+import { besideCode, CodeColumn } from "@/components/player-layout";
 import type { Program } from "./lessons";
 
 const MOST = 40; // printed lines on the screen
@@ -54,8 +55,8 @@ export function LiveDemo({ slug, program }: { slug: string; program: Program }) 
     setRound(round + 1);
   };
   return (
-    <div className="mt-5 grid overflow-clip rounded-xl border border-line bg-stage-deep xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-      <section aria-label="The running program" className="stage-floor flex min-w-0 flex-col gap-4 px-4 py-5 sm:px-8 sm:py-6">
+    <div className={`mt-4 grid overflow-clip rounded-xl border border-line bg-stage-deep ${besideCode}`}>
+      <section aria-label="The running program" className="stage-floor flex min-w-0 flex-col gap-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-lg font-semibold">This is the real program. Use it.</p>
           <button type="button" onClick={restart} className="min-h-11 rounded-lg border-2 border-stage-line px-4 font-semibold hover:bg-stage-line/30">
@@ -75,7 +76,9 @@ export function LiveDemo({ slug, program }: { slug: string; program: Program }) 
           </ol>
         </div>
       </section>
-      <CodePanel lines={program.lines} files={{ names: [program.name], current: 0 }} />
+      <CodeColumn rows={program.lines.length}>
+        <CodePanel lines={program.lines} files={{ names: [program.name], current: 0 }} />
+      </CodeColumn>
     </div>
   );
 }

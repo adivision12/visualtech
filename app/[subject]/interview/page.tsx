@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { FirstWindow } from "@/components/first-window";
 import { InterviewPractice } from "@/components/interview-practice";
+import { idOf } from "@/components/jump-links";
 import { findSubject } from "@/lib/catalog";
 import { interviewOf, interviewSubjects } from "@/lib/interview";
 import { pageMetadata } from "@/lib/site";
@@ -29,19 +31,30 @@ export default async function InterviewPage({ params }: PageProps<"/[subject]/in
   const questions = all(topics);
   return (
     <main className="flex-1">
-      <header className="border-b border-line bg-soft">
-        <div className="mx-auto w-full max-w-4xl px-5 pt-5 pb-10 sm:px-8">
+      <FirstWindow>
+        <div>
           <Breadcrumbs links={[{ name: subject.name, href: `/${subject.slug}` }]} />
-          <h1 className="text-4xl font-semibold sm:text-5xl">{subject.shortName} interview questions</h1>
-          <p className="mt-4 max-w-[56ch] text-lg text-muted">
+          <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl">{subject.shortName} interview questions</h1>
+          <p className="mt-4 max-w-[46ch] text-lg text-muted">
             {questions.length} questions with answers in simple words. An answer stays in your mind when you have seen it, so each one links to its lesson.
           </p>
+          <nav aria-label="Topics" className="mt-6">
+            <ul className="flex flex-wrap gap-2">
+              {topics.map(({ name, level, lessons }) => (
+                <li key={`${level} ${name}`}>
+                  <a href={`#${idOf(`${level} ${name}`)}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium hover:border-accent hover:text-accent lg:min-h-9">
+                    {name} <span className="font-normal text-muted">{all([{ name, level, lessons }]).length}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-      </header>
-      <div className="mx-auto w-full max-w-4xl px-5 pt-10 pb-20 sm:px-8">
         <InterviewPractice questions={questions} />
+      </FirstWindow>
+      <div className="mx-auto w-full max-w-4xl px-5 pt-2 pb-20 sm:px-8">
         {topics.map(({ name, level, lessons }) => (
-          <section key={`${level} ${name}`} className="mt-14">
+          <section key={`${level} ${name}`} id={idOf(`${level} ${name}`)} className="scroll-mt-6 pt-14">
             <h2 className="text-2xl font-semibold sm:text-3xl">{name}</h2>
             {lessons.map(({ title, href, questions }) => (
               <div key={href} className="mt-7">

@@ -11,7 +11,7 @@
       "links": [["browser", "server"], ["server", "memory"], ["memory", "browser"]],
       "start": { "memory": { "rows": [] } }
     },
-    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com", "beside": true }
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com" }
   },
   "ideas": [
     "In production, Next.js loads the page behind a <Link> as soon as the link is on the screen.",
