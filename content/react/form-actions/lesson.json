@@ -1,0 +1,51 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "form": {
+      "kind": "lists",
+      "title": "What useActionState keeps for you",
+      "lists": { "join": "join works on", "pending": "isPending", "result": "result" },
+      "rows": [["join"], ["pending", "result"]],
+      "start": { "pending": ["p|false"], "result": ["r|{}"] }
+    },
+    "screen": { "kind": "screen", "title": "The page", "beside": true }
+  },
+  "ideas": [
+    "Give a form a function with action, and React calls it with everything that was typed.",
+    "useActionState gives you the last result, the action for the form, and isPending.",
+    "Return an expected error like any other result, and show it on the page.",
+    "When the action is done, React resets the form: every field goes back to its defaultValue."
+  ],
+  "uses": [
+    ["Where you see it", "A login, a comment, a contact form, a search: everything that is sent and gets an answer."],
+    ["Common mistake", "Reading the form from the first argument. With useActionState, the first one is the last result, and the form comes second."],
+    ["With Next.js", "The function can run on the server. Then the same form calls it over the network, and you write no fetch."]
+  ],
+  "interview": [
+    ["What does useActionState return?", "Three things: the last result of the action, a new action that you give to the form, and isPending. So you need no state of your own for loading and errors."],
+    ["Why do the fields need no value and onChange here?", "The browser keeps the text, and React reads all fields with a name when the form is sent. You need state for a field only when something has to happen with every key."],
+    ["What is useFormStatus for?", "A component inside a form can ask whether this form is being sent, without any props. It is good for a shared submit button. It must be inside the form, and not in the component that renders the form."]
+  ],
+  "intro": [
+    ["A form has a lot to remember", "The text, is it being sent, did it work, what was wrong. By hand, that is one state for each of them.", { "line": [14, 23], "form": { "on": ["pending", "result"] } }],
+    ["You write one function", "join gets the form, talks to the server, and returns what came out. Here a timer plays the server.", { "line": [3, 9], "form": { "on": ["join"] } }],
+    ["useActionState does the rest", "It calls join, and keeps the result and isPending. action is what you give to the form.", { "line": [12, 14], "form": { "on": ["join", "pending", "result"] } }]
+  ],
+  "running": [
+    ["The form is on the page", "Nothing was sent yet. So result is the empty object from your code, and isPending is false.", { "line": [14, 23], "link": ["form", "screen", "commit"], "screen": ["# Join the club", "(Name)", "[Send]"] }],
+    ["You type Al", "The field has only a name, and no onChange. The browser keeps the text, and React does not render.", { "line": [16, 17], "type": ["Name", "Al"], "screen": ["# Join the club", "(Al)", "[Send]"] }],
+    ["Send gives the form to join", "React collects all fields with a name. You need no onSubmit, and no preventDefault.", { "line": [3, 5], "click": "Send", "link": ["screen", "form", "name: Al"], "print": "join gets Al", "form": { "join": ["*a|Al"], "on": ["join"] } }],
+    ["isPending is true while join waits", "So the button says Sending… and is disabled. Nobody can send the form twice by accident.", { "line": [18, 20], "form": { "pending": ["*p|true"], "on": ["pending"] }, "screen": ["# Join the club", "(Al)", "[Sending…]"], "ask": { "text": "join still waits for the server. What does the button say?", "options": ["Send", "Sending…"], "answer": "Sending…" } }],
+    ["join returns an error", "A short name is nothing special, so join does not throw. It returns the error and the name as its result.", { "line": 7, "wait": 1600, "form": { "join": [], "result": ["!a|Too short"], "on": ["result"] } }],
+    ["The error is shown, and Al is still there", "React resets the form after each action. The field goes back to its defaultValue, and join has returned Al for it.", { "line": [16, 21], "link": ["form", "screen", "result"], "form": { "pending": ["*p|false"], "on": ["pending"] }, "screen": ["# Join the club", "(Al)", "[Send]", "! Too short"] }],
+    ["You write a longer name", "Again only the browser works here. The old result stays until there is a new one.", { "line": [16, 17], "type": ["Al", "Asha"], "screen": ["# Join the club", "(Asha)", "[Send]", "! Too short"] }],
+    ["The same way again", "join gets Asha, isPending turns true, and the button changes. You did not write any of these steps.", { "line": [3, 6], "click": "Send", "print": "join gets Asha", "form": { "join": ["*b|Asha"], "pending": ["*p|true"], "on": ["join", "pending"] }, "screen": ["# Join the club", "(Asha)", "[Sending…]", "! Too short"] }],
+    ["join returns a welcome", "This object takes the place of the old result. It has no error and no name in it.", { "line": 8, "wait": 1600, "form": { "join": [], "result": ["+b|Welcome, Asha"], "on": ["result"] } }],
+    ["Welcome, and the field is empty", "The form is reset again. This result has no name, so the field is empty and ready for the next person.", { "line": [16, 22], "link": ["form", "screen", "result"], "form": { "pending": ["*p|false"], "on": ["pending"] }, "screen": ["# Join the club", "(Name)", "[Send]", "Welcome, Asha"], "ask": { "text": "The form was sent without an error. What is in the field now?", "options": ["Asha", "it is empty"], "answer": "it is empty" } }]
+  ],
+  "ending": [
+    ["Return what you expect, throw the rest", "A wrong name is a result. A broken server is a real error: throw it, and the nearest error boundary shows it.", { "line": [7, 8], "form": { "on": ["result"] } }],
+    ["One function in the middle", "The form goes in, a result comes out, and React tells you when it is done. That is all a form needs.", { "line": [12, 14], "form": { "on": ["join", "pending", "result"] } }]
+  ]
+}

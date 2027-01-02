@@ -1,0 +1,55 @@
+{
+  "files": ["orders.ts", "page.tsx", "actions.ts"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "asha": { "label": "User Asha", "at": [0, 0] },
+        "ben": { "label": "User Ben", "at": [0, 1] },
+        "page": { "label": "page.tsx", "at": [1, 0] },
+        "action": { "label": "Server Action", "at": [1, 1] },
+        "layer": { "label": "orders.ts", "at": [2, 0.5] }
+      },
+      "links": [["asha", "page"], ["asha", "action"], ["ben", "page"], ["ben", "action"], ["page", "layer"], ["action", "layer"]]
+    },
+    "db": { "kind": "table", "title": "Database", "columns": ["what", "value", "whose"], "start": [["order 7", "Red shoes", "Asha"], ["order 8", "Blue bag", "Ben"]], "beside": true }
+  },
+  "ideas": [
+    "A login answers who you are. A permission answers what you may do. You need both checks.",
+    "The server finds the person: the cookie has an id, and the id leads to a session in the database.",
+    "Put the check next to the data, in one file that every page and every action has to use.",
+    "A button that is not there protects nothing. Everybody can send a request without it."
+  ],
+  "uses": [
+    ["Where you see it", "In each app with accounts: your orders, your messages, a page for admins. The file with the checks is often called the data access layer."],
+    ["Common mistake", "Checking only in a layout. It does not run again when somebody moves between its pages, and it does not guard a Server Action."],
+    ["Do not build all of it", "Passwords, lost passwords and login with other accounts are hard to get right. Use a library for them. The place of your checks stays the same."]
+  ],
+  "interview": [
+    ["What is the difference between authentication and authorization?", "Authentication asks who you are, for example with a password and then a session. Authorization asks what you may do. Ben can be logged in correctly and still not be allowed to cancel an order of Asha."],
+    ["What is a data access layer?", "The only part of the code that talks to the database. Each function in it reads the session, checks the permission and returns only what is needed. So no page and no action can forget the check."],
+    ["The page checks the login. Why must the Server Action check it again?", "Because the action can be called without the page. It is a POST that everybody can send, with any values. The check in the page only decides what is shown."]
+  ],
+  "intro": [
+    ["There are two questions, not one", "Who are you? And may you do this? The login answers only the first one.", { "web": { "on": ["asha", "ben"] }, "db": { "on": [0, 1] } }],
+    ["Where should the check stand?", "Many ways lead to your data: pages, Server Actions, an API. The best place is where all of them meet.", { "line": [7, 12], "web": { "on": ["layer"], "send": [["page", "layer", "read"], ["action", "layer", "change"]] } }]
+  ],
+  "running": [
+    ["Asha logs in", "The form sends the password to the server, and only the server checks it.", { "file": "actions.ts", "line": [8, 10], "web": { "send": [["asha", "action", "password"]], "notes": { "action": "login()" } } }],
+    ["The server starts a session", "It makes a long random id and writes down that it belongs to Asha. Here it is s-81, to keep it short.", { "line": 12, "web": { "on": ["action"], "notes": { "action": "login()" } }, "db": { "rows": [["order 7", "Red shoes", "Asha"], ["order 8", "Blue bag", "Ben"], ["session", "s-81", "Asha"]], "on": [2] } }],
+    ["The browser gets the id in a cookie", "It will send the cookie with each request. httpOnly means that no script in the page can read it.", { "line": [13, 17], "web": { "send": [["action", "asha", "cookie: s-81"]], "notes": { "asha": "has s-81" } } }],
+    ["Asha opens the orders", "The page has no check of its own. It asks orders.ts, and only this file may talk to the database.", { "file": "page.tsx", "line": [11, 12], "web": { "send": [["asha", "page", "GET + s-81"], ["page", "layer", "getOrders()"]] } }],
+    ["The cookie leads to Asha", "cookies() reads it on the server. The id leads to the session, and the session leads to the person.", { "file": "orders.ts", "line": [7, 11], "web": { "on": ["layer"], "notes": { "layer": "it is Asha" } }, "db": { "on": [2] } }],
+    ["Only Asha's orders come back", "The page cannot ask for all orders. So it cannot show the wrong ones by mistake.", { "line": [14, 17], "web": { "send": [["layer", "page", "order 7"], ["page", "asha", "HTML"]] }, "db": { "on": [0], "off": [1] } }],
+    ["No session: the login page comes", "redirect stops the function at once. Nothing has been read from the orders yet.", { "line": 10, "web": { "send": [["ben", "page", "no cookie"], ["page", "layer", "getOrders()"], ["page", "ben", "go to /login"]], "notes": { "layer": "nobody: stop" } }, "db": { "off": [0, 1] }, "ask": { "text": "Ben is not logged in and opens /orders. What does Ben see?", "options": ["an empty list", "the login page", "all orders"], "answer": "the login page" } }],
+    ["Ben logs in and sees order 8", "It has a button to cancel it. Order 7 is not on this page, and so there is no button for it.", { "file": "page.tsx", "line": [16, 18], "web": { "send": [["page", "ben", "order 8"]], "notes": { "ben": "has s-95" } }, "db": { "rows": [["order 7", "Red shoes", "Asha"], ["order 8", "Blue bag", "Ben"], ["session", "s-81", "Asha"], ["session", "s-95", "Ben"]], "on": [1, 3] } }],
+    ["Ben can send it anyway", "The tools of the browser can change the HTML. Ben writes 7 into the button for order 8 and clicks.", { "line": [5, 7], "web": { "send": [["ben", "action", "cancel 7", "bad"]], "notes": { "action": "cancel(7)" } }, "ask": { "text": "There is no button for order 7. Can Ben still send a 7?", "options": ["yes, Ben can", "no, it is not there"], "answer": "yes, Ben can" } }],
+    ["A check in the page would not help", "Ben is logged in, and the page was fine. Without one more check, Asha's order would be gone now.", { "line": [11, 12], "web": { "send": [["action", "layer", "cancel 7", "bad"]], "off": ["page"] }, "db": { "rows": [["order 7", "!Red shoes", "!Asha"], ["order 8", "Blue bag", "Ben"], ["session", "s-81", "Asha"], ["session", "s-95", "Ben"]] } }],
+    ["orders.ts asks: whose order is it?", "The order belongs to Asha, and the session belongs to Ben. So it throws an error, and nothing is changed.", { "file": "orders.ts", "line": [20, 24], "web": { "send": [["action", "ben", "500", "bad"]], "on": ["layer"], "notes": { "layer": "Asha is not Ben" } }, "db": { "rows": [["order 7", "Red shoes", "Asha"], ["order 8", "Blue bag", "Ben"], ["session", "s-81", "Asha"], ["session", "s-95", "Ben"]], "on": [0, 3] } }],
+    ["For Asha, the same call works", "The owner and the person are the same. So line 25 runs, and the order is cancelled.", { "line": 25, "web": { "send": [["asha", "action", "cancel 7"], ["action", "layer", "cancel 7"]], "notes": { "layer": "fine" } }, "db": { "rows": [["order 8", "Blue bag", "Ben"], ["session", "s-81", "Asha"], ["session", "s-95", "Ben"]], "done": [1] } }]
+  ],
+  "ending": [
+    ["All ways go through one check", "You write it once, next to the data. A new page or a new action gets it without thinking of it.", { "line": [7, 12], "web": { "on": ["layer"], "send": [["page", "layer", "read"], ["action", "layer", "change"]] } }],
+    ["Never trust what the browser sends", "An id, a hidden field and a role can all be changed. Only the session on your server says who it is.", { "line": [8, 9], "web": { "on": ["layer"], "hot": ["asha", "ben"] }, "db": { "on": [1, 2] } }]
+  ]
+}

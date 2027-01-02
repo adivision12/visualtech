@@ -1,0 +1,7 @@
+{
+  "name": "shop",
+  "type": "module",
+  "dependencies": {
+    "pricetag": "^1.2.3"
+  }
+}

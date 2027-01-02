@@ -1,0 +1,53 @@
+{
+  "files": ["app.cjs", "counter.cjs", "page.mjs", "counter.mjs"],
+  "run": "node",
+  "panels": {
+    "files": {
+      "kind": "flow",
+      "parts": {
+        "app": { "label": "app.cjs", "at": [0, 0] },
+        "old": { "label": "counter.cjs", "at": [1, 0] },
+        "page": { "label": "page.mjs", "at": [0, 1] },
+        "fresh": { "label": "counter.mjs", "at": [1, 1] }
+      },
+      "links": [["app", "old"], ["page", "fresh"], ["app", "page"]],
+      "start": { "app": { "rows": [] }, "old": { "rows": [] }, "page": { "rows": [] }, "fresh": { "rows": [] } }
+    }
+  },
+  "ideas": [
+    "CommonJS uses require and module.exports. ES modules use import and export.",
+    "module.exports = { count } copies the value of this moment. It does not change later.",
+    "import { count } stays connected to the variable in the other file.",
+    ".cjs is always CommonJS and .mjs is always an ES module. For .js, \"type\" in package.json decides."
+  ],
+  "uses": [
+    ["Where you see it", "require is in older projects and packages. import is in new ones, and it is the only one that browsers know."],
+    ["Common mistake", "Writing require in an ES module. Node says: require is not defined. Use import, or name the file .cjs."],
+    ["Your own project", "Write \"type\": \"module\" into package.json. Then every .js file is an ES module, and you can use import everywhere."]
+  ],
+  "interview": [
+    ["What is the difference between require and import?", "require is a normal function. It runs when its line comes, and gives back the object module.exports. import is part of the language. It is done before your code runs, and it stays connected to the variables of the other file."],
+    ["How does Node know if a .js file is CommonJS or an ES module?", "It looks for \"type\" in the nearest package.json. \"module\" means ES module, and \"commonjs\" means CommonJS. Without it, Node tries CommonJS first, and looks at the syntax when that fails."],
+    ["Can you require an ES module?", "Yes, in Node 24. It must not use await at the top level, because require cannot wait. Else you get ERR_REQUIRE_ASYNC_MODULE, and you use import() instead."]
+  ],
+  "intro": [
+    ["Node has two kinds of modules", "First there was require, called CommonJS. Later JavaScript got import, called ES modules. You will meet both.", { "files": { "on": ["app", "old", "page", "fresh"] } }],
+    ["The name of the file says which one", ".cjs is always CommonJS, and .mjs is always an ES module. Here the same counter is written in both ways.", { "files": { "on": ["old", "fresh"] } }]
+  ],
+  "running": [
+    ["app.cjs calls require", "require is a normal function. It runs the other file now, and your code waits for it.", { "line": 1, "files": { "send": [["app", "old", "require"]] } }],
+    ["counter.cjs runs", "The variable count lives in this file. It begins with 0.", { "file": "counter.cjs", "line": 1, "files": { "on": ["old"], "state": { "old": { "rows": ["count = 0"] } } } }],
+    ["The value 0 is copied", "module.exports is an object. It takes the number that count has now, and app.cjs gets this number.", { "line": 10, "files": { "send": [["old", "app", "count: 0"]], "state": { "app": { "rows": ["count = 0"] } } } }],
+    ["add changes the variable", "app.cjs calls add, and add belongs to counter.cjs. So the variable over there is 1 now.", { "line": [3, 5], "files": { "send": [["app", "old", "add()"]], "state": { "old": { "rows": ["count = 1"] } } } }],
+    ["app.cjs still has 0", "It has a copy from before. Nothing connects this copy with the variable.", { "file": "app.cjs", "line": 4, "print": "require: 0", "files": { "on": ["app"], "cut": ["app", "old"] }, "ask": { "text": "The variable is 1. What does app.cjs print for count?", "options": ["0", "1"], "answer": "0" } }],
+    ["A function can bring the new value", "now() looks at the variable when you call it. With require, this is how you share a value that changes.", { "line": 5, "print": "now(): 1", "files": { "send": [["app", "old", "now()"], ["old", "app", "1"]] } }],
+    ["require loads page.mjs", "This is an ES module. Node 24 can require it, because it has no await at the top level.", { "line": 7, "files": { "send": [["app", "page", "require"]] }, "ask": { "text": "page.mjs is an ES module. Can require load it?", "options": ["yes, in Node 24", "no, only import can"], "answer": "yes, in Node 24" } }],
+    ["page.mjs uses import", "Before its first line runs, Node connects the name count with the variable in counter.mjs.", { "file": "page.mjs", "line": 1, "files": { "open": [["page", "fresh"]], "on": ["page", "fresh"], "state": { "fresh": { "rows": ["count = 0"] }, "page": { "rows": ["connected"] } } } }],
+    ["add changes this variable too", "These are the same lines as before. In counter.mjs, count goes from 0 to 1.", { "file": "counter.mjs", "line": [3, 5], "files": { "send": [["page", "fresh", "add()"]], "open": [["page", "fresh"]], "state": { "fresh": { "rows": ["count = 1"] } } } }],
+    ["page.mjs prints 1", "It has no copy. Each time you read count, you read the variable in the other file.", { "file": "page.mjs", "line": 4, "print": "import: 1", "files": { "open": [["page", "fresh"]], "on": ["page"] }, "ask": { "text": "And what does page.mjs print, with import?", "options": ["0", "1"], "answer": "1" } }]
+  ],
+  "ending": [
+    ["One copies, one stays connected", "Above, the copy is still 0. Below, both files look at one variable.", { "files": { "cut": ["app", "old"], "open": [["page", "fresh"]], "on": [] } }],
+    ["Use import for new code", "It is the standard of the language, and browsers use it as well. Learn require so that you can read older code.", { "file": "page.mjs", "line": 1, "files": { "open": [["page", "fresh"]], "on": ["page", "fresh"] } }]
+  ]
+}

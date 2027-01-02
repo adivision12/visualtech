@@ -7,6 +7,8 @@ import { JsPicture, pictureHeight } from "@/features/javascript/js-picture";
 import type { JsStep } from "@/features/javascript/step";
 import { Stage } from "@/features/stage/stage";
 import { SystemDiagram } from "@/features/system/system-diagram";
+import { createTourLayout } from "@/features/tour/layout";
+import { TourPicture } from "@/features/tour/tour-picture";
 import { useStepPlayer } from "@/lib/use-step-player";
 import { useWidth } from "@/lib/use-width";
 import type { Show } from "./shows";
@@ -49,6 +51,7 @@ function Playing({ show, href }: { show: Show; href: string }) {
         {show.kind === "stage" && <Stage scenes={show.scenes} index={index} />}
         {show.kind === "system" && <SystemDiagram {...show.lesson} displays={show.displays} step={show.steps[index]} stepKey={index} />}
         {show.kind === "js" && <JsShow steps={show.steps} index={index} />}
+        {show.kind === "tour" && <TourShow panels={show.panels} steps={show.steps} index={index} />}
       </div>
       <div className="mt-4 flex items-start gap-3 border-t border-stage-line/40 px-4 pt-4 sm:px-6">
         <Guide key={index} />
@@ -79,6 +82,16 @@ function JsShow({ steps, index }: { steps: JsStep[]; index: number }) {
   return (
     <div ref={measure} className="w-full" style={{ minHeight: height }}>
       {width > 0 && <JsPicture steps={steps} index={index} width={width} />}
+    </div>
+  );
+}
+
+function TourShow({ panels, steps, index }: Omit<Extract<Show, { kind: "tour" }>, "kind" | "slug" | "name" | "says"> & { index: number }) {
+  const [measure, width] = useWidth();
+  const height = useMemo(() => createTourLayout(panels, steps, width || 300).height, [panels, steps, width]);
+  return (
+    <div ref={measure} className="w-full" style={{ minHeight: height }}>
+      {width > 0 && <TourPicture panels={panels} steps={steps} index={index} width={width} />}
     </div>
   );
 }

@@ -1,0 +1,53 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "client": { "label": "Browser", "at": [0, 0] },
+        "server": { "label": "Node server", "at": [1, 0] },
+        "handler": { "label": "Your function", "at": [2, 0] }
+      },
+      "links": [["client", "server"], ["server", "handler"]]
+    },
+    "response": { "kind": "table", "title": "The response", "columns": ["part", "value"] }
+  },
+  "ideas": [
+    "A server is a program that waits. It does nothing until a request comes.",
+    "createServer takes one function, and Node calls it once for every request.",
+    "req is what came in: the method, the URL, the headers and the body.",
+    "res is what goes out: a status, headers and a body. Always end it."
+  ],
+  "uses": [
+    ["Where you see it", "Express and Fastify, and the server of Next.js, are all built on this one function."],
+    ["Common mistake", "Forgetting res.end(). The browser then waits and waits, until it gives up."],
+    ["Ports", "A port is a numbered door of a computer. Only one program can use it at a time, or you get EADDRINUSE."]
+  ],
+  "interview": [
+    ["What does createServer do?", "It makes an HTTP server and keeps your function. The server only starts to accept requests when you call listen with a port."],
+    ["Does Node start a new thread for each request?", "No. All requests use the same JavaScript thread. While one waits for a database or a file, Node works on the others."],
+    ["What is a status code?", "A number that says how it went. 2xx is fine, 3xx is somewhere else, 4xx is a mistake in the request, and 5xx is a mistake on the server."]
+  ],
+  "intro": [
+    ["The browser asks, a server answers", "Every page and every API works like this: one request goes out, and one response comes back.", { "web": { "send": [["client", "server", "request"], ["server", "client", "response"]] } }],
+    ["In Node, you write the server", "It is not a big program that you install. It is a few lines of JavaScript.", { "line": [1, 12], "web": { "on": ["server"] } }]
+  ],
+  "running": [
+    ["createServer keeps your function", "Nothing runs yet. Node only remembers what to call when a request comes.", { "line": 3, "web": { "on": ["server", "handler"] } }],
+    ["listen opens port 4000", "The program does not end now. It stays and waits for someone to knock.", { "line": [14, 15], "print": "Waiting on port 4000", "web": { "on": ["server"], "notes": { "server": "port 4000" } } }],
+    ["A request for /hello arrives", "Here the program asks itself with fetch. A browser would send the same.", { "line": 16, "web": { "send": [["client", "server", "GET /hello"]] } }],
+    ["Node calls your function", "It gets two objects: req for what came in, and res for what goes out.", { "line": [3, 4], "print": "GET /hello", "web": { "send": [["server", "handler", "req, res"]] } }],
+    ["The status and a header come first", "200 means all is well. Content-Type says what kind of text follows.", { "line": [5, 6], "web": { "on": ["handler"] }, "response": { "rows": [["status", "200"], ["Content-Type", "text/plain"]], "on": [0, 1] } }],
+    ["res.end sends the body", "The response is complete, and it travels back to the one who asked.", { "line": 7, "web": { "send": [["handler", "server", "Hi there"], ["server", "client", "200"]] }, "response": { "rows": [["status", "200"], ["Content-Type", "text/plain"], ["body", "Hi there"]], "on": [2] } }],
+    ["The browser has its answer", "It reads the status and the text.", { "line": 17, "print": "200 Hi there", "web": { "on": ["client"] } }],
+    ["Now someone asks for /nope", "It is the same server and the same function. Only the URL is different.", { "line": 18, "print": "GET /nope", "web": { "send": [["client", "server", "GET /nope"], ["server", "handler", "req, res"]] }, "response": { "rows": [] } }],
+    ["The answer is 404", "The else part runs. 404 says: the server is fine, but this page is not here.", { "line": [8, 11], "web": { "send": [["handler", "server", "Not found"], ["server", "client", "404"]] }, "response": { "rows": [["status", "!404"], ["body", "Not found"]], "on": [0] }, "ask": { "text": "What should the server answer when it has no such page?", "options": ["200", "404", "500"], "answer": "404" } }],
+    ["fetch does not fail on 404", "A 404 is still an answer, so you have to look at the status yourself.", { "line": 19, "print": "404 Not found", "web": { "on": ["client"] } }],
+    ["server.close() ends the waiting", "Nothing is left to wait for, so the program ends. A real server never calls this.", { "line": 20, "web": { "off": ["client", "server", "handler"] }, "ask": { "text": "And now? What ends this program?", "options": ["it ends by itself", "server.close()", "a timeout"], "answer": "server.close()" } }]
+  ],
+  "ending": [
+    ["One function for every request", "Look at the method and the URL, then decide. Express does just that, with nicer names.", { "line": [3, 12], "web": { "on": ["handler"] } }],
+    ["Always answer", "Send a status, then the body, and end it. Also when something goes wrong.", { "line": [6, 7], "web": { "send": [["server", "client", "response"]] } }]
+  ]
+}

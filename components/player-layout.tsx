@@ -5,7 +5,7 @@ import type { Section } from "@/lib/program";
 import { paceOf, useSpeed } from "@/lib/use-speed";
 import type { Output } from "@/lib/output";
 import type { Quiz } from "@/lib/use-lesson-player";
-import { CodePanel, type Variables } from "./code-panel";
+import { CodePanel, type Files, type Variables } from "./code-panel";
 import { PredictionSwitch } from "./prediction-switch";
 import { Feedback, QuestionOptions, QuizRoom, Score } from "./question-card";
 
@@ -18,7 +18,8 @@ type PlayerLayoutProps = {
   children?: ReactNode; // the player controls
   code?: string[]; // in JavaScript
   section?: Section; // when only one method of the program is shown
-  activeLine?: number;
+  activeLine?: number | [first: number, last: number];
+  files?: Files;
   variables?: Variables;
   allVariables?: Variables[];
   output?: Output;
@@ -36,6 +37,7 @@ export function PlayerLayout({
   code,
   section,
   activeLine,
+  files,
   variables,
   allVariables,
   output,
@@ -52,7 +54,7 @@ export function PlayerLayout({
       <div
         style={pace}
         className={`${quiz ? "mt-3" : "mt-5"} grid overflow-clip rounded-xl border border-line bg-stage-deep ${
-          code ? "xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" : "max-w-4xl"
+          !code ? "max-w-4xl" : files ? "xl:grid-cols-2" : "xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
         }`}
       >
         <section aria-label="Visualization" className="flex min-w-0 flex-col">
@@ -86,7 +88,7 @@ export function PlayerLayout({
             {children}
           </div>
         </section>
-        {code && <CodePanel lines={code} {...{ section, activeLine, variables, allVariables, output, shownOutput }} />}
+        {code && <CodePanel lines={code} {...{ section, activeLine, files, variables, allVariables, output, shownOutput }} />}
       </div>
     </>
   );
@@ -106,7 +108,8 @@ function Explanation({ reason, quiz }: { reason: string; quiz?: Quiz }) {
 // The step's short text for visuals that do not point an arrow with it.
 export function StageCaption({ children }: { children: string }) {
   return (
-    <div aria-hidden="true" className="flex min-h-15 items-start justify-center">
+    // On a phone there is always room for two lines, so nothing moves between steps.
+    <div aria-hidden="true" className="flex min-h-17.5 items-start justify-center pb-2 sm:min-h-15 sm:pb-0">
       <p
         key={children}
         className="pop rounded-xl bg-stage-ink px-4 py-2 text-center text-lg leading-tight font-bold text-balance text-stage"

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { subjects } from "@/lib/catalog";
 import { comingSubjects } from "@/lib/coming";
-import { paths } from "@/lib/paths";
+import { pathsOf } from "@/lib/paths";
 import { feedbackLink, site } from "@/lib/site";
 import { contactEmail, followLinks } from "@/lib/to-update";
 import { Logo } from "./logo";
@@ -36,14 +36,19 @@ export function SiteFooter() {
             </Link>
           </li>
         </Group>
-        <Group title="Paths">
-          {paths.map(({ slug, name }) => (
+        <Group title="Roadmaps and paths">
+          {[...pathsOf("job"), ...pathsOf("interview")].map(({ slug, name }) => (
             <li key={slug}>
               <Link href={`/paths/${slug}`} className={link}>
                 {name}
               </Link>
             </li>
           ))}
+          <li>
+            <Link href="/paths" className={`${link} underline`}>
+              All paths
+            </Link>
+          </li>
         </Group>
         <Group title="Coming soon">
           {comingSubjects.slice(0, 4).map(({ name }) => (

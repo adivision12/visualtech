@@ -1,0 +1,55 @@
+{
+  "files": ["route.ts", "page.tsx"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "browser": { "label": "Browser", "at": [0, 0] },
+        "phone": { "label": "Phone app", "at": [0, 1] },
+        "desk": { "label": "Cash desk", "at": [0, 2] },
+        "page": { "label": "page.tsx", "at": [1, 0] },
+        "route": { "label": "route.ts", "at": [1, 1.5] },
+        "db": { "label": "Database", "at": [2, 0.75] }
+      },
+      "links": [["browser", "page"], ["phone", "route"], ["desk", "route"], ["page", "db"], ["route", "db"]],
+      "start": { "db": { "rows": ["shoes: 3"] } }
+    },
+    "answer": { "kind": "table", "title": "The answer", "columns": ["part", "value"], "beside": true }
+  },
+  "ideas": [
+    "A file called route.ts makes an address that answers with data and not with a page.",
+    "Each function has the name of a method: GET to read, POST to send something.",
+    "It is for everybody outside: a phone app, another company, a webhook.",
+    "Your own pages do not need it. A Server Component can read the data itself."
+  ],
+  "uses": [
+    ["Where you see it", "The API of a phone app, a message from a payment service, a file to download, an address that a monitor checks."],
+    ["Common mistake", "Calling your own /api from a Server Component. That is one trip more, and fetch(\"/api/stock\") even fails there, because the server needs the whole address."],
+    ["Not beside page.tsx", "One folder cannot have both files, because both want the same address. The build stops with an error."]
+  ],
+  "interview": [
+    ["When do you use a route handler, and when a Server Action?", "A Server Action is for the forms and buttons of my own app. A route handler is for others: a phone app, a partner or a webhook. They need an address that stays the same and a clear format such as JSON."],
+    ["What is a webhook?", "An address of my app that another system calls when something happens, for example when a payment is done. So I do not have to ask again and again. I have to check that the call is real, with a key or a signature."],
+    ["Does Next.js keep the answer of a GET route handler?", "Not by default, so the function runs for each request. When all people may get the same data, I can ask Next.js to keep the answer. POST and the other methods are never kept."]
+  ],
+  "intro": [
+    ["A page is made for people", "It comes as HTML, with a title and a menu. A phone app cannot do much with that. It wants the number.", { "file": "page.tsx", "line": [6, 11], "web": { "send": [["browser", "page", "GET /shop"], ["page", "browser", "HTML"]] }, "answer": { "rows": [["status", "200"], ["type", "text/html"], ["body", "<h1>Red shoes…"]], "on": [1] } }],
+    ["route.ts is made for programs", "The address works like the one of a page, but the answer is only data.", { "file": "route.ts", "line": 1, "web": { "on": ["route"], "notes": { "route": "/api/stock" } }, "answer": { "rows": [] } }]
+  ],
+  "running": [
+    ["The phone app asks for the stock", "The request has the method GET. So Next.js calls the function with the name GET.", { "line": 5, "web": { "send": [["phone", "route", "GET"]], "notes": { "route": "GET()" } } }],
+    ["The function reads the database", "It runs on the server, so it can ask the database itself.", { "line": 6, "web": { "send": [["route", "db", "SELECT"], ["db", "route", "3"]], "notes": { "route": "GET()" } } }],
+    ["The answer is plain data", "Response.json turns the object into text and says what type it is. No layout and no title are around it.", { "line": 7, "web": { "send": [["route", "phone", "shoes: 3"]] }, "answer": { "rows": [["status", "200"], ["type", "application/json"], ["body", "{\"shoes\":3}"]], "on": [2] } }],
+    ["Now the cash desk has news", "One pair is sold in the store, and it tells us at once. When another system calls you like this, it is a webhook.", { "line": 10, "web": { "send": [["desk", "route", "POST"]], "notes": { "route": "POST()" } }, "answer": { "rows": [] } }],
+    ["The answer is 401, wrong key", "Everybody can call this address. The header x-key should prove that it is really our cash desk.", { "line": [11, 15], "web": { "send": [["route", "desk", "401", "bad"]], "on": ["route"], "notes": { "route": "no x-key" } }, "answer": { "rows": [["status", "!401"], ["type", "application/json"], ["body", "{\"error\":…}"]], "on": [0] }, "ask": { "text": "The cash desk forgot to send its key. What is the answer?", "options": ["200", "401", "500"], "answer": "401" } }],
+    ["It tries again with the key", "Only the cash desk and our server know this text. Now the function reads what was sent.", { "line": 16, "web": { "send": [["desk", "route", "POST + key"]], "notes": { "route": "shoes: 2" } }, "answer": { "rows": [] } }],
+    ["The new number is stored", "The page /shop shows the number too. So we tell Next.js to make this page again.", { "line": [17, 19], "web": { "send": [["route", "db", "UPDATE"], ["route", "desk", "200"]], "state": { "db": { "rows": ["shoes: 2"] } } }, "answer": { "rows": [["status", "200"], ["type", "application/json"], ["body", "{\"shoes\":2}"]], "on": [0] } }],
+    ["GET runs again and finds 2", "Next.js does not keep the answer of GET. The function runs for each request, unless you ask for something else.", { "line": [5, 8], "web": { "send": [["phone", "route", "GET"], ["route", "db", "SELECT"], ["route", "phone", "shoes: 2"]] }, "answer": { "rows": [["status", "200"], ["type", "application/json"], ["body", "{\"shoes\":2}"]], "on": [2] }, "ask": { "text": "The phone app asks once more, with GET. Which number does it get?", "options": ["3, it was kept", "2, it is read again"], "answer": "2, it is read again" } }],
+    ["DELETE is not here: 405", "The address is right, so it is not 404. But the file has no function for this method.", { "line": [5, 10], "web": { "send": [["phone", "route", "DELETE"], ["route", "phone", "405", "bad"]], "notes": { "route": "GET, POST" } }, "answer": { "rows": [["status", "!405"], ["type", ""], ["body", ""]], "on": [0] }, "ask": { "text": "The phone app sends a DELETE to this address. What comes back?", "options": ["404", "405", "200"], "answer": "405" } }],
+    ["Your own page needs no API", "page.tsx is already on the server. It reads the database directly and does not call /api/stock.", { "file": "page.tsx", "line": [4, 5], "web": { "send": [["browser", "page", "GET /shop"], ["page", "db", "SELECT"], ["db", "page", "2"], ["page", "browser", "HTML"]], "off": ["route", "phone", "desk"] }, "answer": { "rows": [["status", "200"], ["type", "text/html"], ["body", "2 pairs left"]], "on": [1] } }]
+  ],
+  "ending": [
+    ["page.tsx for people, route.ts for programs", "Both stand in a folder, and the folder is the address. One sends HTML, and the other one sends data.", { "file": "route.ts", "line": [5, 8], "web": { "send": [["page", "browser", "HTML"], ["route", "phone", "JSON"]] }, "answer": { "rows": [["page.tsx", "text/html"], ["route.ts", "application/json"]], "on": [0, 1] } }],
+    ["Do others call it? Then write one", "For your own pages use Server Components, and for your own forms use Server Actions.", { "line": [10, 15], "web": { "on": ["phone", "desk", "route"], "off": ["browser", "page"] }, "answer": { "on": [1] } }]
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "staff": { "kind": "table", "title": "staff", "columns": ["id", "name", "boss"], "start": [["1", "Asha", "NULL"], ["2", "Ben", "1"], ["3", "Chen", "1"], ["4", "Dana", "2"]] },
+    "result": { "kind": "table", "title": "Result", "beside": true, "columns": ["name"] }
+  },
+  "ideas": [
+    "NULL means that a value is missing. It is not 0, and not an empty text.",
+    "A comparison with NULL is unknown, and WHERE only keeps what is true.",
+    "Ask with IS NULL and IS NOT NULL, never with = or <>.",
+    "One NULL in the list, and NOT IN gives you nothing."
+  ],
+  "uses": [
+    ["Where you see it", "Fields that can stay empty: a phone number, the day when something was deleted, the boss of the boss."],
+    ["Show something else", "coalesce takes the first value that is not NULL. For example, coalesce(phone, 'no phone') gives a text that you can show."],
+    ["Other databases", "ORDER BY puts NULL first in SQLite and MySQL, and last in PostgreSQL. In SQLite and PostgreSQL you can choose, with NULLS FIRST or NULLS LAST."]
+  ],
+  "interview": [
+    ["Why does WHERE x = NULL find nothing?", "A comparison with NULL is not true and not false, it is unknown. WHERE only keeps rows for which the test is true. So you have to write x IS NULL."],
+    ["What is dangerous about NOT IN with a subquery?", "If the subquery gives one NULL, NOT IN is never true, and the answer is empty. Take the NULLs out with IS NOT NULL, or use NOT EXISTS, which does not have this problem."],
+    ["What is the difference between count(*) and count(column)?", "count(*) counts rows. count(column) only counts the rows in which this column is not NULL. count(DISTINCT column) counts the different values, also without NULL."]
+  ],
+  "intro": [
+    ["NULL means that there is no value", "Asha has no boss, so the field boss is empty. NULL is not 0, and it is not an empty text.", { "line": 1, "staff": { "rows": [["1", "Asha", "*NULL"], ["2", "Ben", "1"], ["3", "Chen", "1"], ["4", "Dana", "2"]] } }],
+    ["WHERE keeps a row only when its test is true", "Most tests are true or false. But what comes out of a test when one of the values is missing?", { "line": 1, "staff": { "rows": [["1", "Asha", "NULL"], ["2", "Ben", "1"], ["3", "Chen", "1"], ["4", "Dana", "2"]] } }]
+  ],
+  "running": [
+    ["Who has no boss?", "boss = NULL looks right, and the database does not complain. Now each row is tested.", { "line": 1, "staff": { "columns": ["id", "name", "boss", "= NULL"], "rows": [["1", "Asha", "NULL", ""], ["2", "Ben", "1", ""], ["3", "Chen", "1", ""], ["4", "Dana", "2", ""]], "on": [0, 1, 2, 3] } }],
+    ["NULL = NULL is unknown", "One value is missing, and so is the other. Nobody can say if they are equal, so the answer is unknown.", { "line": 1, "staff": { "rows": [["1", "Asha", "*NULL", "!unknown"], ["2", "Ben", "1", ""], ["3", "Chen", "1", ""], ["4", "Dana", "2", ""]], "on": [0] }, "ask": { "text": "Asha's boss is NULL. What is NULL = NULL?", "options": ["true", "false", "unknown"], "answer": "unknown" } }],
+    ["Nobody is in the answer", "1 = NULL is unknown too. WHERE wants true, so it keeps no row. You see no error, only an empty answer.", { "line": 1, "query": 1, "staff": { "rows": [["1", "Asha", "NULL", "!unknown"], ["2", "Ben", "1", "!unknown"], ["3", "Chen", "1", "!unknown"], ["4", "Dana", "2", "!unknown"]], "off": [0, 1, 2, 3] }, "result": { "none": true } }],
+    ["IS NULL asks the right question", "It does not compare two values. It asks if a value is missing, and the answer is always true or false.", { "line": 3, "query": 2, "staff": { "columns": ["id", "name", "boss", "IS NULL"], "rows": [["1", "Asha", "NULL", "+true"], ["2", "Ben", "1", "~false"], ["3", "Chen", "1", "~false"], ["4", "Dana", "2", "~false"]], "done": [0], "off": [1, 2, 3] }, "result": { "rows": [["Asha"]], "on": [0] } }],
+    ["Who does not work for boss 1?", "Ben and Chen do, so 1 <> 1 is false and they are out. Dana has boss 2, and is in the answer.", { "line": 5, "staff": { "columns": ["id", "name", "boss", "<> 1"], "rows": [["1", "Asha", "NULL", ""], ["2", "Ben", "1", "~false"], ["3", "Chen", "1", "~false"], ["4", "Dana", "2", "+true"]], "on": [3], "off": [1, 2] }, "result": { "rows": [["Dana"]], "on": [0] } }],
+    ["No, Asha is missing", "NULL <> 1 is unknown as well, so Asha is left out. To get Asha too, add OR boss IS NULL.", { "line": 5, "query": 3, "staff": { "rows": [["1", "Asha", "*NULL", "!unknown"], ["2", "Ben", "1", "~false"], ["3", "Chen", "1", "~false"], ["4", "Dana", "2", "+true"]], "on": [0], "off": [1, 2], "done": [3] }, "result": { "rows": [["Dana"]] }, "ask": { "text": "Asha has no boss at all. Is Asha in this answer?", "options": ["yes, Asha is there", "no, Asha is missing"], "answer": "no, Asha is missing" } }],
+    ["count(*) counts rows", "There are four people, so it is 4. It does not look into any column.", { "line": 7, "staff": { "columns": ["id", "name", "boss"], "rows": [["1", "Asha", "NULL"], ["2", "Ben", "1"], ["3", "Chen", "1"], ["4", "Dana", "2"]], "on": [0, 1, 2, 3] }, "result": { "columns": ["count(*)"], "rows": [["4"]], "on": [0] } }],
+    ["count(boss) gives 3", "With a column, count leaves NULL out. sum and avg do the same, so an average only uses the values that are there.", { "line": 7, "query": 4, "staff": { "rows": [["1", "Asha", "~NULL"], ["2", "Ben", "+1"], ["3", "Chen", "+1"], ["4", "Dana", "+2"]] }, "result": { "columns": ["count(*)", "count(boss)"], "rows": [["4", "*3"]] }, "ask": { "text": "And what does count(boss) give?", "options": ["3", "4", "NULL"], "answer": "3" } }],
+    ["Who is nobody's boss?", "The inner query collects all bosses: NULL, 1, 1 and 2. The ids 3 and 4 are not among them: Chen and Dana.", { "line": [10, 11], "staff": { "rows": [["1", "Asha", "*NULL"], ["2", "Ben", "*1"], ["3", "Chen", "*1"], ["4", "Dana", "*2"]] }, "result": { "columns": ["name"], "rows": [] } }],
+    ["Nobody comes out", "There is no error, and no row. This mistake is hard to find, because the query looks right.", { "line": [10, 11], "query": 5, "result": { "none": true }, "staff": { "rows": [["1", "Asha", "NULL"], ["2", "Ben", "1"], ["3", "Chen", "1"], ["4", "Dana", "2"]], "off": [0, 1, 2, 3] }, "ask": { "text": "So who is in the answer of this query?", "options": ["Chen and Dana", "only Dana", "nobody"], "answer": "nobody" } }],
+    ["3 is not 1, and 3 is not 2", "For NOT IN, Chen's 3 has to be different from every boss in the column. These three are clear.", { "line": 11, "staff": { "rows": [["1", "Asha", "NULL"], ["2", "Ben", "+1"], ["*3", "Chen", "+1"], ["4", "Dana", "+2"]] } }],
+    ["But is 3 different from NULL?", "That is unknown. One unknown is enough, so the test is never true. For Dana's 4 it is the same.", { "line": 11, "staff": { "columns": ["id", "name", "boss", "NOT IN"], "rows": [["1", "Asha", "!NULL", "~false"], ["2", "Ben", "+1", "~false"], ["*3", "Chen", "+1", "!unknown"], ["4", "Dana", "+2", "!unknown"]] } }],
+    ["Take NULL out of the list", "Now the list is 1, 1 and 2, and every comparison has a clear answer. NOT EXISTS would be safe as well.", { "line": [13, 16], "query": 6, "staff": { "rows": [["1", "Asha", "~NULL", "~false"], ["2", "Ben", "1", "~false"], ["3", "Chen", "1", "+true"], ["4", "Dana", "2", "+true"]], "done": [2, 3], "off": [0, 1] }, "result": { "rows": [["Chen"], ["Dana"]], "on": [0, 1] } }]
+  ],
+  "ending": [
+    ["Asha is missing in both answers", "You may think that boss = 1 and boss <> 1 find everybody. Together they find only three of the four people.", { "line": 5, "staff": { "columns": ["id", "name", "boss"], "rows": [["1", "Asha", "!NULL"], ["2", "Ben", "1"], ["3", "Chen", "1"], ["4", "Dana", "2"]], "on": [0], "done": [1, 2, 3] }, "result": { "columns": ["boss = 1", "boss <> 1"], "rows": [["Ben", "Dana"], ["Chen", ""]] } }],
+    ["Say NOT NULL when a value must be there", "Then the database refuses a row without it. What cannot be NULL cannot surprise you later.", { "file": "setup.sql", "line": 3, "staff": { "columns": ["id", "name", "boss"], "rows": [["1", "+Asha", "NULL"], ["2", "+Ben", "1"], ["3", "+Chen", "1"], ["4", "+Dana", "2"]] } }]
+  ]
+}

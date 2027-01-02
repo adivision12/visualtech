@@ -1,0 +1,44 @@
+{
+  "files": ["app.jsx", "fit.js"],
+  "run": "react",
+  "panels": {
+    "order": { "kind": "lists", "title": "What happens, in order", "lists": { "late": "With useEffect", "early": "With useLayoutEffect" }, "rows": [["late"], ["early"]] },
+    "screen": { "kind": "screen", "title": "What the person sees", "beside": true }
+  },
+  "ideas": [
+    "To paint means that the browser shows the changed page on the screen.",
+    "useEffect usually runs after the paint. What it changes then is visible as a jump.",
+    "useLayoutEffect runs before the paint. The browser waits until the new state is on the page, too.",
+    "Use it only to measure and correct. Everything else belongs in useEffect."
+  ],
+  "uses": [
+    ["Where you see it", "A tooltip that needs room above a button, a chat that opens at its last message, a text that has to fit."],
+    ["Common mistake", "Using it everywhere to be safe. The browser cannot paint while it runs, so slow work here makes the page feel stuck."],
+    ["Try CSS first", "Many layouts need no measuring at all. Flexbox, grid and text-overflow never jump."]
+  ],
+  "interview": [
+    ["What is the difference between useEffect and useLayoutEffect?", "The time when they run. useLayoutEffect runs after React has changed the page, but before the browser paints. useEffect usually runs after the paint, so it does not hold up the screen."],
+    ["When do you need useLayoutEffect?", "When you measure an element and then change the page because of it, such as the place of a tooltip. With useEffect the person could see the wrong place for a moment."],
+    ["Why not always use useLayoutEffect?", "The browser has to wait for it, and also for the render that it starts. That makes the page slower to appear. Most effects, such as connections or logs, can run later."]
+  ],
+  "intro": [
+    ["Some things you have to measure", "Is a name too wide for its badge? You know it only when the element is on the page.", { "file": "fit.js", "line": [4, 8] }],
+    ["The browser paints after a change", "To paint means to show the new page on the screen. Your effect runs before it or after it.", { "file": "app.jsx", "line": [18, 25], "order": { "on": ["late", "early"] } }]
+  ],
+  "running": [
+    ["React renders the long name", "It is only a first guess. React puts the element on the page, but nobody can see it yet.", { "line": [15, 19], "order": { "late": ["*l1|render"] } }],
+    ["The browser paints the long name", "useEffect usually lets the browser go first. So the person sees a badge that is too wide.", { "line": 19, "link": ["order", "screen", "paint"], "order": { "late": ["l1|render", "!l2|paint"] }, "screen": ["# Alexandra Papadopoulos", "[Next guest]"], "ask": { "text": "The element is on the page. Who is next?", "options": ["the browser paints", "the effect measures"], "answer": "the browser paints" } }],
+    ["Now the effect measures", "The name is wider than 150 pixels. So fit gives back only the first name.", { "file": "fit.js", "line": [4, 8], "print": "measure", "order": { "late": ["l1|render", "!l2|paint", "*l3|measure"] } }],
+    ["React renders again", "setName has changed the state. React puts the short name on the page.", { "file": "app.jsx", "line": 18, "order": { "late": ["l1|render", "!l2|paint", "l3|measure", "*l4|render"] } }],
+    ["The browser paints again, and the name jumps", "For a moment the person saw the wrong badge. Such a jump is called a flicker.", { "line": 19, "link": ["order", "screen", "paint"], "order": { "late": ["l1|render", "!l2|paint", "l3|measure", "l4|render", "+l5|paint"] }, "screen": ["# Alexandra", "[Next guest]"] }],
+    ["The next guest gets the other hook", "The code of Early is the same, only with useLayoutEffect. React puts the long name on the page again.", { "line": [22, 26], "click": "Next guest", "order": { "early": ["*e1|render"] } }],
+    ["This effect measures before the paint", "React runs it at once, in the same piece of work. The browser has to wait until React is done.", { "line": 25, "print": "measure", "order": { "early": ["e1|render", "*e2|measure"] }, "ask": { "text": "The long name is on the page. What comes next this time?", "options": ["the browser paints", "the effect measures"], "answer": "the effect measures" } }],
+    ["React renders again at once", "State that you set in a layout effect does not wait, either. The short name is on the page now.", { "line": 25, "order": { "early": ["e1|render", "e2|measure", "*e3|render"] } }],
+    ["The browser paints only once", "The long name was on the page, but it was never painted. So nobody has seen a jump.", { "line": 26, "link": ["order", "screen", "paint"], "order": { "early": ["e1|render", "e2|measure", "e3|render", "+e4|paint"] }, "screen": ["# Maximilian", "[Next guest]"], "ask": { "text": "How often does the browser paint this badge?", "options": ["once", "twice", "three times"], "answer": "once" } }]
+  ],
+  "ending": [
+    ["The same work, in another order", "Both badges render twice and measure once. The difference is the paint in between.", { "line": [18, 25], "order": { "on": ["late", "early"] } }],
+    ["Waiting has a price", "While a layout effect runs, the browser cannot paint. Keep it short, and take useEffect for all other work.", { "line": 25, "order": { "on": ["early"] } }],
+    ["Measure and correct, nothing else", "Take useLayoutEffect when the person would see a jump. In all other cases useEffect is the right one.", { "line": [24, 26], "order": { "on": ["early"] } }]
+  ]
+}

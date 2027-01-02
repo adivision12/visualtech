@@ -1,0 +1,48 @@
+{
+  "files": ["env.txt", "checkout.tsx", "payments.ts"],
+  "panels": {
+    "values": {
+      "kind": "lists",
+      "lists": { "file": "In the file .env", "server": "On the server", "browser": "In the browser" },
+      "rows": [["file"], ["server", "browser"]],
+      "start": { "file": ["m|NEXT_PUBLIC_MAP_KEY", "p|PAY_KEY"] }
+    },
+    "sent": { "kind": "table", "title": "A closer look", "columns": ["checkout.tsx as you wrote it"], "start": [["log(env.NEXT_PUBLIC_MAP_KEY)"], ["log(env.PAY_KEY)"]], "beside": true }
+  },
+  "ideas": [
+    "Values from .env are only for the server, until you say something else.",
+    "With the prefix NEXT_PUBLIC_, the build writes the value into the JavaScript. Everybody can read it there.",
+    "Without the prefix, the browser code finds only undefined.",
+    "Put import \"server-only\" into files that use secrets. Then the build stops before one gets into the browser code."
+  ],
+  "uses": [
+    ["Where you see it", "Passwords of a database and keys for payments or email stay secret. The address of your site or the id of a public map key may be public."],
+    ["Common mistake", "Adding NEXT_PUBLIC_ because a value is undefined in the browser. Move the code that needs the secret to the server instead."],
+    ["On the real server", "There you normally have no .env file. You write the values into the settings of your hosting, and each place has its own ones."]
+  ],
+  "interview": [
+    ["What does NEXT_PUBLIC_ do?", "It makes a value of the environment available in the browser. During next build, each use of it in the code is replaced by the text itself. So everybody can read it in the JavaScript file, and it must not be a secret."],
+    ["Why does a new NEXT_PUBLIC_ value not show after a restart?", "Because it was written into the files during the build. I have to build again. Values without the prefix are read while the server runs, so there a restart is enough for pages that are made for each request."],
+    ["How do you keep secrets out of the browser?", "I read them only in code for the server and add import \"server-only\" to these files. I also never pass them as props to a Client Component, because props are sent to the browser."]
+  ],
+  "intro": [
+    ["Some values do not belong in your code", "Many people can see your code, and each computer needs other keys. So these values have a file of their own.", { "line": [2, 3], "values": { "on": ["file"] } }],
+    ["Your app runs in two places", "On the server, only you can look around. In the browser, everybody can read all files and all values.", { "values": { "on": ["server", "browser"] } }]
+  ],
+  "running": [
+    ["The server has both values", "Next.js reads the file when it starts. Each line is then a value in process.env.", { "line": [2, 3], "values": { "server": ["*s1|map-123", "*s2|my-secret"], "on": ["server"] } }],
+    ["This component runs in the browser", "It asks for a public key and for a secret one. But there is no .env file in the browser.", { "file": "checkout.tsx", "line": [5, 8], "values": { "on": ["browser"] }, "sent": { "on": [0, 1] } }],
+    ["The build writes the public value in", "The prefix NEXT_PUBLIC_ means: this is for everybody. So next build replaces the name with the text.", { "line": 6, "values": { "browser": ["*b1|map-123"], "on": ["browser"] }, "sent": { "columns": ["checkout.tsx after the build"], "rows": [["log(\"map-123\")"], ["log(env.PAY_KEY)"]], "on": [0] } }],
+    ["Without the prefix it is undefined", "The build has left this name as it was, and the browser finds nothing. That is good, because it is a secret.", { "line": 7, "print": ["map-123", "undefined"], "values": { "browser": ["b1|map-123", "*b2|undefined"], "on": ["browser"] }, "sent": { "on": [1] }, "ask": { "text": "You click on Pay. What does the browser print for PAY_KEY?", "options": ["my-secret", "undefined", "nothing at all"], "answer": "undefined" } }],
+    ["Now everybody can read the secret", "The build does what the prefix says and writes my-secret into the file. Each visitor downloads it.", { "file": "env.txt", "line": 3, "values": { "file": ["m|NEXT_PUBLIC_MAP_KEY", "!p|NEXT_PUBLIC_PAY_KEY"], "browser": ["b1|map-123", "!b2|my-secret"], "on": ["browser"] }, "sent": { "rows": [["log(\"map-123\")"], ["!log(\"my-secret\")"]] }, "ask": { "text": "Somebody renames it to NEXT_PUBLIC_PAY_KEY. Who can read it then?", "options": ["only the server", "everybody"], "answer": "everybody" } }],
+    ["HTML can give it away too", "Without the prefix, but with {process.env.PAY_KEY} in the button: the server draws it first, and it has the value.", { "file": "checkout.tsx", "line": 9, "values": { "file": ["m|NEXT_PUBLIC_MAP_KEY", "p|PAY_KEY"], "on": ["browser"] }, "sent": { "columns": ["the HTML from the server"], "rows": [["!<button>my-secret</button>"]] } }],
+    ["Use the secret on the server", "charge() runs there and sends the key only to the payment service. The browser only needs to know: paid or not.", { "file": "payments.ts", "line": [4, 11], "values": { "server": ["s1|map-123", "*s2|my-secret"], "browser": ["b1|map-123", "+b2|paid: yes"], "on": ["server"] }, "sent": { "columns": ["payments.ts, on the server"], "rows": [["charge(49)"], ["Bearer my-secret"]], "done": [0, 1] } }],
+    ["One line guards this file", "Somebody could import payments.ts into browser code one day. This line makes sure that you notice it.", { "line": 2, "values": { "server": ["s1|map-123", "+s2|my-secret"], "on": ["server"] } }],
+    ["The build stops", "checkout.tsx has imported the file. Nothing goes online, so you can repair it in peace.", { "line": 2, "values": { "on": ["browser"], "browser": ["b1|map-123", "!b2|payments.ts"] }, "sent": { "columns": ["next build says"], "rows": [["!'server-only' cannot be"], ["!imported from a Client"], ["!Component module"]] } }],
+    ["The browser still has the old value", "The build wrote map-123 into the JavaScript, so only a new build changes it. PAY_KEY is read while the server runs.", { "file": "env.txt", "line": [2, 3], "values": { "file": ["*m|map-999", "*p|new-secret"], "server": ["~s1|map-123", "+s2|new-secret"], "browser": ["!b1|map-123"], "on": ["browser"] }, "sent": { "columns": ["checkout.tsx after the build"], "rows": [["log(\"map-123\")"], ["log(env.PAY_KEY)"]], "on": [0] }, "ask": { "text": "You change both values in .env and only restart. What is in the browser file?", "options": ["the old map value", "the new map value"], "answer": "the old map value" } }]
+  ],
+  "ending": [
+    ["One prefix opens it for the world", "Ask one question before you write NEXT_PUBLIC_: may a stranger read this?", { "line": [2, 3], "values": { "file": ["m|NEXT_PUBLIC_MAP_KEY", "p|PAY_KEY"], "server": ["s1|map-123", "+s2|my-secret"], "browser": ["*b1|map-123"], "on": ["browser"] }, "sent": { "on": [0] } }],
+    ["A secret got out? Make a new one", "Deleting the line is not enough, because someone may have a copy. Get a new key and switch off the old one.", { "line": 3, "values": { "server": ["s1|map-123", "+s2|new-secret"], "on": ["server"] } }]
+  ]
+}

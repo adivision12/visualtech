@@ -1,0 +1,43 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "users": { "kind": "table", "title": "users", "columns": ["id", "name", "city"], "start": [["1", "Ben", "Delhi"], ["2", "Dana", "Pune"], ["3", "Asha", "Goa"], ["4", "Chen", "Agra"]] },
+    "index": { "kind": "lists", "beside": true, "lists": { "names": "Index: name and row" }, "rows": [["names"]] },
+    "result": { "kind": "table", "title": "Result", "columns": ["city"] }
+  },
+  "ideas": [
+    "EXPLAIN shows how the database will find the rows, and does not run the query.",
+    "SCAN reads the whole table. SEARCH jumps to the right rows with an index.",
+    "An index is a sorted list of values, and each value knows its row.",
+    "Each index takes space, and each write has to keep it sorted."
+  ],
+  "uses": [
+    ["Common mistake", "WHERE lower(name) = 'dana' is a SCAN again. The index has the names as they are, and not what lower makes of them. Compare the column itself, or make an index on lower(name)."],
+    ["Already there", "The primary key is found without a new index. For a UNIQUE column, the database makes an index by itself."],
+    ["With real times", "In PostgreSQL and MySQL, EXPLAIN ANALYZE shows how long each part took. But it really runs the query, so be careful in front of a DELETE."]
+  ],
+  "interview": [
+    ["What is a full table scan, and is it always bad?", "The database reads every row of the table. It is bad when you need a few rows of a large table. For a small table, or when you need most of the rows, it is often the fastest way. Then PostgreSQL chooses it even when there is an index."],
+    ["Why not put an index on every column?", "Each index is an extra sorted list that takes space. Every INSERT and DELETE has to change all of them, and an UPDATE has to change those of its columns. So only add an index that your queries really use."],
+    ["A query is slow. What do you do?", "I ask for the plan with EXPLAIN and look for a scan of a large table. Then I check if an index on the column in WHERE or JOIN is missing, or cannot be used, for example because of a function around the column. After the change, I measure again."]
+  ],
+  "intro": [
+    ["Two ways to find Dana", "Read every row and compare the name. Or look into a sorted list that knows the row of each name.", { "line": 2, "users": { "rows": [["1", "Ben", "Delhi"], ["2", "*Dana", "Pune"], ["3", "Asha", "Goa"], ["4", "Chen", "Agra"]] } }],
+    ["EXPLAIN QUERY PLAN asks: how will you do it?", "The query after it does not run, so you get no city. You only get the plan of the database.", { "line": [1, 2], "users": { "rows": [["1", "Ben", "Delhi"], ["2", "Dana", "Pune"], ["3", "Asha", "Goa"], ["4", "Chen", "Agra"]] } }]
+  ],
+  "running": [
+    ["The plan says SCAN users", "SCAN means: read the whole table, from the first row to the last one. There is no faster way yet.", { "line": [1, 2], "query": 1, "print": "SCAN users", "users": { "on": [0, 1, 2, 3] } }],
+    ["A scan compares row after row", "Ben is not Dana, so it goes on. In row 2 the name is right, and this row is kept.", { "line": 2, "users": { "rows": [["1", "!Ben", "Delhi"], ["2", "+Dana", "Pune"], ["3", "Asha", "Goa"], ["4", "Chen", "Agra"]], "on": [1], "off": [0] } }],
+    ["No, it reads on to the end", "There could be a second Dana. The names are in no order, so it has to look at all rows. With a million rows, this takes long.", { "line": 2, "users": { "rows": [["1", "!Ben", "Delhi"], ["2", "+Dana", "Pune"], ["3", "!Asha", "Goa"], ["4", "!Chen", "Agra"]], "on": [2, 3], "done": [1], "off": [0] }, "ask": { "text": "Dana is in row 2. Does the scan stop here?", "options": ["yes, it is done", "no, it reads on"], "answer": "no, it reads on" } }],
+    ["CREATE INDEX makes a sorted list", "It has every name from A to Z. Next to the name is the number of the row where you find the rest.", { "line": 4, "link": ["users", "index", "sort"], "users": { "rows": [["1", "*Ben", "Delhi"], ["2", "*Dana", "Pune"], ["3", "*Asha", "Goa"], ["4", "*Chen", "Agra"]] }, "index": { "names": ["*3|Asha 3", "*1|Ben 1", "*4|Chen 4", "*2|Dana 2"], "on": ["names"] } }],
+    ["Now the plan says SEARCH", "The same query, but it uses the index by_name. name=? is the test that the index can answer.", { "line": [6, 7], "query": 3, "print": "SEARCH users USING INDEX by_name (name=?)", "users": { "rows": [["1", "Ben", "Delhi"], ["2", "Dana", "Pune"], ["3", "Asha", "Goa"], ["4", "Chen", "Agra"]] }, "index": { "on": ["names"] }, "ask": { "text": "The same query, now with an index. What is the plan?", "options": ["SCAN again", "SEARCH"], "answer": "SEARCH" } }],
+    ["It jumps to Dana in the index", "The list is sorted, so you can search as in a dictionary: open it, and see if the word is before or after.", { "line": 9, "index": { "names": ["~3|Asha 3", "~1|Ben 1", "~4|Chen 4", "*2|Dana 2"], "on": ["names"] } }],
+    ["The index says: row 2", "So one row is read, and not four. With a million names, it is still only a few steps.", { "line": 9, "query": 4, "link": ["index", "users", "row 2"], "users": { "rows": [["1", "Ben", "Delhi"], ["2", "Dana", "*Pune"], ["3", "Asha", "Goa"], ["4", "Chen", "Agra"]], "on": [1], "off": [0, 2, 3] }, "index": { "names": ["~3|Asha 3", "~1|Ben 1", "~4|Chen 4", "+2|Dana 2"] }, "result": { "columns": ["city"], "rows": [["Pune"]], "on": [0] } }],
+    ["The table and the index have to change", "Zoe belongs at the end of the sorted list. The database moves it by itself, but each write has more work now.", { "line": 11, "link": ["users", "index", "Zoe"], "users": { "rows": [["1", "*Zoe", "Delhi"], ["2", "Dana", "Pune"], ["3", "Asha", "Goa"], ["4", "Chen", "Agra"]], "on": [0] }, "index": { "names": ["3|Asha 3", "4|Chen 4", "2|Dana 2", "*1|Zoe 1"], "on": ["names"] }, "result": { "rows": [] }, "ask": { "text": "Ben gets the new name Zoe. What has to change?", "options": ["only the table", "the table and the index"], "answer": "the table and the index" } }]
+  ],
+  "ending": [
+    ["Other databases use other words", "PostgreSQL says Seq Scan and Index Scan. MySQL shows type ALL and type ref. The question is the same: all rows, or a few?", { "line": [6, 7], "users": { "rows": [["1", "Zoe", "Delhi"], ["2", "Dana", "Pune"], ["3", "Asha", "Goa"], ["4", "Chen", "Agra"]], "on": [0, 1, 2, 3] } }],
+    ["First the plan, then the index", "Do not guess. Look at the plan of the slow query, add one index, and look at the plan again.", { "line": [4, 7], "index": { "on": ["names"] }, "users": { "done": [1] } }]
+  ]
+}

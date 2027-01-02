@@ -31,7 +31,8 @@ const question: Check = (value, place) => {
   if (!options.includes(answer)) fail(place, "must have its answer among the options");
 };
 
-const change = object({}, {
+// Also for the same diagram inside a code tour.
+export const flowChange = {
   send: list(tuple([text, text, text, oneOf("bad", "lost")], 2)),
   state: named(partState),
   on: names,
@@ -44,15 +45,18 @@ const change = object({}, {
   notes: named(text),
   add: names,
   unlink: list(link),
-  ask: question,
-} satisfies Record<keyof NonNullable<SystemLesson["running"][number][2]>, Check>);
+} satisfies Record<Exclude<keyof NonNullable<SystemLesson["running"][number][2]>, "ask">, Check>;
+const change = object({}, { ...flowChange, ask: question });
+export const flowParts = {
+  parts: named(object({ label: text, at: tuple([number, number]) })),
+  links: list(link),
+};
 
 const frames = list(tuple([text, text, change], 2), 1);
 
 const lesson = object(
   {
-    parts: named(object({ label: text, at: tuple([number, number]) })),
-    links: list(link),
+    ...flowParts,
     ideas: list(text, 1),
     tradeoffs: list(tuple([text, text]), 1),
     intro: frames,

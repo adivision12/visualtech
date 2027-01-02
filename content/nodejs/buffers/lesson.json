@@ -1,0 +1,49 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "memory": {
+      "kind": "lists",
+      "lists": { "text": "Text", "bytes": "Bytes", "one": "First piece", "two": "Second piece" },
+      "rows": [["text"], ["bytes"], ["one"], ["two"]],
+      "later": ["one", "two"]
+    }
+  },
+  "ideas": [
+    "A file, a picture and a message are all bytes. A byte is a number from 0 to 255.",
+    "A Buffer is a row of bytes in memory. It has a fixed length.",
+    "UTF-8 is the rule that turns bytes into letters. Some letters need more than one byte.",
+    "Never turn a piece into text before all of its bytes are there."
+  ],
+  "uses": [
+    ["Where you see it", "readFile without \"utf8\" gives you a Buffer. The body of a request also arrives as Buffers, one piece after the other."],
+    ["Common mistake", "text += piece, when a piece comes from a file or the network. A letter can be cut in two. Collect the pieces, and use Buffer.concat."],
+    ["base64 is not a secret", "It writes bytes with 64 safe signs, for example in emails and tokens. Everybody can read it back. It hides nothing."]
+  ],
+  "interview": [
+    ["What is a Buffer in Node?", "A piece of memory with a fixed number of bytes. It is a Uint8Array with more functions, such as toString. Node uses it for everything that is not yet text: files, network data, pictures."],
+    ["Why can text.length and the number of bytes be different?", "length counts units of a JavaScript string, and UTF-8 needs 1 to 4 bytes for each sign. \"café\" has length 4 and 5 bytes. For a limit in bytes, use Buffer.byteLength."],
+    ["What can go wrong when you turn chunks into strings one by one?", "A chunk can end in the middle of a letter. Then both halves are broken and become the sign for an unknown letter. Join the chunks first, or use a decoder that remembers the open bytes, such as StringDecoder."]
+  ],
+  "intro": [
+    ["A computer only stores numbers", "A song, a photo, a text: on the disk, all of it is a row of bytes. One byte is a number from 0 to 255.", { "memory": { "bytes": ["b1|99", "b2|97", "b3|102"], "on": ["bytes"] } }],
+    ["Text needs a rule", "UTF-8 is such a rule. It says: 99 is c, 97 is a, and 102 is f. Nearly all programs use it.", { "memory": { "text": ["c", "a", "f"], "on": ["text", "bytes"] } }]
+  ],
+  "running": [
+    ["A text with four letters", "In JavaScript you see letters. The bytes only matter when you save a text, send it, or read it back.", { "line": 1, "memory": { "text": ["c", "a", "f", "é"], "bytes": [], "on": ["text"] } }],
+    ["Buffer.from makes 5 bytes", "A Buffer is a row of bytes in memory. If you do not say how, Node uses UTF-8.", { "line": 2, "memory": { "bytes": ["b1|99", "b2|97", "b3|102", "b4|195", "b5|169"], "on": ["bytes"] }, "ask": { "text": "café has 4 letters. How many bytes does it need?", "options": ["4", "5", "8"], "answer": "5" } }],
+    ["é needs two bytes", "English letters, digits and simple signs take one byte each. All other letters take two, three or four.", { "line": [4, 5], "print": ["letters: 4", "bytes: 5"], "memory": { "text": ["c", "a", "f", "*é"], "bytes": ["b1|99", "b2|97", "b3|102", "*b4|195", "*b5|169"] } }],
+    ["A buffer works like an array", "bytes[0] is the first number. It is 99, and 99 stands for the letter c.", { "line": 6, "print": "first byte: 99", "memory": { "text": ["*c", "a", "f", "é"], "bytes": ["*b1|99", "b2|97", "b3|102", "b4|195", "b5|169"] } }],
+    ["Node prints the numbers in hex", "Hex has 16 digits: 0 to 9, then a to f. 63 means 6 times 16 plus 3, and this is 99 again.", { "line": 7, "print": "<Buffer 63 61 66 c3 a9>", "memory": { "bytes": ["*b1|63", "b2|61", "b3|66", "b4|c3", "b5|a9"], "on": ["bytes"] } }],
+    ["base64 is one more way to read it", "It uses only 64 safe signs. So you can put any bytes into an email or a token.", { "line": 8, "print": "Y2Fmw6k=", "memory": { "on": ["bytes"] } }],
+    ["Now the bytes arrive in two pieces", "Files and networks send data in pieces. They do not know where a letter begins or ends.", { "line": [10, 11], "memory": { "text": [], "bytes": [], "one": ["b1|63", "b2|61", "b3|66", "b4|c3"], "two": ["b5|a9"], "on": ["one", "two"] } }],
+    ["You get caf, and then broken signs", "c3 alone is no letter, and a9 alone is no letter. For each of them, Node writes the sign �.", { "line": 12, "print": "caf��", "memory": { "text": ["c", "a", "f", "!x|�", "!y|�"], "one": ["b1|63", "b2|61", "b3|66", "!b4|c3"], "two": ["!b5|a9"] }, "ask": { "text": "We turn each piece into text, and add them. What comes out?", "options": ["café", "caf and broken signs"], "answer": "caf and broken signs" } }],
+    ["Put the bytes together first", "Buffer.concat makes one buffer from many. c3 and a9 are beside each other again.", { "line": 13, "memory": { "text": [], "bytes": ["b1|63", "b2|61", "b3|66", "+b4|c3", "+b5|a9"], "one": [], "two": [], "on": ["bytes"] } }],
+    ["Then turn them into text", "All bytes are there, so the last letter is whole. First the bytes, then the text.", { "line": 13, "print": "café", "memory": { "text": ["c", "a", "f", "+é"], "on": ["text"] } }],
+    ["One emoji is 4 bytes", "UTF-8 takes 1 to 4 bytes for one sign. Some emojis are made of several signs, and then they take even more.", { "line": 15, "print": "👋 4", "memory": { "text": ["*👋"], "bytes": ["*f0", "*9f", "*91", "*8b"] }, "ask": { "text": "One last text. How many bytes does this emoji need: 👋?", "options": ["1", "2", "4"], "answer": "4" } }]
+  ],
+  "ending": [
+    ["One row of bytes, many ways to read it", "The same bytes can be shown as hex, as base64 or as letters. They do not change.", { "line": [6, 8], "memory": { "text": ["c", "a", "f", "é"], "bytes": ["b1|63", "b2|61", "b3|66", "b4|c3", "b5|a9"], "on": ["text", "bytes"] } }],
+    ["Collect first, read later", "When data comes in pieces, keep them as buffers. Join them at the end, and only then make text.", { "line": 13, "memory": { "on": ["bytes"] } }]
+  ]
+}

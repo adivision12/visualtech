@@ -1,0 +1,44 @@
+{
+  "files": ["before.html", "after.html"],
+  "panels": {
+    "screen": { "kind": "screen", "title": "On the phone", "url": "bakery.com", "sketch": true },
+    "vitals": { "kind": "table", "title": "Core Web Vitals", "columns": ["name", "this page", "good"], "beside": true }
+  },
+  "ideas": [
+    "LCP is the time until the biggest picture or text is drawn. Good is 2.5 seconds or less.",
+    "CLS is how much the page jumps by itself. Good is 0.1 or less.",
+    "INP is the wait from a click to the next new picture. Good is 200 ms or less.",
+    "At least 3 of 4 visits have to be inside the limit, and the numbers come from real people."
+  ],
+  "uses": [
+    ["Where you see it", "PageSpeed Insights, Lighthouse and the performance panel show them. Google also uses them for the order of its search results."],
+    ["Common mistake", "Looking only at Lighthouse. It loads the page once and never clicks, so it cannot know your INP."],
+    ["In which browsers", "Chrome, Firefox and Safari can measure LCP and INP. Only Chrome and browsers built like it, such as Edge, measure CLS."]
+  ],
+  "interview": [
+    ["What are the Core Web Vitals?", "Three numbers for how a page feels. LCP is for loading, good is up to 2.5 seconds. INP is for the reaction to clicks and keys, good is up to 200 ms. CLS is for jumping, good is up to 0.1."],
+    ["How do you make LCP better?", "First find out which element it is. For a picture: send a smaller file, put it into the HTML so that the browser finds it early, never load it lazily, and give it fetchpriority high. A fast server helps too."],
+    ["What makes a page jump, and how do you stop it?", "Pictures, ads and banners that get their place only when they arrive. Give pictures a width and a height, and keep a place free for everything that comes later."]
+  ],
+  "intro": [
+    ["A page can feel slow, jumpy or stuck", "One number cannot tell you all of this. So there are three, and they are called Core Web Vitals.", { "vitals": { "rows": [["LCP", "slow?", ""], ["CLS", "jumpy?", ""], ["INP", "stuck?", ""]] } }],
+    ["Each number has a limit", "Inside it, the page is good. We open a small bakery page on a slow network, and measure.", { "vitals": { "rows": [["LCP", "?", "≤ 2.5 s"], ["CLS", "?", "≤ 0.1"], ["INP", "?", "≤ 200 ms"]] } }]
+  ],
+  "running": [
+    ["The text is there after 0.1 seconds", "Asha sees the name and the button. But the biggest part is missing, the picture of the bread.", { "line": [5, 14], "screen": ["# Bakery", "[Add]", "In cart: 0", "We bake at night, so …"] }],
+    ["Add jumps down, away from the finger", "The HTML does not say how big the picture is. So the browser makes place for it only now.", { "line": 6, "screen": ["# Bakery", "% still loading", "[Add]", "In cart: 0", "We bake at night, so …"], "ask": { "text": "Asha wants to press Add. Now the first bytes of the picture arrive. What happens?", "options": ["Add stays in its place", "Add jumps down"], "answer": "Add jumps down" } }],
+    ["CLS is how much the page jumps", "Cumulative Layout Shift: how much of the screen moves, times how far. 0.14 is too much.", { "line": [6, 14], "vitals": { "rows": [["LCP", "?", "≤ 2.5 s"], ["CLS", "!0.14", "≤ 0.1"], ["INP", "?", "≤ 200 ms"]], "on": [1] } }],
+    ["After 3.8 seconds the bread is there", "LCP, Largest Contentful Paint, is the time of the biggest picture or text. A file of 4 MB needs too long.", { "line": 6, "screen": ["# Bakery", "% Bread", "[Add]", "In cart: 0", "We bake at night, so …"], "vitals": { "rows": [["LCP", "!3.8 s", "≤ 2.5 s"], ["CLS", "!0.14", "≤ 0.1"], ["INP", "?", "≤ 200 ms"]], "on": [0] } }],
+    ["Asha presses Add", "The function writes a 1 into the page. Then saveCart works for 500 ms.", { "line": [20, 23], "click": "Add" }],
+    ["The 1 is there only after saveCart", "One thread runs your code and draws the page. So it can draw the 1 only when your function is over.", { "line": [21, 22], "screen": ["# Bakery", "% Bread", "[Add]", "In cart: 1", "We bake at night, so …"], "ask": { "text": "The code writes the 1 before saveCart begins. When does Asha see it?", "options": ["at once", "after saveCart"], "answer": "after saveCart" } }],
+    ["INP is the wait after a click", "Interaction to Next Paint: from a click or a key to the next new picture. The longest wait of the visit counts.", { "line": [20, 23], "vitals": { "rows": [["LCP", "!3.8 s", "≤ 2.5 s"], ["CLS", "!0.14", "≤ 0.1"], ["INP", "!500 ms", "≤ 200 ms"]], "on": [2] } }],
+    ["Repair the jump: say the size", "width and height are in the HTML now. The place is kept free from the start, so nothing moves.", { "file": "after.html", "line": [6, 7], "screen": ["# Bakery", "% 350 x 350", "[Add]", "In cart: 0", "We bake at night, so …"], "vitals": { "rows": [["LCP", "!3.8 s", "≤ 2.5 s"], ["CLS", "+0", "≤ 0.1"], ["INP", "!500 ms", "≤ 200 ms"]], "on": [1] } }],
+    ["Repair the wait: a smaller picture", "0.4 MB is enough for a phone. fetchpriority=\"high\" says: load this one before other pictures.", { "line": [6, 7], "screen": ["# Bakery", "% Bread", "[Add]", "In cart: 0", "We bake at night, so …"], "vitals": { "rows": [["LCP", "+1.3 s", "≤ 2.5 s"], ["CLS", "+0", "≤ 0.1"], ["INP", "!500 ms", "≤ 200 ms"]], "on": [0] } }],
+    ["Repair the click: draw first, then work", "requestAnimationFrame and setTimeout together wait until the 1 is drawn. Only then saveCart begins.", { "line": [21, 24], "click": "Add" }],
+    ["The 1 is there at once", "saveCart still needs 500 ms, but Asha does not wait for it. All three numbers are good now.", { "line": [22, 23], "screen": ["# Bakery", "% Bread", "[Add]", "In cart: 1", "We bake at night, so …"], "vitals": { "rows": [["LCP", "+1.3 s", "≤ 2.5 s"], ["CLS", "+0", "≤ 0.1"], ["INP", "+< 30 ms", "≤ 200 ms"]], "on": [2] } }]
+  ],
+  "ending": [
+    ["Slow is LCP, jumpy is CLS, stuck is INP", "A wait after a tap is INP. Each number has its own causes, so look first which one is bad.", { "line": [6, 7], "vitals": { "on": [0, 1, 2] }, "ask": { "text": "A shop is complete at once. But the menu opens one second after the tap. Which number is bad?", "options": ["LCP", "CLS", "INP"], "answer": "INP" } }],
+    ["Your computer is not their phone", "A good page is good for 3 of 4 real visits. The small library web-vitals measures them in the browsers of real people.", { "line": [1, 2], "vitals": { "done": [0, 1, 2] } }]
+  ]
+}

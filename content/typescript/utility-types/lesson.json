@@ -1,0 +1,41 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "fields": { "kind": "table", "title": "Which fields stay?", "columns": ["field", "User", "new type"], "start": [["id", "number", ""], ["name", "string", ""], ["password", "string", ""]] }
+  },
+  "ideas": [
+    "Write one big type, and make the smaller ones from it. When it changes, they all change.",
+    "Partial makes every field optional. Omit leaves fields out. Pick keeps only the fields that you name.",
+    "Record makes an object with one value for each name in a list. A missing name is an error.",
+    "These types change nothing in the real object. A password does not go away."
+  ],
+  "uses": [
+    ["Where you see it", "Partial for changes to a profile, Omit for a new entry without an id, Pick for the props of a card, Record for texts and colors."],
+    ["Common mistake", "Thinking that Pick removes fields from the object. It only hides them from your code. Make a new object before you send it."],
+    ["More of them", "Required makes all fields required, Readonly locks them for the compiler, and ReturnType gives the result type of a function."]
+  ],
+  "interview": [
+    ["What is the difference between Pick and Omit?", "Pick<User, \"id\" | \"name\"> keeps only these two fields. Omit<User, \"password\"> keeps all fields without this one. When User gets a new field, Omit takes it in and Pick does not. So Pick is safer for private data."],
+    ["When do you use Partial?", "When only some fields are given, such as the changes of a profile. You mix them with the old object: { ...user, ...changes }. Inside, every field may be undefined, so check before you use one."],
+    ["What is Record good for?", "For an object where the names come from a list. Record<Status, string> needs a text for each status. If you add a status later, TypeScript shows every object where its text is missing."]
+  ],
+  "intro": [
+    ["One big type for a user", "It has all the fields, in the way your database knows them.", { "file": "main.ts", "line": [1, 5], "fields": { "on": [0, 1, 2] } }],
+    ["Other places need only a part", "A new user has no id yet. A card must not show the password. If you write each type by hand, you have to change each one later.", { "line": [7, 9], "fields": { "rows": [["id", "number", "*?"], ["name", "string", "*?"], ["password", "string", "*?"]] } }]
+  ],
+  "running": [
+    ["Partial puts a ? behind every field", "When somebody changes a profile, you only get the changed fields. So each of them may be missing.", { "line": 7, "hover": { "Changes": "{ id?: number | undefined; name?: string | undefined; password?: string | undefined; }" }, "fields": { "columns": ["field", "User", "Partial"], "rows": [["id", "number", "*number?"], ["name", "string", "*string?"], ["password", "string", "*string?"]] } }],
+    ["One field is enough now", "Only the name is given. ...user puts in all old fields first, and then the new name takes its place.", { "line": [15, 19], "print": "1 Asha K", "fields": { "rows": [["id", "number", "~number?"], ["name", "string", "+string?"], ["password", "string", "~string?"]] } }],
+    ["Omit leaves the id out", "The database gives the id later. So the form for a new user has a type without it.", { "line": 8, "hover": { "NewUser": "{ name: string; password: string; }" }, "fields": { "columns": ["field", "User", "Omit"], "rows": [["id", "number", "!out"], ["name", "string", "+string"], ["password", "string", "+string"]], "on": [0] } }],
+    ["Pick keeps the id and the name", "You name what you want, and everything else is out. This is all that a card may show.", { "line": 9, "hover": { "Card": "{ id: number; name: string; }" }, "fields": { "columns": ["field", "User", "Pick"], "rows": [["id", "number", "+number"], ["name", "string", "+string"], ["password", "string", "!out"]] }, "ask": { "text": "Card is Pick<User, “id” | “name”>. What does it have?", "options": ["all but these two", "the id and the name"], "answer": "the id and the name" } }],
+    ["Your code cannot read the password", "Card has no such field. So nobody can show it on the page by mistake.", { "file": "wrong.ts", "line": [8, 10], "error": "Property 'password' does not exist on type 'Card'.", "fields": { "on": [2] } }],
+    ["But the password is still there", "card is the same object as asha. Types are gone at runtime, so all three fields are printed.", { "file": "main.ts", "line": [21, 22], "print": "id name password", "fields": { "columns": ["field", "User", "card"], "rows": [["id", "number", "1"], ["name", "string", "\"Asha\""], ["password", "string", "!\"x9\""]], "on": [2] }, "ask": { "text": "card has the type Card. Which fields does line 22 print?", "options": ["id and name", "all three fields"], "answer": "all three fields" } }],
+    ["Record asks for every name", "Status is a list of three words. Record<Status, string> is an object with a text for each of them.", { "file": "wrong.ts", "line": [12, 14], "hover": { "Status": "\"open\" | \"paid\" | \"sent\"", "labels": "Record<Status, string>" }, "fields": { "columns": ["name", "Record", "labels"], "rows": [["open", "string", ""], ["paid", "string", ""], ["sent", "string", ""]], "on": [0, 1, 2] } }],
+    ["The text for “sent” is missing", "So the compiler finds the gap, and not a customer who sees “undefined” on the page.", { "line": [14, 17], "error": "Property 'sent' is missing in type…", "fields": { "rows": [["open", "string", "+\"Open\""], ["paid", "string", "+\"Paid\""], ["sent", "string", "!none"]], "on": [2] } }]
+  ],
+  "ending": [
+    ["A new field: Pick or Omit?", "Say User gets a field phone. Omit takes it in, Pick does not. So for private data, Pick is the safe one.", { "file": "main.ts", "line": [8, 9], "fields": { "columns": ["field", "Omit", "Pick"], "rows": [["id", "!out", "+yes"], ["name", "+yes", "+yes"], ["password", "+yes", "!out"], ["phone", "+yes", "!out"]], "on": [3] } }],
+    ["One source, many small types", "Change User once, and every type that is made from it is right again.", { "line": [1, 9], "fields": { "columns": ["type", "made by", "fields"], "rows": [["Changes", "Partial", "all, ?"], ["NewUser", "Omit", "no id"], ["Card", "Pick", "id, name"]], "done": [0, 1, 2] } }]
+  ]
+}

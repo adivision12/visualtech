@@ -1,0 +1,42 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "types": { "kind": "lists", "lists": { "can": "price can be", "gone": "Ruled out" }, "rows": [["can", "gone"]], "start": { "can": ["string", "number", "null"] } }
+  },
+  "ideas": [
+    "A check such as typeof or === rules out some of the types.",
+    "After a return, TypeScript remembers what cannot be true any more.",
+    "You write normal JavaScript checks. No extra types are needed."
+  ],
+  "uses": [
+    ["Where you see it", "In every function that takes an optional value, and in every catch block, where the error is unknown until you check it."],
+    ["Checks that TypeScript understands", "typeof, ===, in, instanceof, Array.isArray, and a simple “if (value)”."],
+    ["Common mistake", "Writing “as number” to stop the error. That is not a check, so the error comes back when the program runs."]
+  ],
+  "interview": [
+    ["What is narrowing?", "TypeScript follows the checks in your code. Inside an if with typeof value === \"string\", the type is only string. After a return or a throw, it also removes that type from all lines below."],
+    ["What is the problem with “if (value)” as a check for null?", "It also leaves out 0, an empty text and false, because they are falsy too. If 0 is a real price, compare with null: value !== null."],
+    ["How is “as number” different from a typeof check?", "“as” only tells the compiler to believe you. Nothing is checked when the program runs. typeof is real JavaScript that runs, so it is always true."]
+  ],
+  "intro": [
+    ["One value, three types", "A price can be a number, a text such as “sold out”, or null when nobody has set it.", { "file": "wrong.ts", "line": 1, "hover": { "price": "string | number | null" } }],
+    ["First problem: null", "Only a number has toFixed. TypeScript does not know which type will come, so it stops you before the program runs.", { "line": 2, "error": "'price' is possibly 'null'.", "types": { "can": ["string", "number", "!null"] } }],
+    ["Second problem: a text", "A string has no toFixed either. All types on the left must be able to do it.", { "line": 2, "error": "Property 'toFixed' does not exist on type 'string | number'.", "types": { "can": ["!string", "number", "null"] } }]
+  ],
+  "running": [
+    ["Ask about null first", "This is a normal if. But TypeScript reads it too, and learns from it.", { "file": "main.ts", "line": 2, "types": { "can": ["string", "number", "*null"] } }],
+    ["Inside the if, it is null", "The function returns here. So nothing with null can go further down.", { "line": 3, "types": { "can": ["*null"], "gone": ["string", "number"] } }],
+    ["Below it, string or number is left", "Everyone with null has left the function. TypeScript removes null from all lines below.", { "line": 5, "hover": { "price": "string | number" }, "types": { "can": ["string", "number"], "gone": ["null"] }, "ask": { "text": "What can price be in line 5?", "options": ["string or number", "all three types"], "answer": "string or number" } }],
+    ["Ask with typeof", "typeof is JavaScript and gives a text, here “string” or “number”. TypeScript knows what the answer means.", { "line": 5, "types": { "can": ["*string", "number"] } }],
+    ["Inside: only a string", "So toUpperCase is allowed here, and your editor can suggest it.", { "line": 6, "hover": { "price": "string" }, "types": { "can": ["*string"], "gone": ["null", "number"] } }],
+    ["At the end: only a number", "Two types are ruled out, so one is left. Now toFixed works, and nobody had to write “as number”.", { "line": 8, "hover": { "price": "number" }, "types": { "can": ["*number"], "gone": ["null", "string"] }, "ask": { "text": "What is price in line 8?", "options": ["a number", "still a string", "anything"], "answer": "a number" } }],
+    ["Run it with null", "The first if catches it. Without the check, this call would end the program with an error.", { "line": 11, "print": "free", "types": { "can": ["*null"], "gone": ["string", "number"] } }],
+    ["Run it with a text", "It passes the first if, and the second one catches it.", { "line": 12, "print": "SOLD OUT", "types": { "can": ["*string"], "gone": ["null", "number"] } }],
+    ["Run it with a number", "It passes both checks. toFixed gives two digits after the point.", { "line": 13, "print": "12.50", "types": { "can": ["*number"], "gone": ["null", "string"] } }]
+  ],
+  "ending": [
+    ["Each check makes the list shorter", "You start with all types. Every if, return and throw takes some of them away.", { "line": [2, 8], "types": { "can": ["string", "number", "null"], "gone": [] } }],
+    ["Check, do not claim", "A check is true when the program runs. “as” is only a promise, and a wrong promise ends in a runtime error.", { "line": 5, "types": { "can": ["+string"], "gone": ["number", "null"] } }]
+  ]
+}

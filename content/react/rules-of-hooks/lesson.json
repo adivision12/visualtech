@@ -1,0 +1,46 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "wrong": { "kind": "table", "title": "React's list for Wrong", "columns": ["place", "value", "hook"] },
+    "right": { "kind": "table", "title": "React's list for Right", "beside": true, "columns": ["place", "value", "hook"] },
+    "screen": { "kind": "screen" }
+  },
+  "ideas": [
+    "React keeps the values of a component in a list, in the order in which its hooks ran.",
+    "In the next render, the first hook gets the first value, the second hook gets the second one.",
+    "A hook inside an if can move all hooks after it to a wrong place.",
+    "So call every hook at the top of the component, in every render."
+  ],
+  "uses": [
+    ["Where it happens", "A hook in an if or a loop, or a return that comes before the last hook. The early return is easy to miss."],
+    ["What React tells you", "In development it can also warn: React has detected a change in the order of Hooks. In production there is no such warning."],
+    ["Let a tool check it", "The package eslint-plugin-react-hooks marks such a line in your editor. Next.js has it in its lint settings."]
+  ],
+  "interview": [
+    ["Why can you not call a hook inside an if?", "React finds the value of a hook only by its place in the order. If one hook is left out, all hooks after it get the value of another one, or React throws an error."],
+    ["What are the rules of hooks?", "Call hooks only at the top of a component or a custom hook: not in an if, a loop, an event handler, or after an early return. And call them only from components and from other hooks."],
+    ["Is there a hook that may be called in an if?", "Yes, use. It reads a promise or a context, and you may call it in an if or a loop. It still has to be inside a component or a hook."]
+  ],
+  "intro": [
+    ["Nothing in a hook says its name", "You write useState(100) and useState(\"Asha\"). How does React know later which value is which?", { "line": [24, 25] }],
+    ["React counts", "It keeps a list for each component. The first hook gets place 1, and the second hook gets place 2.", { "line": [24, 25], "right": { "rows": [["1", "", "first"], ["2", "", "second"]], "on": [0, 1] } }]
+  ],
+  "running": [
+    ["Wrong renders, and isVip is true", "The first hook that runs is the one in the if. React stores its 100 in place 1.", { "line": 17, "wrong": { "rows": [["1", "100", "points"]], "on": [0] }, "right": { "rows": [] } }],
+    ["The name comes second", "It is the second hook of this render, so Asha is stored in place 2.", { "line": [18, 19], "print": "name is Asha", "wrong": { "rows": [["1", "100", "points"], ["2", "Asha", "name"]], "on": [1] } }],
+    ["Right has no hook in an if", "Both hooks are at the top, and they run in every render. Its list looks the same for now.", { "line": [24, 25], "right": { "rows": [["1", "100", "points"], ["2", "Asha", "name"]], "on": [0, 1] } }],
+    ["Nobody sees a problem", "As long as isVip is true, both components work.", { "line": [7, 11], "screen": ["Wrong: Asha, 100 points", "Right: Asha, 100 points", "[VIP on/off]"], "wrong": { "done": [0, 1] }, "right": { "done": [0, 1] } }],
+    ["A click ends the VIP time", "isVip is false now. React renders both again and starts to count from place 1.", { "line": 10, "click": "VIP on/off", "wrong": { "rows": [["1", "100", ""], ["2", "Asha", ""]] }, "right": { "rows": [["1", "100", ""], ["2", "Asha", ""]] } }],
+    ["Wrong does not enter the if", "So the hook for the points does not run. React does not know that, it only waits for the next hook.", { "line": 17, "wrong": { "on": [0] } }],
+    ["The name is 100", "useState(\"Asha\") is the first hook this time, so React hands it the value in place 1.", { "line": [18, 19], "print": "name is 100", "wrong": { "rows": [["1", "!100", "!name"], ["2", "Asha", ""]], "on": [] }, "ask": { "text": "Now the hook for the name runs. Which value does it get?", "options": ["Asha", "100", "no value"], "answer": "100" } }],
+    ["React throws an error", "One place is left over. The message is: Rendered fewer hooks than expected.", { "line": [15, 21], "wrong": { "rows": [["1", "!100", "!name"], ["2", "!Asha", "!nobody"]] }, "ask": { "text": "Wrong is done, but place 2 was not used. What does React do?", "options": ["it throws an error", "it ignores that"], "answer": "it throws an error" } }],
+    ["React tries once more", "It renders Wrong a second time before it gives up. The order is the same, so the name is 100 again.", { "line": 19, "print": "name is 100", "wrong": { "on": [0] } }],
+    ["Each hook of Right finds its own value", "Both hooks ran again, and in the same order. The check for isVip comes after them.", { "line": [24, 26], "right": { "rows": [["1", "100", "points"], ["2", "Asha", "name"]], "done": [0, 1] } }],
+    ["Only Right is still on the page", "Catch is an error boundary. It shows a message in the place of Wrong. Without it, the whole page would be empty.", { "line": [8, 9], "screen": ["! Wrong is broken", "Right: Asha, 0 points", "[VIP on/off]"], "wrong": { "off": [0, 1] }, "right": { "done": [0, 1] } }]
+  ],
+  "ending": [
+    ["Hooks first, then the if", "Call all hooks in every render. Use the if later, when you work with the values.", { "line": [24, 26], "right": { "on": [0, 1] } }],
+    ["Nothing may change the order", "No hook in an if, a loop or an event handler, and none after an early return.", { "line": 17, "wrong": { "off": [0, 1] }, "right": { "done": [0, 1] } }]
+  ]
+}

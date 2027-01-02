@@ -1,0 +1,42 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "orders": { "kind": "table", "title": "orders", "columns": ["id", "customer_id", "item"], "start": [["10", "1", "Lamp"], ["11", "3", "Chair"], ["12", "1", "Desk"], ["13", "9", "Sofa"]] },
+    "customers": { "kind": "table", "title": "customers", "beside": true, "columns": ["id", "name"], "start": [["1", "Asha"], ["2", "Ben"], ["3", "Chen"]] },
+    "result": { "kind": "table", "title": "Result", "columns": ["name", "item"] }
+  },
+  "ideas": [
+    "A join puts two rows together when the ON condition is true.",
+    "One row can match many times, and then it appears many times.",
+    "INNER JOIN leaves out every row without a partner, on both sides."
+  ],
+  "uses": [
+    ["Where you see it", "Almost every page of an app: orders with the customer's name, comments with their author."],
+    ["Good habit", "Put an index on the foreign key, here customer_id. Databases do not always make one for you, and large joins get slow without it."],
+    ["Common mistake", "Forgetting the ON condition. Then every row is put together with every other row: 4 orders and 3 customers give 12 rows."]
+  ],
+  "interview": [
+    ["What does INNER JOIN return?", "All pairs of rows for which the ON condition is true. A row without a partner is not in the result, no matter on which side it is."],
+    ["INNER JOIN or LEFT JOIN: when do you use which?", "INNER JOIN when a row is only useful with its partner, like an order with its customer. LEFT JOIN when you want every row of the left table, for example all customers, also those without orders."],
+    ["Can a join return more rows than the first table has?", "Yes. If one row has several partners, it comes once for each of them. That is why a sum after a join can be too high."]
+  ],
+  "intro": [
+    ["Two tables, one question", "Who bought what? The items are in orders, but the names are in customers.", { "line": 1 }],
+    ["The number that connects them", "customer_id in an order is the id of a customer. The name is stored only once, in its own table.", { "line": 4, "orders": { "rows": [["10", "*1", "Lamp"], ["11", "*3", "Chair"], ["12", "*1", "Desk"], ["13", "*9", "Sofa"]] }, "customers": { "rows": [["*1", "Asha"], ["*2", "Ben"], ["*3", "Chen"]] } }]
+  ],
+  "running": [
+    ["Take the first order", "It has customer_id 1. Now the database needs the customer with the same number.", { "line": 2, "orders": { "rows": [["10", "*1", "Lamp"], ["11", "3", "Chair"], ["12", "1", "Desk"], ["13", "9", "Sofa"]], "on": [0] }, "customers": { "rows": [["1", "Asha"], ["2", "Ben"], ["3", "Chen"]] } }],
+    ["Customer 1 is Asha", "1 equals 1, so the condition is true. The two rows become one row of the result.", { "line": 4, "link": ["orders", "customers", "1 = 1"], "orders": { "on": [0] }, "customers": { "on": [0] }, "result": { "rows": [["Asha", "Lamp"]], "on": [0] } }],
+    ["The second order belongs to Chen", "Its customer_id is 3. No order asks for Ben so far, so Ben does not appear.", { "line": 4, "orders": { "rows": [["10", "1", "Lamp"], ["11", "*3", "Chair"], ["12", "1", "Desk"], ["13", "9", "Sofa"]], "on": [1], "done": [0] }, "link": ["orders", "customers", "3 = 3"], "customers": { "on": [2] }, "result": { "rows": [["Asha", "Lamp"], ["Chen", "Chair"]], "on": [1] } }],
+    ["Asha comes a second time", "Order 12 also has customer_id 1. A customer with two orders gives two rows.", { "line": 4, "orders": { "rows": [["10", "1", "Lamp"], ["11", "3", "Chair"], ["12", "*1", "Desk"], ["13", "9", "Sofa"]], "on": [2], "done": [0, 1] }, "link": ["orders", "customers", "1 = 1"], "customers": { "on": [0] }, "result": { "rows": [["Asha", "Lamp"], ["Chen", "Chair"], ["Asha", "Desk"]], "on": [2] }, "ask": { "text": "Order 12 is also from customer 1. What happens?", "options": ["Asha comes again", "It is left out"], "answer": "Asha comes again" } }],
+    ["Nobody has the number 9", "The database looks at every customer and finds no partner for the sofa.", { "line": 4, "orders": { "rows": [["10", "1", "Lamp"], ["11", "3", "Chair"], ["12", "1", "Desk"], ["13", "!9", "Sofa"]], "on": [3], "done": [0, 1, 2] }, "link": ["orders", "customers", "9 = ?"] }],
+    ["So the sofa is left out", "INNER JOIN keeps only pairs. There is no warning, the row is just missing.", { "line": 3, "orders": { "off": [3], "done": [0, 1, 2] }, "ask": { "text": "What does INNER JOIN do with the sofa?", "options": ["a row with NULL", "it is left out", "an error"], "answer": "it is left out" } }],
+    ["Ben is missing too", "Ben has no order, so no pair has this name. Both sides can lose rows.", { "line": 3, "orders": { "off": [3] }, "customers": { "off": [1], "done": [0, 2] } }],
+    ["The answer", "ORDER BY sorts the pairs by the number of the order. Then only the two columns from SELECT are sent back.", { "line": [1, 5], "query": 1, "orders": { "off": [3] }, "customers": { "off": [1] }, "result": { "rows": [["Asha", "Lamp"], ["Chen", "Chair"], ["Asha", "Desk"]], "done": [0, 1, 2] } }]
+  ],
+  "ending": [
+    ["Only pairs", "No partner, no row. If you need Ben in the list as well, you want a LEFT JOIN.", { "line": 3, "customers": { "off": [1] }, "orders": { "off": [3] } }],
+    ["How it is really done", "The database does not compare every row with every row. With an index on the id it jumps right to the partner.", { "line": 4, "customers": { "done": [0, 2] } }]
+  ]
+}

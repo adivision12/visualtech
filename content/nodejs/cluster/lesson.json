@@ -1,0 +1,52 @@
+{
+  "files": ["main.js", "browser.js"],
+  "run": "node",
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "asha": { "label": "Asha", "at": [0, 0] },
+        "primary": { "label": "Primary", "at": [0, 1] },
+        "one": { "label": "Worker 1", "at": [1, 0] },
+        "two": { "label": "Worker 2", "at": [1, 1] },
+        "db": { "label": "Database", "at": [2, 0.5] }
+      },
+      "links": [["asha", "primary"], ["primary", "one"], ["primary", "two"], ["one", "db"], ["two", "db"]]
+    }
+  },
+  "ideas": [
+    "One Node.js process runs your JavaScript on one core. With cluster, you run one copy for each core.",
+    "All copies share one port. The primary process gives each new connection to the next worker.",
+    "Each worker has its own memory. What one of them remembers, the others do not know.",
+    "Keep logins, carts and counters in a database or in Redis, where every worker can find them."
+  ],
+  "uses": [
+    ["Where you see it", "PM2 has a cluster mode that uses the same module. In containers, people often run one process in each and start more containers. The memory problem is the same."],
+    ["Common mistake", "Testing with one process only. The bug with the lost login appears on the real server, where there are more of them."],
+    ["How many?", "os.availableParallelism() says how many processes can run at the same time. Start this many, and not more."]
+  ],
+  "interview": [
+    ["What does the cluster module do?", "It starts several copies of your program, and all of them share one port. The primary process takes the new connections and gives them to the workers in turn. All requests on one connection stay with the same worker. On Windows, the system decides who gets a connection."],
+    ["cluster or worker threads?", "cluster makes more processes, so that a server can answer more requests. A worker thread is inside one process and takes over a long calculation. Processes share no memory, and when one crashes, the others go on."],
+    ["What do you have to change before you run more copies?", "Nothing important may live in the memory of one process: sessions, carts, counters or files that only this copy has. Put them into a database, Redis or a file storage that all copies can reach."]
+  ],
+  "intro": [
+    ["One process uses one core for your code", "A server has many cores, but your JavaScript runs in one thread. The other cores cannot help it.", { "line": 17, "web": { "hot": ["one"], "state": { "one": { "load": 1 } }, "notes": { "one": "core 1" } } }],
+    ["So start one copy for each core", "Each copy is a process of its own. Two of them can work at the same moment and share the requests.", { "line": [8, 9], "web": { "add": ["two"], "on": ["one", "two"], "state": { "one": { "load": 0.5 }, "two": { "load": 0.5 } }, "notes": { "one": "core 1", "two": "core 2" } } }]
+  ],
+  "running": [
+    ["You start the primary process", "It does not answer requests. Its job is to start the workers and to look after the port.", { "line": 6, "web": { "add": ["primary"], "on": ["primary"], "off": ["one", "two"], "state": { "one": { "rows": [] }, "two": { "rows": [] } } } }],
+    ["fork runs the same file two more times", "In a copy, isPrimary is false. So it goes to the else part and becomes a worker with a server.", { "line": [8, 15], "web": { "send": [["primary", "one", "fork"], ["primary", "two", "fork"]] } }],
+    ["Each worker has its own list", "loggedIn is a variable in the memory of one process. Two workers run this line, so there are two empty lists.", { "line": 16, "web": { "on": ["one", "two"], "notes": { "one": "nobody yet", "two": "nobody yet" } } }],
+    ["Both workers use port 4000", "Two programs cannot open the same port. Here the primary has it, and passes each new connection on.", { "line": 23, "web": { "on": ["primary"], "notes": { "primary": "port 4000" } } }],
+    ["Asha logs in at worker 1", "The first connection goes to worker 1. It writes the name into its own list.", { "line": [10, 18], "print": "worker 1: Hi Asha", "web": { "send": [["asha", "primary", "POST /login"], ["primary", "one", "login"]], "state": { "one": { "rows": ["Asha"] } } } }],
+    ["Worker 2 asks: Who are you?", "The next connection goes to the next worker. Its list is empty, because the login is in the memory of worker 1.", { "line": [19, 20], "print": "worker 2: Who are you?", "web": { "send": [["asha", "primary", "GET /me"], ["primary", "two", "GET /me", "bad"]], "hot": ["two"] }, "ask": { "text": "Asha is logged in and opens the next page. What does it say?", "options": ["Hi Asha", "Who are you?"], "answer": "Who are you?" } }],
+    ["Asha tries again, and it works", "It is the turn of worker 1 again, and worker 1 remembers the login.", { "line": 12, "print": "worker 1: Hi Asha", "web": { "send": [["asha", "primary", "GET /me"], ["primary", "one", "GET /me"]] } }],
+    ["One more click, and it fails again", "The answer depends on who has the turn. With only one process on your own computer, you never see this.", { "line": 13, "print": "worker 2: Who are you?", "web": { "send": [["asha", "primary", "GET /me"], ["primary", "two", "GET /me", "bad"]], "hot": ["two"] }, "ask": { "text": "Worker 1 has answered. What does Asha see after one more click?", "options": ["Hi Asha", "it fails again"], "answer": "it fails again" } }],
+    ["disconnect ends the workers", "They finish what they have begun, and then all processes end. A real server never calls this by itself.", { "line": 14, "web": { "off": ["primary", "one", "two", "asha"] } }]
+  ],
+  "ending": [
+    ["Keep the login in a database", "All workers can ask it. Now it does not matter which one gets the request, because they all find the same login.", { "line": 16, "web": { "add": ["db"], "state": { "one": { "rows": [] }, "two": { "rows": [] }, "db": { "rows": ["Asha"] } }, "send": [["asha", "primary", "GET /me"], ["primary", "two", "GET /me"], ["two", "db", "who?"], ["db", "two", "Asha"]] }, "ask": { "text": "Where can every worker find the login?", "options": ["in the primary", "in a database", "in worker 1"], "answer": "in a database" } }],
+    ["One worker can break, the others go on", "The primary gets an exit event and can fork a new one. Nothing is lost, if nothing important was only in memory.", { "line": [6, 9], "web": { "down": ["one"], "send": [["asha", "primary", "GET /me"], ["primary", "two", "GET /me"], ["two", "db", "who?"]] } }]
+  ]
+}

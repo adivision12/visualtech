@@ -1,0 +1,56 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "tree": {
+      "kind": "tree",
+      "title": "Components and their props",
+      "nodes": {
+        "App": {},
+        "Tea": { "in": "App" },
+        "Milk": { "in": "App" },
+        "Jam": { "in": "App" }
+      }
+    },
+    "screen": { "kind": "screen", "beside": true }
+  },
+  "ideas": [
+    "memo skips a component when all of its props are the same as the last time.",
+    "An object or a function that is made during a render is always a new one, so it breaks memo.",
+    "useMemo keeps an object, and useCallback keeps a function, until something in their list changes.",
+    "The React Compiler does all of this for you, once you turn it on."
+  ],
+  "uses": [
+    ["Where you need it", "A component that renders slowly and often gets the same props: a chart, a map, a long table."],
+    ["Common mistake", "Using memo on a component, but passing style={{ … }} or onClick={() => …}. Then the check never finds equal props, and memo is useless."],
+    ["Outside is even easier", "An object that never changes can stand above the component, like jam here. It is made once, and no hook is needed."]
+  ],
+  "interview": [
+    ["What is the difference between memo, useMemo and useCallback?", "memo is for a component: it skips the render when the props are equal. useMemo keeps a value, such as an object or the result of slow work. useCallback keeps a function. Both hooks are often used so that memo can work."],
+    ["Why does a component with memo still render?", "One of its props is a new object or a new function, although it looks the same. Or its own state changed, or a context that it reads. memo only compares the props that come from the parent."],
+    ["Should you use memo everywhere?", "No. Most renders are fast, and memo makes the code harder to read. Measure first with the React DevTools. With the React Compiler you rarely write it by hand."]
+  ],
+  "intro": [
+    ["A parent renders, and so do its children", "This is the normal rule, even when nothing has changed for a child. Mostly it is fast enough.", { "line": 10, "tree": { "on": ["App", "Tea", "Milk", "Jam"] } }],
+    ["memo looks at the props first", "Are they all the same as the last time? Then React takes the old result and does not call Product.", { "line": [3, 6], "tree": { "add": { "Tea": { "in": "App", "tag": "memo" }, "Milk": { "in": "App", "tag": "memo" }, "Jam": { "in": "App", "tag": "memo" } }, "on": ["Tea", "Milk", "Jam"] } }],
+    ["Three products, three ways", "Each one gets an item and a function. They look alike, but they are made in different ways.", { "line": [18, 23], "tree": { "send": [["App", "Tea", "item, fn"], ["App", "Milk", "item, fn"], ["App", "Jam", "item, fn"]] } }]
+  ],
+  "running": [
+    ["App renders for the first time", "It makes the objects and the functions, and gives them to the products.", { "line": [11, 13], "tree": { "on": ["App"], "set": { "App": ["count: 0"] } } }],
+    ["Each product gets its props", "fn is the function. The number shows which one it is. All are 1, because they were made for the first time.", { "line": [18, 23], "print": ["tea renders", "milk renders", "jam renders"], "tree": { "on": ["Tea", "Milk", "Jam"], "set": { "Tea": ["item 1", "fn 1"], "Milk": ["item 1", "fn 1"], "Jam": ["item 1", "fn 1"] }, "send": [["App", "Tea", "props"], ["App", "Milk", "props"], ["App", "Jam", "props"]] } }],
+    ["The page is ready", "Three buttons, and all of them add one to the cart.", { "line": [15, 25], "link": ["tree", "screen", "commit"], "tree": { "done": ["App", "Tea", "Milk", "Jam"] }, "screen": ["# In cart: 0", ["[tea]", "[milk]", "[jam]"]] }],
+    ["A click changes the state of App", "So React calls App again. All lines of this function run once more, also the ones that make objects.", { "line": 11, "click": "milk", "tree": { "on": ["App"], "set": { "App": ["count: 1"] } } }],
+    ["Milk and jam render again", "memo compares the old props with the new ones. Only for tea they are the same. But why?", { "line": 4, "print": ["milk renders", "jam renders"], "tree": { "on": ["Milk", "Jam"], "skip": ["Tea"], "notes": { "Tea": "skipped" } }, "ask": { "text": "App has rendered again. All three have memo. Who renders?", "options": ["nobody", "only milk", "milk and jam"], "answer": "milk and jam" } }],
+    ["Milk gets a new object", "The braces make a new object in each render. The text in it is equal, but it is not the same object.", { "line": 19, "tree": { "bad": ["Milk"], "skip": ["Tea", "Jam"], "set": { "Milk": ["item 2", "fn 1"] }, "send": [["App", "Milk", "item 2"]], "notes": { "Milk": "new item" } } }],
+    ["Jam gets a new function", "An arrow function is made again in each render too. This is how memo breaks most of the time.", { "line": 22, "tree": { "bad": ["Jam"], "skip": ["Tea", "Milk"], "set": { "Jam": ["item 1", "fn 2"] }, "send": [["App", "Jam", "fn 2"]], "notes": { "Jam": "new fn" } } }],
+    ["useMemo keeps the item of tea", "It makes the object once and gives back the same one later. With the empty list [], it never needs a new one.", { "line": 12, "tree": { "done": ["Tea"], "skip": ["Milk", "Jam"], "send": [["App", "Tea", "item 1"]], "notes": { "Tea": "same item" } } }],
+    ["useCallback keeps the function", "It does the same for a function. Tea gets exactly what it had before, so there is nothing to do.", { "line": 13, "tree": { "done": ["Tea"], "skip": ["Milk", "Jam"], "send": [["App", "Tea", "fn 1"]], "notes": { "Tea": "same fn" } } }],
+    ["The page shows 1", "It looks right with and without memo. The only difference is how much work React has done.", { "line": 16, "link": ["tree", "screen", "1"], "tree": { "done": ["App", "Milk", "Jam"], "skip": ["Tea"] }, "screen": ["# In cart: 1", ["[tea]", "[milk]", "[jam]"]] }],
+    ["A click on tea, and tea is skipped", "The click changes the state of App, and not the props of tea. Where you click makes no difference.", { "line": 18, "click": "tea", "print": ["milk renders", "jam renders"], "tree": { "on": ["App"], "bad": ["Milk", "Jam"], "skip": ["Tea"], "set": { "App": ["count: 2"], "Milk": ["item 3", "fn 1"], "Jam": ["item 1", "fn 3"] }, "notes": { "Tea": "skipped" } }, "screen": ["# In cart: 2", ["[tea]", "[milk]", "[jam]"]], "ask": { "text": "Now you click on tea. What happens to the tea button?", "options": ["it renders again", "it is skipped"], "answer": "it is skipped" } }]
+  ],
+  "ending": [
+    ["One new prop is enough to break it", "memo needs all props to be the same. So keep every object and function, or pass plain texts and numbers.", { "line": [18, 23], "tree": { "done": ["Tea"], "bad": ["Milk", "Jam"], "notes": { "Milk": "new item", "Jam": "new fn" } } }],
+    ["The React Compiler does it for you", "It is a build step that you turn on. It keeps objects, functions and children, so you rarely write these three.", { "line": [1, 6], "tree": { "done": ["Tea", "Milk", "Jam"], "set": { "Milk": ["item 1", "fn 1"], "Jam": ["item 1", "fn 1"] } } }],
+    ["Measure before you add it", "A small button renders so fast that memo gains nothing. Use it where the page really feels slow.", { "line": 3, "tree": { "on": ["Tea", "Milk", "Jam"] } }]
+  ]
+}

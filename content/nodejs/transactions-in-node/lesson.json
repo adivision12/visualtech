@@ -1,0 +1,45 @@
+{
+  "files": ["main.js", "bank.js"],
+  "run": "node",
+  "panels": {
+    "changes": { "kind": "lists", "lists": { "open": "Not final yet", "final": "Final" }, "rows": [["open", "final"]] },
+    "accounts": { "kind": "table", "title": "accounts", "columns": ["name", "money"], "start": [["Asha", "100"], ["Ben", "50"]] }
+  },
+  "ideas": [
+    "Without a transaction, every change is final at once. If the next one fails, you keep half of the work.",
+    "After BEGIN, changes are not final. COMMIT makes all of them final, and ROLLBACK takes all of them back.",
+    "If the program or the computer dies before COMMIT, the database keeps none of the changes."
+  ],
+  "uses": [
+    ["Where you see it", "Payments, an order with its items, a booking and its seat. Always when two changes only make sense together."],
+    ["Common mistake", "With a pool, BEGIN and COMMIT can go over two different connections, and then they do nothing for each other. Keep one connection from the start to the end."],
+    ["Keep it short", "An open transaction can make others wait. Do not call another server between BEGIN and COMMIT."]
+  ],
+  "interview": [
+    ["What is a transaction?", "A group of changes that count as one. Either all of them are stored with COMMIT, or none of them is. If something fails in between, ROLLBACK brings back the state from before."],
+    ["What does ACID mean?", "Atomic: all or nothing. Consistent: the rules of the database are never broken. Isolated: others do not see half of your work. Durable: after COMMIT, the data is still there after a crash."],
+    ["How do you write one in Node.js?", "BEGIN, then the changes and COMMIT inside try. In catch comes ROLLBACK, and then you throw the error again, so the caller knows about it. With a pool, take one connection for all of it and give it back in finally."]
+  ],
+  "intro": [
+    ["Asha sends 30 to Ben", "These are two changes: take 30 away from one account, and add 30 to the other one.", { "line": [3, 6], "changes": { "open": ["a|Asha -30", "b|Ben +30"] }, "accounts": { "on": [0, 1] } }],
+    ["What if it stops in the middle?", "An error can come between the two changes. Then the money has left one account and never arrived in the other.", { "line": 5, "changes": { "open": ["!b|Ben +30"], "final": ["a|Asha -30"] }, "accounts": { "rows": [["Asha", "!70"], ["Ben", "50"]] } }]
+  ],
+  "running": [
+    ["Together they have 150", "When money moves from one account to another, this number has to stay the same. So we print it after each try.", { "line": 19, "print": "total: 150", "changes": { "open": [], "final": [] }, "accounts": { "rows": [["Asha", "100"], ["Ben", "50"]], "on": [0, 1] } }],
+    ["30 leave the account of Asha", "Nobody has told the database that a second change belongs to this one. So it makes this one final at once.", { "line": 4, "changes": { "final": ["*c|Asha -30"], "on": ["final"] }, "accounts": { "rows": [["Asha", "*70"], ["Ben", "50"]] } }],
+    ["There is no account Bne", "Someone has typed the name wrong. The query changes no row, so addMoney throws an error.", { "file": "bank.js", "line": [9, 14], "changes": { "open": ["!d|Bne +30"] }, "accounts": { "rows": [["Asha", "70"], ["Ben", "50"]] } }],
+    ["Now the total is 120", "Asha has paid, and nobody has got the money. The first change was final, so the error did not bring it back.", { "file": "main.js", "line": 20, "print": ["!no account Bne", "total: 120"], "changes": { "open": [] }, "accounts": { "rows": [["Asha", "!70"], ["Ben", "50"]] }, "ask": { "text": "The second change has failed. What is the total now?", "options": ["120", "150", "180"], "answer": "120" } }],
+    ["BEGIN opens a transaction", "It tells the database: the next changes belong together. Make them final only when I say so.", { "line": 9, "changes": { "final": [], "on": ["open"] }, "accounts": { "rows": [["Asha", "70"], ["Ben", "50"]] } }],
+    ["30 leave the account again", "It is the same function, and the program sees 40. But the change is not final, so other programs still see 70.", { "line": 11, "changes": { "open": ["*e|Asha -30"], "on": ["open"] }, "accounts": { "rows": [["Asha", "*40"], ["Ben", "50"]] } }],
+    ["The name is still wrong", "send throws the same error. So the next line with COMMIT is never reached, and the program jumps to catch.", { "line": [11, 13], "changes": { "open": ["e|Asha -30", "!f|Bne +30"] }, "accounts": { "rows": [["Asha", "40"], ["Ben", "50"]] } }],
+    ["ROLLBACK gives Asha 70 again", "The database takes back everything since BEGIN. It is as if nobody had ever tried.", { "line": 14, "changes": { "open": [], "on": ["open"] }, "accounts": { "rows": [["Asha", "+70"], ["Ben", "50"]] }, "ask": { "text": "Asha has 40 in this transaction. And after ROLLBACK?", "options": ["40", "70", "100"], "answer": "70" } }],
+    ["This time no money is lost", "The total is 120 as before. throw error passes the problem on, so the person can be told that it did not work.", { "line": 21, "print": ["!no account Bne", "total: 120"], "accounts": { "rows": [["Asha", "70"], ["Ben", "50"]], "done": [0, 1] } }],
+    ["Now the name is right", "Both changes work, and both are still waiting. Until now, everything could be taken back.", { "line": 11, "changes": { "open": ["*g|Asha -30", "*h|Ben +30"], "on": ["open"] }, "accounts": { "rows": [["Asha", "*40"], ["Ben", "*80"]] } }],
+    ["COMMIT makes both final", "It happens in one moment. Nobody else ever sees one change without the other.", { "line": 12, "changes": { "open": [], "final": ["+g|Asha -30", "+h|Ben +30"], "on": ["final"] }, "accounts": { "rows": [["Asha", "+40"], ["Ben", "+80"]] } }],
+    ["The money has moved", "Asha has 30 less, and Ben has 30 more. The total has not changed.", { "line": 22, "print": "total: 120", "accounts": { "rows": [["Asha", "40"], ["Ben", "80"]], "done": [0, 1] } }]
+  ],
+  "ending": [
+    ["After a crash there is no change", "The program died between BEGIN and COMMIT. The database finds the open work and removes it. Half of it never stays.", { "line": [9, 12], "changes": { "open": ["!i|Asha -30"], "final": [] }, "ask": { "text": "The power fails before COMMIT. What is in the database later?", "options": ["both changes", "only the first one", "no change"], "answer": "no change" } }],
+    ["Both or nothing", "Ask yourself: may only the first change happen? If the answer is no, put both into one transaction.", { "line": [9, 12], "changes": { "open": [], "final": ["+j|Asha -30", "+k|Ben +30"] } }]
+  ]
+}

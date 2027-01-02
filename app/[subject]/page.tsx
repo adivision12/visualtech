@@ -8,6 +8,7 @@ import { LiveShow } from "@/features/home/live-show";
 import { createShows, showsOf } from "@/features/home/shows";
 import { LessonPicture } from "@/features/lesson-picture";
 import { findSubject, readyLessons, subjects, type Level } from "@/lib/catalog";
+import { interviewOf, interviewSubjects } from "@/lib/interview";
 import { landings } from "@/lib/landing";
 import { lessonLinks } from "@/lib/paths";
 import { pageMetadata, site } from "@/lib/site";
@@ -32,6 +33,7 @@ export default async function SubjectPage({ params }: PageProps<"/[subject]">) {
   const { promise, start, why, aiTitle, ai, gives, forYou, notYet, questions } = landings[subject.slug];
   const shows = showsOf[subject.slug];
   const lessons = subject.levels.flatMap(readyLessons).map(({ slug }) => lessonLinks[slug!]);
+  const interviewCount = interviewSubjects.includes(subject) ? interviewOf(subject).flatMap(({ lessons }) => lessons.flatMap(({ questions }) => questions)).length : 0;
 
   return (
     <main className="flex-1">
@@ -51,7 +53,7 @@ export default async function SubjectPage({ params }: PageProps<"/[subject]">) {
             <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl xl:text-6xl">{subject.name}</h1>
             <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted">{promise}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ContinueLink lessons={lessons} startHref={`/paths/${start.path}`} startLabel={start.label} />
+              <ContinueLink lessons={lessons} startHref={start.href} startLabel={start.label} />
               <a href="#lessons" className="button">
                 See {lessons.length} lessons
               </a>
@@ -63,12 +65,23 @@ export default async function SubjectPage({ params }: PageProps<"/[subject]">) {
 
       <section id="lessons" className={`${wide} scroll-mt-4 pt-16 lg:pt-24`}>
         <h2 className="text-3xl font-semibold sm:text-4xl">Your way through</h2>
-        <p className="mt-4 max-w-[60ch] text-lg text-muted">Three levels. Start where you feel at home, every lesson is open.</p>
+        <p className="mt-4 max-w-[60ch] text-lg text-muted">{["", "One level", "Two levels", "Three levels"][subject.levels.length]}. Start where you feel at home, every lesson is open.</p>
         <ol className="mt-8 space-y-5">
           {subject.levels.map((level, i) => (
             <LevelRow key={level.slug} level={level} number={i + 1} href={`/${subject.slug}/${level.slug}`} />
           ))}
         </ol>
+        {interviewCount > 0 && (
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-x-10 gap-y-5 rounded-xl bg-tint p-6 sm:p-8">
+            <div>
+              <h3 className="text-xl font-semibold">{interviewCount} interview questions</h3>
+              <p className="mt-1 max-w-[56ch] text-muted">With short answers, and a practice mode that asks you one at a time.</p>
+            </div>
+            <Link href={`/${subject.slug}/interview`} className="button button-main">
+              Practise for an interview
+            </Link>
+          </div>
+        )}
       </section>
 
       <section className={`${wide} grid grid-cols-1 gap-x-14 gap-y-8 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:py-24`}>
@@ -126,7 +139,7 @@ export default async function SubjectPage({ params }: PageProps<"/[subject]">) {
 
       <QuestionsList items={questions} />
 
-      <nav aria-label="Other subjects" className={`${wide} grid grid-cols-1 gap-5 pb-20 sm:grid-cols-2`}>
+      <nav aria-label="Other subjects" className={`${wide} grid grid-cols-1 gap-5 pb-20 sm:grid-cols-2 lg:grid-cols-3`}>
         {subjects
           .filter((other) => other !== subject)
           .map((other) => (

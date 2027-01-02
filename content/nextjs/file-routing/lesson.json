@@ -1,0 +1,42 @@
+{
+  "files": ["page.tsx"],
+  "panels": {
+    "files": { "kind": "files", "title": "Your project", "files": ["app/page.tsx"] },
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com", "beside": true }
+  },
+  "ideas": [
+    "Every folder inside app is one part of the address.",
+    "A folder only becomes a page when it has a page.tsx file.",
+    "A folder in round brackets, such as (shop), groups files and is not in the address.",
+    "Other files can live next to the page. Nobody can open them from outside."
+  ],
+  "uses": [
+    ["Where you see it", "Every Next.js app with an app folder. This website is one of them."],
+    ["Common mistake", "Calling the file index.tsx or blog.tsx. Only the name page.tsx makes a page."],
+    ["Keep things together", "Put the button and the test of a page into its folder. They stay private."]
+  ],
+  "interview": [
+    ["How does routing work in the App Router?", "With folders. Each folder in app is a part of the URL, and its page.tsx is what the person sees. There is no list of routes to write."],
+    ["What is a route group?", "A folder with its name in round brackets. It groups pages, for example to give them one layout, and it does not appear in the URL."],
+    ["Can you put components into the app folder?", "Yes. Only page.tsx and route.ts can be opened from outside. All other files are private to your code."]
+  ],
+  "intro": [
+    ["Old servers had a list of addresses", "For each URL, somebody wrote down which code should run. Next.js reads your folders instead."],
+    ["Everything starts in app", "The page.tsx right inside app is the front page, with the address /.", { "files": { "on": ["app/page.tsx"], "labels": { "app/page.tsx": "/" } }, "screen": ["# Shop", "Welcome!"] }]
+  ],
+  "running": [
+    ["Make a folder", "The folder blog is a new part of the address.", { "files": { "add": ["app/blog/"], "on": ["app/blog/"] } }],
+    ["Open /blog", "The folder is there, but it has no page yet. So Next.js says 404.", { "files": { "bad": ["app/blog/"] }, "screen": { "url": "shop.com/blog", "lines": ["# 404", "! Page not found"] } }],
+    ["Add page.tsx", "This file name is special. It says: here is something to show.", { "line": [2, 9], "files": { "add": ["app/blog/page.tsx"], "on": ["app/blog/page.tsx"], "labels": { "app/blog/page.tsx": "/blog" } } }],
+    ["Now /blog is a page", "Next.js calls the function of page.tsx and shows what it returns.", { "line": [4, 7], "link": ["files", "screen", "/blog"], "files": { "on": ["app/blog/page.tsx"] }, "screen": ["# Blog", "All posts are here."], "ask": { "text": "We reload /blog. What is on the screen now?", "options": ["still 404", "the blog page", "the front page"], "answer": "the blog page" } }],
+    ["Folders inside folders", "app, blog, news: the address is /blog/news. Each folder adds one part.", { "files": { "add": ["app/blog/news/page.tsx"], "on": ["app/blog/news/page.tsx"], "labels": { "app/blog/news/page.tsx": "/blog/news" } }, "screen": { "url": "shop.com/blog/news", "lines": ["# News"] } }],
+    ["Other files are private", "A component can stand beside the page. It has no address of its own.", { "files": { "add": ["app/blog/post-card.tsx"], "on": ["app/blog/post-card.tsx"], "labels": { "app/blog/post-card.tsx": "private" } } }],
+    ["Somebody tries to open it", "post-card.tsx is only for your code. From outside, the answer is 404.", { "files": { "bad": ["app/blog/post-card.tsx"] }, "screen": { "url": "shop.com/blog/post-card", "lines": ["# 404", "! Page not found"] }, "ask": { "text": "What happens at /blog/post-card?", "options": ["it shows the card", "404"], "answer": "404" } }],
+    ["Round brackets are left out", "The folder (legal) keeps some pages together. It is not a part of the address.", { "files": { "add": ["app/(legal)/terms/page.tsx"], "on": ["app/(legal)/"] } }],
+    ["So the address is /terms", "Groups help you sort your project. The person who visits never sees them.", { "files": { "on": ["app/(legal)/terms/page.tsx"], "labels": { "app/(legal)/terms/page.tsx": "/terms" } }, "screen": { "url": "shop.com/terms", "lines": ["# Terms"] } }]
+  ],
+  "ending": [
+    ["The folders are the map", "Look at the folders, and you know every address of the app.", { "files": { "on": ["app/page.tsx", "app/blog/page.tsx", "app/blog/news/page.tsx", "app/(legal)/terms/page.tsx"] } }],
+    ["Only page.tsx opens the door", "Without it, a folder is just a folder.", { "line": 2, "files": { "on": ["app/blog/page.tsx"] } }]
+  ]
+}

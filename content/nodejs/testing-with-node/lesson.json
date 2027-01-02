@@ -1,0 +1,53 @@
+{
+  "files": ["main.js", "cart.test.js", "cart.js"],
+  "run": "node",
+  "panels": {
+    "calls": {
+      "kind": "flow",
+      "parts": {
+        "test": { "label": "Your test", "at": [0, 0] },
+        "cart": { "label": "cart.js", "at": [1, 0] },
+        "email": { "label": "Email", "at": [2, 0] }
+      },
+      "links": [["test", "cart"], ["cart", "email"]]
+    },
+    "tests": { "kind": "table", "title": "Tests", "columns": ["test", "expected", "actual"], "start": [["adds prices", "7", "~?"], ["two pieces", "6", "~?"], ["one email", "1", "~?"]] }
+  },
+  "ideas": [
+    "A test calls your code with known values, and compares the result with what you expect.",
+    "assert.equal does nothing when both values are the same, and throws an error when they differ.",
+    "A failed test shows expected and actual. These two values lead you to the mistake.",
+    "Give your code a fake for everything outside, such as emails. The fake remembers how it was called."
+  ],
+  "uses": [
+    ["Where you see it", "node --test is a part of Node.js. Vitest and Jest have other names for some things, but the idea is the same."],
+    ["What to test", "Rules about money, an empty list, wrong input. And each bug that you repair: first write a test that shows it."],
+    ["Common mistake", "Using a fake for everything. Then you only test your own fakes. Replace only what leaves your program, like emails, payments and the clock."]
+  ],
+  "interview": [
+    ["What is the difference between a unit test and an integration test?", "A unit test checks one small part alone, so it is fast and shows exactly where the mistake is. An integration test checks that several parts work together, for example a route with a real test database. You need both."],
+    ["What is a mock, and when do you use it?", "A fake function or object that stands in for a real one and remembers its calls. You use it for things that are slow, cost money or reach real people, such as an email service."],
+    ["What makes a good test?", "It checks one behaviour and has a clear name. It gives the same result on every run and does not depend on other tests. And it checks what the code does, not how it does it inside."]
+  ],
+  "intro": [
+    ["A test is a small program", "It calls your function with values that you know. Then it compares the result with the one you expect.", { "file": "cart.test.js", "line": [8, 10], "calls": { "send": [["test", "cart", "3 and 4"], ["cart", "test", "7"]] }, "tests": { "on": [0] } }],
+    ["This is the code we want to test", "total adds up a cart, and pay sends an email. There is a bug in this file, and nobody has seen it yet.", { "file": "cart.js", "line": [1, 9], "calls": { "on": ["cart"] } }]
+  ],
+  "running": [
+    ["main.js runs the tests", "Normally you type node --test. This program does the same, but it leaves out the times, which differ on each run.", { "file": "main.js", "line": 4, "calls": { "on": ["test"] }, "tests": { "on": [0, 1, 2] } }],
+    ["The first test calls total", "Tea costs 3 and milk costs 4. We expect 7, and we write this number by hand.", { "file": "cart.test.js", "line": 9, "calls": { "send": [["test", "cart", "3 and 4"], ["cart", "test", "7"]] }, "tests": { "rows": [["adds prices", "7", "*7"], ["two pieces", "6", "~?"], ["one email", "1", "~?"]] } }],
+    ["7 is 7, so the test passes", "assert.equal finds no difference and does nothing. A test that ends without an error has passed.", { "line": [8, 10], "print": "pass: adds prices", "calls": { "on": ["test"] }, "tests": { "rows": [["adds prices", "7", "+7"], ["two pieces", "6", "~?"], ["one email", "1", "~?"]], "done": [0] } }],
+    ["Now someone buys two pieces", "One piece costs 3, so two of them have to cost 6. Every shop needs this to be right.", { "line": [12, 14], "calls": { "send": [["test", "cart", "2 times 3"]] }, "tests": { "on": [1], "done": [0] } }],
+    ["The test fails", "total has returned 3. assert.equal sees a difference and throws an error, so the test did not pass.", { "line": 13, "print": "!fail: two pieces", "calls": { "send": [["cart", "test", "3", "bad"]], "hot": ["test"] }, "tests": { "rows": [["adds prices", "7", "+7"], ["two pieces", "6", "!3"], ["one email", "1", "~?"]], "done": [0] }, "ask": { "text": "cart.js gets a price of 3 and a count of 2. What does this test do?", "options": ["it passes", "it fails"], "answer": "it fails" } }],
+    ["Expected 6, actual 3", "Expected is what you want, and actual is what you got. One piece was counted, and not two.", { "file": "main.js", "line": [9, 11], "print": "!expected 6, actual 3", "calls": { "on": ["test"] }, "tests": { "rows": [["adds prices", "7", "+7"], ["two pieces", "*6", "!3"], ["one email", "1", "~?"]], "done": [0] } }],
+    ["So the bug has to be in line 3", "The loop adds each price, but never looks at count. The first test could not see this, because every count was 1.", { "file": "cart.js", "line": 3, "calls": { "hot": ["cart"], "notes": { "cart": "forgets count" } } }],
+    ["The third test still runs", "Each test is on its own. This one is about pay, and pay normally sends an email to a real person.", { "line": [7, 9], "calls": { "send": [["cart", "email", "to Asha"]], "hot": ["email"], "notes": { "email": "real service" } }, "tests": { "rows": [["adds prices", "7", "+7"], ["two pieces", "6", "!3"], ["one email", "1", "~?"]], "on": [2] }, "ask": { "text": "One test has failed. What happens to the next one?", "options": ["it still runs", "it is skipped"], "answer": "it still runs" } }],
+    ["The test gives pay a fake", "mock.fn() makes a function that sends nothing. It only remembers every call.", { "file": "cart.test.js", "line": 17, "calls": { "on": ["email"], "notes": { "email": "a fake" }, "state": { "email": { "rows": ["0 calls"] } } }, "tests": { "on": [2] }, "ask": { "text": "We do not want to send an email in each test. What can we do?", "options": ["not test pay", "give it a fake"], "answer": "give it a fake" } }],
+    ["pay calls the fake", "pay gets sendEmail from outside. So it does not notice that this is not the real one.", { "line": 18, "calls": { "send": [["test", "cart", "pay"], ["cart", "email", "You paid 3"]], "notes": { "email": "a fake" }, "state": { "email": { "rows": ["1 call"] } } }, "tests": { "on": [2] } }],
+    ["The fake tells what has happened", "There was one call, and the text was right. So pay works, and no real email has left the computer.", { "line": [19, 21], "print": "pass: one email", "calls": { "on": ["test", "email"], "notes": { "email": "a fake" } }, "tests": { "rows": [["adds prices", "7", "+7"], ["two pieces", "6", "!3"], ["one email", "1", "+1"]], "done": [0, 2] } }]
+  ],
+  "ending": [
+    ["Repair line 3, and all tests pass", "Write item.price * item.count there and run the tests again. This bug cannot come back without a red test.", { "file": "cart.js", "line": 3, "calls": { "on": ["cart"] }, "tests": { "rows": [["adds prices", "7", "+7"], ["two pieces", "6", "+6"], ["one email", "1", "+1"]], "done": [0, 1, 2] } }],
+    ["Run them before you go live", "node --test finds files like cart.test.js by their name. If one test fails, the exit code is 1, and your build can stop there.", { "file": "cart.test.js", "line": [8, 22], "calls": { "send": [["test", "cart", "3 tests"]] } }]
+  ]
+}

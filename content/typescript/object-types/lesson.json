@@ -1,0 +1,43 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "fields": { "kind": "table", "title": "Does it fit?", "columns": ["field", "type", "value"], "start": [["readonly id", "number", ""], ["title", "string", ""], ["price", "number", ""], ["note?", "string", ""]] }
+  },
+  "ideas": [
+    "An interface or a type lists the fields of an object. Missing and misspelled fields are errors.",
+    "A ? after a name means that the field may be missing. Then its type is also undefined.",
+    "readonly stops you in your code, but it does nothing while the program runs.",
+    "TypeScript compares the shape: which fields are there, and which types they have. The name of the type does not matter."
+  ],
+  "uses": [
+    ["Where you see it", "The props of a component, the answer of an API, the settings of a library. All of them are objects with known fields."],
+    ["Common mistake", "Making every field optional to get rid of errors. Then every place that uses the object has to check for undefined."],
+    ["Extra fields", "An extra field is only an error when you write the object right there. If the object comes from a variable, more fields are fine."]
+  ],
+  "interview": [
+    ["What is the difference between interface and type?", "Both can describe an object. Only type can also name a union such as string | number. Only an interface can be declared twice, and then both parts are put together. In one project, choose one of them and use it everywhere."],
+    ["What does structural typing mean?", "TypeScript looks at the shape and not at the name. If an object has all the fields with the right types, it fits. It does not have to say that it belongs to this type."],
+    ["Does readonly protect an object at runtime?", "No. It is only a rule for the compiler and is removed with all other types. Through another variable without readonly, the field can still change. Object.freeze protects an object while the program runs."]
+  ],
+  "intro": [
+    ["Say once what a product has", "The interface is a list of fields. Each field has a name and a type.", { "file": "wrong.ts", "line": [1, 6], "fields": { "on": [0, 1, 2, 3] } }],
+    ["Two small words change the rules", "readonly: you may read this field, but not write it. The ? says that a field may be missing.", { "line": [2, 5], "hover": { "note": "string | undefined" }, "fields": { "on": [0, 3] } }]
+  ],
+  "running": [
+    ["This tea has no price", "Every product needs one. Without TypeScript, your shop would show “undefined euros”.", { "line": 8, "error": "Property 'price' is missing in type…", "fields": { "columns": ["field", "type", "tea"], "rows": [["readonly id", "number", "+1"], ["title", "string", "+\"Tea\""], ["price", "number", "!none"], ["note?", "string", "~-"]] } }],
+    ["The typing mistake is an error", "prise is not in the list of fields. TypeScript even guesses the word you wanted.", { "line": [10, 14], "error": "Object literal may only specify known properties, but 'prise' does not exist in type 'Product'. Did you mean to write 'price'?", "fields": { "columns": ["field", "type", "cup"], "rows": [["readonly id", "number", "+2"], ["title", "string", "+\"Cup\""], ["price", "number", "~-"], ["note?", "string", "~-"], ["prise", "~-", "!5"]] }, "ask": { "text": "cup has the field “prise: 5”. What does TypeScript say?", "options": ["nothing, 5 is a number", "it is an error"], "answer": "it is an error" } }],
+    ["The id cannot be changed", "A readonly field gets its value when you make the object. After that, your code can only read it.", { "line": 16, "error": "Cannot assign to 'id' because it is a read-only property.", "fields": { "rows": [["readonly id", "number", "!7"], ["title", "string", "+\"Cup\""], ["price", "number", "~-"], ["note?", "string", "~-"], ["prise", "~-", "!5"]], "on": [0] } }],
+    ["Now the tea fits", "All fields without a ? are there, and every type is right. The note may be missing.", { "file": "main.ts", "line": [8, 10], "fields": { "columns": ["field", "type", "tea"], "rows": [["readonly id", "number", "+1"], ["title", "string", "+\"Tea\""], ["price", "number", "+4"], ["note?", "string", "~-"]] } }],
+    ["A missing note gives undefined", "Reading it is no error, neither for the compiler nor at runtime. So its type is string or undefined.", { "line": 11, "hover": { "note": "string | undefined" }, "print": "undefined", "fields": { "on": [3] }, "ask": { "text": "tea has no note. What does tea.note give?", "options": ["undefined", "an error", "an empty text"], "answer": "undefined" } }],
+    ["showPrice needs one field only", "Priced is a very short list. The function does not ask for more than it uses.", { "line": [13, 16], "fields": { "columns": ["field", "type", "item"], "rows": [["price", "number", ""]], "on": [0] } }],
+    ["tea has a price, so it goes in", "The title and the id do not matter here. What counts is that nothing is missing.", { "line": 18, "print": "4 euros", "fields": { "columns": ["field", "type", "tea"], "rows": [["price", "number", "+4"], ["title", "~-", "~\"Tea\""], ["id", "~-", "~1"]] } }],
+    ["ticket goes in too, by its shape", "It has a price that is a number, and that is all TypeScript looks at. Names of types play no role.", { "line": [17, 19], "hover": { "ticket": "{ price: number; seat: string; }" }, "print": "12 euros", "fields": { "columns": ["field", "type", "ticket"], "rows": [["price", "number", "+12"], ["seat", "~-", "~\"A4\""]] }, "ask": { "text": "Nobody said that ticket is a Priced. Can it go in?", "options": ["no, wrong type name", "yes, by its shape"], "answer": "yes, by its shape" } }],
+    ["A second name for the same tea", "open and tea are one object. But the type of open has no readonly, and TypeScript allows this.", { "line": 21, "hover": { "open": "{ id: number; }", "tea": "Product" }, "fields": { "columns": ["field", "type", "open"], "rows": [["id", "number", "+1"]], "on": [0] } }],
+    ["tea.id is 9 now", "readonly is a rule for your code, not a lock on the object. While the program runs, nothing protects the field.", { "line": [22, 23], "print": "9", "fields": { "columns": ["field", "type", "tea"], "rows": [["readonly id", "number", "!9"], ["title", "string", "\"Tea\""], ["price", "number", "4"], ["note?", "string", "~-"]], "on": [0] }, "ask": { "text": "open.id = 9 has run. What is tea.id now?", "options": ["still 1", "9"], "answer": "9" } }]
+  ],
+  "ending": [
+    ["The shape decides", "An object fits when it has all the fields with the right types. It does not matter where it comes from.", { "line": [13, 19], "fields": { "columns": ["field", "type", "ticket"], "rows": [["price", "number", "+12"], ["seat", "~-", "~\"A4\""]], "on": [0] } }],
+    ["interface or type?", "For objects, both work the same way here. Only type can also name a union, such as string | number.", { "line": [1, 13], "fields": { "columns": ["word", "object", "union"], "rows": [["interface", "+yes", "!no"], ["type", "+yes", "+yes"]] } }]
+  ]
+}

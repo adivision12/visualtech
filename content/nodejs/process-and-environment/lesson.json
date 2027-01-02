@@ -1,0 +1,59 @@
+{
+  "files": ["start.js", "pay.js"],
+  "run": "node",
+  "panels": {
+    "who": {
+      "kind": "flow",
+      "parts": {
+        "terminal": { "label": "Terminal", "at": [0, 0] },
+        "start": { "label": "start.js", "at": [1, 0] },
+        "pay": { "label": "pay.js", "at": [2, 0] }
+      },
+      "links": [["terminal", "start"], ["start", "pay"]]
+    },
+    "got": {
+      "kind": "table",
+      "title": "What pay.js gets, and how it ends",
+      "columns": ["", "1st run", "2nd run"],
+      "start": [["argv", "", ""], ["PAY_KEY", "", ""], ["folder", "", ""], ["exit code", "", ""]],
+      "beside": true
+    }
+  },
+  "ideas": [
+    "A process is a running program. Somebody always starts it: you in a terminal, or another program.",
+    "process.argv has the words after the file name. They are always strings.",
+    "process.env has settings from outside. The same file can work in another way with other settings.",
+    "The exit code says how it went: 0 means good, and every other number means that something failed."
+  ],
+  "uses": [
+    ["Where you see it", "A server reads its port and its keys from env. A test run ends with 1, so that a broken version is not put online."],
+    ["Common mistake", "Calling process.exit() while something is still being written. Set process.exitCode = 1 instead, and let the program end by itself."],
+    [".env files", "node --env-file=.env main.js puts the lines of the file into process.env. Never put this file into git, because it has your keys."]
+  ],
+  "interview": [
+    ["How do you read arguments of the command line in Node?", "With process.argv. The first two entries are the path of node and the path of the file, so your own words begin at index 2. They are strings, so a number has to be converted."],
+    ["Why do keys belong in environment variables?", "Because code is shared and copied, and keys must not be. Each place, such as your computer, the tests and the real server, can have its own values, and the code stays the same."],
+    ["What is an exit code?", "A number that a process leaves when it ends. 0 means success. Scripts, Docker and build servers read it to decide if they go on, stop, or start the program again."]
+  ],
+  "intro": [
+    ["A process is a running program", "A file on the disk does nothing. When somebody starts it, the system makes a process for it.", { "who": { "on": ["start"] } }],
+    ["Every process is started by another one", "Your terminal starts start.js, and start.js will start pay.js. So you see both sides: the one who starts, and the new process.", { "line": [3, 9], "who": { "add": ["terminal"], "send": [["terminal", "start", "node start.js"]] } }]
+  ],
+  "running": [
+    ["start.js starts pay.js", "spawnSync does what you do in a terminal when you type: node pay.js Asha 10. Then it waits.", { "line": [5, 7], "who": { "add": ["pay"], "send": [["start", "pay", "start"]], "notes": { "pay": "started" } } }],
+    ["It gets your words in argv", "argv is the list of words from the command line. Places 0 and 1 are node and the file, so slice(2) skips them.", { "file": "pay.js", "line": 1, "who": { "send": [["start", "pay", "Asha 10"]] }, "got": { "rows": [["argv", "*Asha 10", ""], ["PAY_KEY", "", ""], ["folder", "", ""], ["exit code", "", ""]], "on": [0] } }],
+    ["Even 10 is a string", "A command line is only text. So price + 5 would be \"105\". Use Number(price) before you calculate.", { "line": 4, "print": "price: string", "who": { "on": ["pay"] }, "got": { "on": [0] }, "ask": { "text": "You typed 10. What is the type of price?", "options": ["number", "string"], "answer": "string" } }],
+    ["env has the settings from outside", "A setting has a name and a value. A process gets a copy of them from the one that starts it. Nobody has set PAY_KEY yet.", { "line": 2, "who": { "send": [["start", "pay", "env"]] }, "got": { "rows": [["argv", "Asha 10", ""], ["PAY_KEY", "!missing", ""], ["folder", "", ""], ["exit code", "", ""]], "on": [1] } }],
+    ["It also gets a folder", "pay.js works in the same folder as start.js. Your program reads it with process.cwd().", { "who": { "on": ["pay"] }, "got": { "rows": [["argv", "Asha 10", ""], ["PAY_KEY", "!missing", ""], ["folder", "*same", ""], ["exit code", "", ""]], "on": [2] } }],
+    ["Without a key, pay.js gives up", "exit(1) ends this process at once. 0 would mean that all is well, so it says 1.", { "line": [6, 9], "print": "no key", "who": { "down": ["pay"] }, "got": { "rows": [["argv", "Asha 10", ""], ["PAY_KEY", "!missing", ""], ["folder", "same", ""], ["exit code", "!1", ""]], "on": [3] } }],
+    ["start.js goes on", "These are two processes, and only one of them has ended. The other one can read the exit code.", { "file": "start.js", "line": 8, "print": "exit code 1", "who": { "send": [["pay", "start", "1", "bad"]], "off": ["pay"], "on": ["start"] }, "ask": { "text": "pay.js has called process.exit. And start.js?", "options": ["it ends too", "it goes on"], "answer": "it goes on" } }],
+    ["Start it again, now with a key", "The file pay.js does not change. Only its environment does.", { "line": 12, "who": { "send": [["start", "pay", "PAY_KEY"]], "notes": { "pay": "started" } }, "got": { "rows": [["argv", "Asha 10", "Asha 10"], ["PAY_KEY", "!missing", "+k-77"], ["folder", "same", "same"], ["exit code", "!1", ""]], "on": [1] } }],
+    ["The same lines run again", "A new process begins at the top. It knows nothing about the first run.", { "file": "pay.js", "line": 4, "print": "price: string", "who": { "on": ["pay"] } }],
+    ["This time, Asha has paid", "The key is there, so the if is skipped. One setting from outside has changed what the program does.", { "line": [6, 11], "print": "Asha has paid", "who": { "on": ["pay"] }, "got": { "done": [1] }, "ask": { "text": "The same file and the same words, but now with a key. What is printed?", "options": ["no key", "Asha has paid"], "answer": "Asha has paid" } }],
+    ["The end of the file means 0", "No error, and no call of exit. Then Node says 0 by itself: all is well.", { "file": "start.js", "line": 8, "print": "exit code 0", "who": { "send": [["pay", "start", "0"]], "off": ["pay"], "on": ["start"] }, "got": { "rows": [["argv", "Asha 10", "Asha 10"], ["PAY_KEY", "!missing", "+k-77"], ["folder", "same", "same"], ["exit code", "!1", "+0"]], "on": [3] } }]
+  ],
+  "ending": [
+    ["Settings stay outside of the code", "One file can run on your computer, in a test, and on the real server. Only env is different.", { "file": "pay.js", "line": 2, "who": { "send": [["start", "pay", "env"]] }, "got": { "on": [1] } }],
+    ["Always say how it went", "You may not see the exit code, but other programs do. 0 means go on, and anything else means stop.", { "line": 8, "who": { "send": [["pay", "start", "0 or 1"]] }, "got": { "on": [3] } }]
+  ]
+}

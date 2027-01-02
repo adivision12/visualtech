@@ -1,0 +1,53 @@
+{
+  "files": ["search.ts", "page.tsx"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "visitor": { "label": "Browser", "at": [0, 0] },
+        "server": { "label": "Server", "at": [1, 0] },
+        "cache": { "label": "Cache", "at": [2, 0] },
+        "db": { "label": "Database", "at": [1, 1] }
+      },
+      "links": [["visitor", "server"], ["server", "cache"], ["server", "db"]]
+    },
+    "stored": { "kind": "table", "title": "In the cache of search", "columns": ["arguments", "result"] }
+  },
+  "ideas": [
+    "\"use cache\" at the top of an async function keeps what the function returns.",
+    "The first call does the work. The next calls with the same arguments get the stored result.",
+    "The arguments are the key. Another argument is another entry in the cache.",
+    "cacheLife says how long a result is good. \"minutes\" means one minute, \"hours\" means one hour."
+  ],
+  "uses": [
+    ["Where you see it", "A search, a list of categories, prices, a slow report: results that many people ask for and that may be a little old."],
+    ["Common mistake", "Reading cookies() inside the function. This is an error, because the result is kept for everybody. Read the cookie outside, and pass only what you need."],
+    ["Where is the cache?", "In the memory of the server that runs your app. It is empty after a restart, and a second server has its own. \"use cache: remote\" can use a shared one."]
+  ],
+  "interview": [
+    ["What does \"use cache\" do?", "It is a directive at the top of an async function, a component or a file. Next.js stores the result. Later calls with the same arguments get the stored result, and the function does not run. It needs cacheComponents: true in the config."],
+    ["How does Next.js know which result to use?", "By a key. It is made from the function itself and its arguments. So search(\"tea\") and search(\"cake\") are two entries. Values that the function takes from outside count as arguments too."],
+    ["What can go wrong with a cache?", "Old data, for example a price that has changed. You need a time limit with cacheLife, or you clear the entry when the data changes. Too many different arguments are a problem as well, because then almost nobody finds a stored result."]
+  ],
+  "intro": [
+    ["Many people ask the same question", "They all search for tea. Each time the database works for a second, and the answer is always the same.", { "file": "search.ts", "line": 11, "web": { "send": [["visitor", "server", "tea"], ["server", "db", "tea"], ["db", "server", "2 products"], ["server", "visitor", "2 products"]], "off": ["cache"] } }],
+    ["One line keeps the answer", "\"use cache\" says: store what this function returns. The next one who asks can have it at once.", { "line": 7, "web": { "on": ["cache"] } }]
+  ],
+  "running": [
+    ["Asha searches for tea", "The page takes the word from the address, and calls search(\"tea\").", { "file": "page.tsx", "line": [16, 17], "web": { "send": [["visitor", "server", "?q=tea"]] } }],
+    ["Next.js looks into the cache first", "There is nothing for tea yet. So the function has to run.", { "file": "search.ts", "line": [6, 7], "web": { "send": [["server", "cache", "tea?"], ["cache", "server", "nothing", "bad"]] } }],
+    ["The function asks the database", "The code below \"use cache\" runs as always. It takes one second, and the terminal of the server prints the word.", { "line": [10, 11], "print": "database: tea", "web": { "send": [["server", "db", "tea"], ["db", "server", "2 products"]] } }],
+    ["The result is stored for tea", "The function and its argument are the key, so the name of this place is search(\"tea\"). Asha waited for a second.", { "line": [6, 7], "web": { "send": [["server", "cache", "store"], ["server", "visitor", "2 products"]], "notes": { "visitor": "1052 ms" } }, "stored": { "rows": [["\"tea\"", "*2 products"]] } }],
+    ["Nothing is printed for Ben", "The function does not run at all. The result comes out of the cache, and the database has nothing to do.", { "line": 7, "web": { "send": [["visitor", "server", "?q=tea"], ["server", "cache", "tea?"], ["cache", "server", "2 products"], ["server", "visitor", "2 products"]], "off": ["db"], "notes": { "visitor": "20 ms" } }, "stored": { "rows": [["\"tea\"", "2 products"]], "done": [0] }, "ask": { "text": "Ben searches for tea as well. What is printed now?", "options": ["database: tea", "nothing"], "answer": "nothing" } }],
+    ["Cake is another key", "The stored result belongs to tea. For another argument, the function runs and the database is asked.", { "line": [6, 11], "print": "database: cake", "web": { "send": [["visitor", "server", "?q=cake"], ["server", "cache", "cake?"], ["cache", "server", "nothing", "bad"], ["server", "db", "cake"]] }, "ask": { "text": "Chen searches for cake. Does the database have to work?", "options": ["yes, a new key", "no, it is stored"], "answer": "yes, a new key" } }],
+    ["Each word has its own place", "Now both words are fast, for everybody who comes.", { "line": 6, "web": { "send": [["db", "server", "1 product"], ["server", "cache", "store"]] }, "stored": { "rows": [["\"tea\"", "2 products"], ["\"cake\"", "*1 product"]] } }],
+    ["cacheLife says how long it is good", "\"minutes\" means one minute. There are also \"hours\", \"days\", \"weeks\" and more, or you write your own numbers.", { "line": 8, "web": { "on": ["cache"], "notes": { "cache": "1 minute" } }, "stored": { "on": [0, 1] } }],
+    ["After one minute, somebody waits again", "The result is too old, so this cache does not give it out. The function runs again, and this visitor waits.", { "line": [10, 11], "print": "database: tea", "web": { "send": [["visitor", "server", "?q=tea"], ["server", "cache", "tea?"], ["cache", "server", "too old", "bad"], ["server", "db", "tea"]], "notes": { "visitor": "waits" } }, "stored": { "rows": [["\"tea\"", "!too old"], ["\"cake\"", "!too old"]] }, "ask": { "text": "62 seconds later, somebody searches for tea. How long is the wait?", "options": ["a few ms", "one second again"], "answer": "one second again" } }],
+    ["Then it is stored for another minute", "So the database gets the word tea at most once in a minute, no matter how many people search for it.", { "line": [7, 8], "web": { "send": [["db", "server", "2 products"], ["server", "cache", "store"], ["server", "visitor", "2 products"]], "notes": { "visitor": "1010 ms" } }, "stored": { "rows": [["\"tea\"", "*2 products"], ["\"cake\"", "!too old"]] } }],
+    ["A name as argument makes it useless", "Say we call search(word, name). Then Ben does not get the tea of Asha, and both wait. Pass only what changes the result.", { "line": 6, "web": { "send": [["server", "db", "tea, Asha"], ["server", "db", "tea, Ben"]], "hot": ["db"] }, "stored": { "rows": [["\"tea\", \"Asha\"", "!2 products"], ["\"tea\", \"Ben\"", "!2 products"]] } }]
+  ],
+  "ending": [
+    ["Same arguments, same result", "This is the whole idea. The first one waits, and the others do not.", { "line": [6, 8], "web": { "send": [["cache", "server", "2 products"], ["server", "visitor", "2 products"]], "off": ["db"] }, "stored": { "rows": [["\"tea\"", "2 products"], ["\"cake\"", "1 product"]], "done": [0] } }],
+    ["Ask two questions before you cache", "Is the result the same for many people? May it be a little old? If yes, one line saves a lot of work.", { "line": [7, 8], "web": { "on": ["cache"] } }]
+  ]
+}

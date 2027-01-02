@@ -1,0 +1,55 @@
+{
+  "files": ["server.js", "page.js", "news.html"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "page": { "label": "page.js", "at": [0, 0] },
+        "news": { "label": "news.com", "at": [0, 1] },
+        "browser": { "label": "Browser", "at": [1, 0.5] },
+        "server": { "label": "Shop server", "at": [2, 0.5] }
+      },
+      "links": [["page", "browser"], ["news", "browser"], ["browser", "server"]]
+    },
+    "sent": { "kind": "table", "columns": ["rule", "sid", "theme"] }
+  },
+  "ideas": [
+    "The server sets a cookie with one header, and the browser sends it back by itself.",
+    "HttpOnly hides a cookie from scripts. It is still sent with every request.",
+    "Secure keeps it away from plain http, and Max-Age ends its life.",
+    "SameSite says what happens when another website starts the request."
+  ],
+  "uses": [
+    ["Where you see it", "Your login, your language, and the cart of a shop. Open the developer tools: Chrome shows all cookies under Application, Firefox and Safari under Storage."],
+    ["Common mistake", "Setting SameSite=None because something did not work. Then every website can send requests with the login of your users."],
+    ["Domain makes it wider", "Without Domain, only shop.com gets the cookie. With Domain=shop.com, blog.shop.com gets it too. For a login, leave it out."]
+  ],
+  "interview": [
+    ["What is the difference between SameSite Strict, Lax and None?", "Strict sends the cookie only when a page of the same site starts the request. Lax also sends it when somebody comes to your site over a link. None sends it always, also with images and forms of other websites, and it needs Secure."],
+    ["If JavaScript cannot read an HttpOnly cookie, how does fetch send it?", "The browser adds it, not the script. For your own origin, fetch sends cookies by itself. The code never sees the value, so a bad script cannot copy it and use it somewhere else."],
+    ["What is a third-party cookie?", "A cookie of a website that is not the one in the address bar, for example of a shop image on a news page. It was used to follow people through the web. Safari blocks such cookies, Firefox keeps them apart for each website, and Chrome still allows them."]
+  ],
+  "intro": [
+    ["A cookie is a small note in the browser", "The server writes it once. From then on, the browser shows it with each request, without any code of yours.", { "web": { "send": [["server", "browser", "a cookie"], ["browser", "server", "the cookie"]] } }],
+    ["The server writes the rules too", "Who may read it, when is it sent, and when does it end? Each word here answers one of these questions.", { "line": [3, 9], "web": { "on": ["server"] }, "sent": { "rows": [["HttpOnly", "+yes", ""], ["Secure", "+yes", ""], ["SameSite", "Lax", ""], ["Max-Age", "hour", ""]], "on": [0, 1, 2, 3] } }]
+  ],
+  "running": [
+    ["The server sets a cookie at the login", "Set-Cookie is a header of the answer. The browser keeps sid for shop.com, together with its rules.", { "line": [12, 15], "web": { "send": [["browser", "server", "/login"], ["server", "browser", "Set-Cookie"]], "state": { "browser": { "rows": ["sid"] } } }, "sent": { "done": [0, 1, 2, 3] } }],
+    ["A script can set one too", "This is fine for small things that are no secret. The theme has only one rule, its end.", { "file": "page.js", "line": [1, 2], "web": { "send": [["page", "browser", "theme=dark"]], "state": { "browser": { "rows": ["sid", "theme"] } } }, "sent": { "rows": [["HttpOnly", "+yes", "~no"], ["Secure", "+yes", "~no"], ["SameSite", "Lax", "~no"], ["Max-Age", "hour", "year"]], "on": [3] } }],
+    ["The page sees only the theme", "sid has the rule HttpOnly, so the browser hides it. A bad script on the page cannot steal your login.", { "line": 4, "print": "page reads theme=dark", "web": { "send": [["page", "browser", "my cookies?"], ["browser", "page", "only theme"]], "notes": { "page": "theme" } }, "sent": { "on": [0] }, "ask": { "text": "Now the page reads document.cookie. What does it see?", "options": ["only sid", "only the theme", "both"], "answer": "only the theme" } }],
+    ["Yes, both are sent", "The page asks for /cart, and the browser adds the cookies on the way out. fetch never touches sid.", { "line": 6, "print": "server got sid=a91f; theme=dark", "web": { "send": [["page", "browser", "/cart"], ["browser", "server", "sid, theme"]], "on": ["browser"], "notes": { "server": "sid, theme" } }, "ask": { "text": "The page cannot see sid. Does fetch still send it?", "options": ["yes, both are sent", "no, only the theme"], "answer": "yes, both are sent" } }],
+    ["Without https, sid stays at home", "With plain http, others on the way can read along. Secure keeps sid back. The theme has no such rule.", { "file": "server.js", "line": 5, "web": { "send": [["browser", "server", "only theme"]], "notes": { "browser": "http://", "server": "no sid" } }, "sent": { "on": [1] } }],
+    ["After one hour, sid is gone", "Max-Age is a life in seconds. The browser deletes the cookie, and you have to log in again.", { "line": 7, "web": { "state": { "browser": { "rows": [{ "old": "sid" }, "theme"] } }, "on": ["browser"] }, "sent": { "on": [3] } }],
+    ["SameSite is about other websites", "You are logged in again. From a page of the shop, sid is always sent, with each of the three values.", { "line": 6, "web": { "state": { "browser": { "rows": ["sid", "theme"] } }, "send": [["page", "browser", "/cart"], ["browser", "server", "sid"]], "notes": { "server": "got sid" } }, "sent": { "columns": ["is sent?", "Strict", "Lax", "None"], "rows": [["own page", "+yes", "+yes", "+yes"]], "on": [0] } }],
+    ["Now you open news.com", "It belongs to someone else. It has a link, a form and an image, and all three ask your shop for something.", { "file": "news.html", "line": [4, 10], "web": { "on": ["news"] }, "sent": { "rows": [["own page", "+yes", "+yes", "+yes"], ["link", "", "", ""], ["form", "", "", ""], ["image", "", "", ""]] } }],
+    ["With a link, only Strict stays at home", "You really go to the shop, so Lax takes the cookie along. With Strict, you would arrive logged out.", { "line": 4, "web": { "send": [["news", "browser", "link"], ["browser", "server", "GET + sid"]], "notes": { "server": "got sid" } }, "sent": { "rows": [["own page", "+yes", "+yes", "+yes"], ["link", "~no", "+yes", "+yes"], ["form", "", "", ""], ["image", "", "", ""]], "on": [1] }, "ask": { "text": "You click the link to the shop. Which value keeps sid back?", "options": ["Strict", "Lax", "None"], "answer": "Strict" } }],
+    ["With a form, Lax stays at home too", "A POST can change something in the shop. Another website should not do that in your name.", { "line": [6, 8], "web": { "send": [["news", "browser", "form"], ["browser", "server", "POST, no sid"]], "notes": { "server": "no sid" } }, "sent": { "rows": [["own page", "+yes", "+yes", "+yes"], ["link", "~no", "+yes", "+yes"], ["form", "~no", "~no", "+yes"], ["image", "", "", ""]], "on": [2] } }],
+    ["With an image, it is the same", "You only look at the news and do not go to the shop. So only None is sent, also with fetch and frames.", { "line": 10, "web": { "send": [["news", "browser", "image"], ["browser", "server", "GET, no sid"]], "notes": { "server": "no sid" } }, "sent": { "rows": [["own page", "+yes", "+yes", "+yes"], ["link", "~no", "+yes", "+yes"], ["form", "~no", "~no", "+yes"], ["image", "~no", "~no", "+yes"]], "on": [3] } }],
+    ["Some browsers hold back None as well", "Safari sends no cookies with such an image. Websites used them to follow people. So do not build on it.", { "line": 10, "web": { "send": [["news", "browser", "image"], ["browser", "server", "no cookies"]], "notes": { "server": "no cookies" } }, "sent": { "rows": [["own page", "+yes", "+yes", "+yes"], ["link", "~no", "+yes", "+yes"], ["form", "~no", "~no", "+yes"], ["image", "~no", "~no", "~no?"]], "on": [3] } }],
+    ["Without SameSite, browsers disagree", "Chrome then uses Lax. Firefox and Safari send the cookie with a form of news.com. So always write it.", { "file": "server.js", "line": 6, "web": { "on": ["browser"] }, "sent": { "on": [2] } }]
+  ],
+  "ending": [
+    ["A login cookie needs them all", "HttpOnly, Secure, SameSite=Lax and an end. Each one closes another door.", { "line": [3, 9], "web": { "on": ["server"], "send": [["server", "browser", "Set-Cookie"]] } }],
+    ["The browser decides, not the page", "It reads the rules before every request. Your code only writes them once, when it sets the cookie.", { "web": { "on": ["browser"] }, "sent": { "done": [0] } }]
+  ]
+}

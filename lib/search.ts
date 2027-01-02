@@ -15,11 +15,15 @@ const simplify = (text: string) =>
     .replace(/[^\p{Letter}\p{Number}/]+/gu, " ")
     .trim();
 
+// "useEffect" is also found as "use effect".
+const splitNames = (text: string) => text.replace(/(\p{Lowercase})(\p{Uppercase})/gu, "$1 $2");
+
 export function createSearchIndex(subjects: Subject[]): SearchEntry[] {
   return subjects.flatMap((subject) =>
     subject.levels.flatMap((level) =>
       level.topics.flatMap((topic) =>
         topic.lessons.map(({ slug, title, summary = "", keywords = "" }) => {
+          const all = [title, keywords, summary, topic.name].join(" ");
           const levelHref = `/${subject.slug}/${level.slug}`;
           return {
             title,
@@ -28,7 +32,7 @@ export function createSearchIndex(subjects: Subject[]): SearchEntry[] {
             href: slug ? `${levelHref}/${slug}` : levelHref,
             place: `${subject.shortName}, ${level.name}`,
             titleText: simplify(title),
-            allText: simplify([title, keywords, summary, topic.name].join(" ")),
+            allText: simplify(`${all} ${splitNames(all)}`),
           };
         }),
       ),

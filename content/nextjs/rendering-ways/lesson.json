@@ -1,0 +1,47 @@
+{
+  "files": ["ssg.tsx", "isr.tsx", "ssr.tsx", "csr.tsx"],
+  "panels": {
+    "time": { "kind": "time", "title": "Who sees the price, and when?", "lanes": ["SSG", "ISR", "SSR", "CSR"], "end": 100, "unit": "steps" },
+    "ways": { "kind": "table", "title": "Four ways", "columns": ["way", "is made", "costs"], "start": [["SSG", "?", "?"], ["ISR", "?", "?"], ["SSR", "?", "?"], ["CSR", "?", "?"]] }
+  },
+  "ideas": [
+    "SSG makes the page once, while you build the app. It is fast, and it stays as it is until the next build.",
+    "ISR is the same, but the page is made again after some time. The first visitor after that time still gets the old one.",
+    "SSR makes the page for each visit. It is always new, and everybody waits for it.",
+    "CSR makes it in the browser. The HTML comes without the data, and the data comes last."
+  ],
+  "uses": [
+    ["Where you see it", "SSG for help pages, ISR for a shop or a blog, SSR for your orders, CSR for a live chart behind a login."],
+    ["Common mistake", "Taking SSR for everything to be safe. Then each visitor waits for a page that is the same for all of them."],
+    ["With cacheComponents", "New apps have this setting on. There, cacheLife replaces the revalidate line, and one page can have stored and fresh parts."]
+  ],
+  "interview": [
+    ["What is the difference between SSG and SSR?", "The moment. With SSG, Static Site Generation, the HTML is made once during the build and then sent to everybody. With SSR, Server-Side Rendering, it is made on the server for every request. SSG is faster, SSR is always up to date."],
+    ["How does ISR work?", "Incremental Static Regeneration. The page is stored like with SSG, plus a time such as 60 seconds. The first request after that time still gets the old page at once, and starts a new render behind the scenes. Later requests get the new page."],
+    ["When would you use CSR?", "Client-Side Rendering is good for parts that depend on what the person does, or that change all the time, such as a live chart. The price is a later first view, because the browser needs the JavaScript and then the data. The first HTML has no content."]
+  ],
+  "intro": [
+    ["One shop page, four ways to make it", "The page shows a price. It is in a database, and asking takes time. The question is: who asks, and when?", { "file": "ssg.tsx", "line": 5 }],
+    ["Each row is one of the four ways", "Time goes from left to right. First you build your app. Visitors come later.", { "time": { "now": 0 } }]
+  ],
+  "running": [
+    ["SSG: made once, at build", "Static Site Generation. next build calls this function, asks for the price, and stores the finished HTML.", { "file": "ssg.tsx", "line": [4, 8], "time": { "now": 18, "bars": [["SSG", 0, 18, "build"]] }, "ways": { "rows": [["SSG", "*at build", "?"], ["ISR", "?", "?"], ["SSR", "?", "?"], ["CSR", "?", "?"]] } }],
+    ["ISR: one line more", "Incremental Static Regeneration. It is made at build too. But after 60 seconds, the page counts as old.", { "file": "isr.tsx", "line": 4, "time": { "bars": [["ISR", 0, 18, "build"]] }, "ways": { "rows": [["SSG", "at build", "?"], ["ISR", "*again later", "?"], ["SSR", "?", "?"], ["CSR", "?", "?"]] } }],
+    ["SSR: made for each visit", "Server-Side Rendering. connection() means: wait for a visitor. So the build makes nothing here.", { "file": "ssr.tsx", "line": 6, "ways": { "rows": [["SSG", "at build", "?"], ["ISR", "again later", "?"], ["SSR", "*each visit", "?"], ["CSR", "?", "?"]] } }],
+    ["CSR: made in the browser", "Client-Side Rendering. An effect runs only in the browser. There it asks an API of your server for the price.", { "file": "csr.tsx", "line": [8, 12], "ways": { "rows": [["SSG", "at build", "?"], ["ISR", "again later", "?"], ["SSR", "each visit", "?"], ["CSR", "*in browser", "?"]] } }],
+    ["SSG and ISR are there at once", "The HTML with the price was ready before the visit. The server only has to send it.", { "file": "ssg.tsx", "line": 7, "time": { "now": 25, "marks": [[21, "visit"]], "bars": [["SSG", 21, 54, "60 €"], ["ISR", 21, 54, "60 €"]] }, "ask": { "text": "One visitor opens each page. Where is the price first?", "options": ["SSG and ISR", "SSR", "CSR"], "answer": "SSG and ISR" } }],
+    ["SSR starts to work only now", "The server asks the database while the visitor waits. Then the HTML comes, complete with the price.", { "file": "ssr.tsx", "line": [6, 7], "time": { "now": 40, "bars": [["SSR", 21, 39, "makes"], ["SSR", 39, 54, "60"]] }, "ways": { "rows": [["SSG", "at build", "?"], ["ISR", "again later", "?"], ["SSR", "each visit", "!a wait"], ["CSR", "in browser", "?"]] } }],
+    ["CSR sends HTML without a price", "It only says Loading. The browser has to get the JavaScript first, and then ask for the data.", { "file": "csr.tsx", "line": 14, "time": { "now": 43, "bars": [["CSR", 21, 30, "JS"], ["CSR", 30, 45, "data"]] } }],
+    ["CSR shows the price last", "Three trips after each other: the HTML, the JavaScript, the data. This is what it costs.", { "line": [9, 11], "time": { "now": 50, "bars": [["CSR", 45, 54, "60"]] }, "ways": { "rows": [["SSG", "at build", "?"], ["ISR", "again later", "?"], ["SSR", "each visit", "!a wait"], ["CSR", "in browser", "!long wait"]] } }],
+    ["The price in the database changes", "The shoes cost 45 € now. More than a minute goes by. Then somebody opens all four pages again.", { "file": "ssg.tsx", "line": 5, "time": { "now": 58, "marks": [[55, "now 45 €"]] } }],
+    ["SSG still says 60 €", "Nobody has made the page again. It stays like this until you build again, or tell Next.js that the page is old.", { "line": 7, "time": { "now": 62, "bars": [["SSG", 59, 100, "60 €", "bad"]] }, "ways": { "rows": [["SSG", "at build", "!old price"], ["ISR", "again later", "?"], ["SSR", "each visit", "!a wait"], ["CSR", "in browser", "!long wait"]] } }],
+    ["ISR gives the old price once more", "The 60 seconds are over, but nobody has to wait. The stored page is sent at once, even if it is old.", { "file": "isr.tsx", "line": 4, "time": { "now": 67, "bars": [["ISR", 59, 68, "60", "bad"]] }, "ways": { "rows": [["SSG", "at build", "!old price"], ["ISR", "again later", "!old once"], ["SSR", "each visit", "!a wait"], ["CSR", "in browser", "!long wait"]] }, "ask": { "text": "ISR: 60 seconds are over. What does this first visitor see?", "options": ["the old price", "a loading text", "the new price"], "answer": "the old price" } }],
+    ["This visit starts a new render", "Behind the scenes, the server makes the page again and stores it. Without a visitor, nothing would happen.", { "line": [6, 10], "time": { "now": 76, "bars": [["ISR", 68, 86, "makes"]] } }],
+    ["SSR and CSR have the new price", "They ask the database at each visit. So they are never old, and they are slow every time.", { "file": "ssr.tsx", "line": 7, "time": { "now": 85, "bars": [["SSR", 59, 77, "makes"], ["SSR", 77, 100, "45 €"], ["CSR", 59, 68, "JS"], ["CSR", 68, 83, "data"], ["CSR", 83, 100, "45 €"]] } }],
+    ["The next ISR visitor sees 45 €", "The new page is stored, so it is there at once. For the next 60 seconds, everybody gets this one.", { "file": "isr.tsx", "line": 4, "time": { "now": 93, "bars": [["ISR", 86, 100, "45"]] } }]
+  ],
+  "ending": [
+    ["Two questions help you choose", "Is the page the same for everybody? Then store it. How old may it be? This decides between SSG and ISR.", { "time": { "now": 97 }, "ways": { "columns": ["way", "good for", "costs"], "rows": [["SSG", "help pages", "old price"], ["ISR", "a shop", "old once"], ["SSR", "your orders", "a wait"], ["CSR", "live chart", "long wait"]], "on": [0, 1] } }],
+    ["You pay with waiting or with age", "A page made early is fast and can be old. A page made late is new, and somebody waits for it.", { "time": { "now": 100 }, "ways": { "on": [2, 3] } }]
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "tree": { "kind": "tree", "title": "What each button gets", "nodes": { "App": {}, "Wrong": { "in": "App", "has": ["save()"] }, "Right": { "in": "App", "has": ["save"] }, "Like": { "in": "App", "has": ["onLike"] } } },
+    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+  },
+  "ideas": [
+    "An event handler is a function that you give to React. React calls it when the event happens.",
+    "onClick={save} hands over the function. onClick={save()} runs it during the render.",
+    "To pass a value, wrap the call: onClick={() => remove(id)}.",
+    "A parent can give a function to a child as a prop, and the child calls it."
+  ],
+  "uses": [
+    ["Where you see it", "Every click, every key and every form: onClick, onChange, onSubmit."],
+    ["Common mistake", "Writing onClick={setOpen(true)}. It sets state during the render, which starts the next render, until React stops with \"Too many re-renders\"."],
+    ["Names", "A prop for a handler starts with on, such as onLike. The function itself is often called handleLike."]
+  ],
+  "interview": [
+    ["What is the difference between onClick={save} and onClick={save()}?", "The first one gives React the function, and React calls it on a click. The second one calls it during every render, and React only gets what it returns, often undefined."],
+    ["How do you pass an argument to a handler?", "You wrap the call in an arrow function: onClick={() => remove(id)}. React gets the arrow function. On a click it runs, and then it calls remove with the id."],
+    ["How can a child change something in its parent?", "The parent passes a function as a prop, such as onLike. The child calls it when something happens. The state stays in the parent, and only the parent changes it."]
+  ],
+  "intro": [
+    ["A handler is a function for later", "You give React a function. React keeps it and calls it when the person clicks.", { "line": 11 }],
+    ["Two lines, one small difference", "One has brackets after save, and the other one has none. Only one of them waits for the click.", { "line": [10, 11], "tree": { "on": ["Wrong", "Right"] } }]
+  ],
+  "running": [
+    ["App renders", "It makes the function save. So far it is only made, and nothing is printed.", { "line": [4, 5], "tree": { "on": ["App"], "set": { "App": ["likes: 0"] } } }],
+    ["save runs right now", "The brackets call the function while React renders. Nobody has clicked, and there is no page yet.", { "line": 10, "print": "saved 0", "tree": { "bad": ["Wrong"], "notes": { "Wrong": "runs now" } }, "ask": { "text": "The render comes to onClick={save()}. What happens?", "options": ["save waits for a click", "save runs now"], "answer": "save runs now" } }],
+    ["The button gets undefined", "save returns nothing. So this is all that is left for the button.", { "line": 10, "tree": { "bad": ["Wrong"], "set": { "Wrong": ["undefined"] }, "send": [["App", "Wrong", "undefined"]] } }],
+    ["Without brackets, save waits", "This button gets the function itself. It can run later, once for every click.", { "line": 11, "tree": { "on": ["Right"], "send": [["App", "Right", "save"]] } }],
+    ["A function can be a prop", "Like is a component of its own. It gets an arrow function with the name onLike, and that one waits too.", { "line": 12, "tree": { "on": ["Like"], "send": [["App", "Like", "onLike"]] } }],
+    ["Three buttons are on the page", "They look the same. You cannot see that one of them has nothing to call.", { "line": [7, 14], "link": ["tree", "screen", "commit"], "tree": { "done": ["Right", "Like"], "bad": ["Wrong"] }, "screen": ["Likes: 0", ["[Wrong]", "[Right]", "[Like]"]] }],
+    ["A click on Wrong does nothing", "There is no function behind this button. And no error tells you about it.", { "line": 10, "click": "Wrong", "tree": { "bad": ["Wrong"], "notes": { "Wrong": "no function" } }, "ask": { "text": "You click on Wrong. What happens?", "options": ["it prints saved 0", "nothing"], "answer": "nothing" } }],
+    ["A click on Right runs save", "React calls the function that it got from you.", { "line": 11, "click": "Right", "print": "saved 0", "tree": { "on": ["Right"], "notes": { "Right": "save()" } } }],
+    ["Like calls the function of App", "The child does not know what the function does. It only calls it, and App changes its own state.", { "line": 19, "click": "Like", "tree": { "on": ["App", "Like"], "set": { "App": ["likes: 1"] }, "send": [["Like", "App", "onLike()"]] } }],
+    ["App renders, and save runs again", "save() is called in every render, now with 1 like. A mistake like this can send the same thing many times.", { "line": 10, "print": "saved 1", "tree": { "on": ["App"], "bad": ["Wrong"], "notes": { "Wrong": "runs again" } }, "ask": { "text": "App renders again with 1 like. What is printed?", "options": ["nothing", "saved 1"], "answer": "saved 1" } }],
+    ["The page shows the like", "The click was in the child, but the number belongs to the parent.", { "line": 8, "link": ["tree", "screen", "1"], "tree": { "done": ["App", "Right", "Like"], "bad": ["Wrong"] }, "screen": ["Likes: 1", ["[Wrong]", "[Right]", "[Like]"]] }]
+  ],
+  "ending": [
+    ["Hand over the function", "onClick={save} gives the function. onClick={save()} gives only what save returns.", { "line": [10, 11], "tree": { "done": ["Right"], "bad": ["Wrong"] } }],
+    ["You have to pass a value?", "Wrap it: onClick={() => remove(id)}. The arrow function waits, and then it calls remove with the id.", { "line": 12, "tree": { "on": ["Like"] } }]
+  ]
+}

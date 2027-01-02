@@ -1,0 +1,45 @@
+{
+  "files": ["main.js", "check.js", "ask.js"],
+  "run": "node",
+  "panels": {
+    "body": { "kind": "table", "title": "The body of the request", "columns": ["field", "value", "check"] },
+    "users": { "kind": "table", "title": "Saved users", "columns": ["name", "age", "isAdmin"], "start": [], "beside": true }
+  },
+  "ideas": [
+    "Everything in a request comes from outside: the body, the address and the headers.",
+    "Check type, length and range before you use a value, and answer 400 with clear messages.",
+    "Take only the fields you know. Never save the whole body.",
+    "Checks in the browser are there to help. Checks on the server are there to protect."
+  ],
+  "uses": [
+    ["Where you see it", "In every route that takes data. Many teams use a library such as Zod: you describe the shape once, and it does the checks."],
+    ["Common mistake", "{ ...req.body } when you create or change something. This is called mass assignment, and it opens fields such as role or price."],
+    ["What it cannot do", "It does not stop every attack. Use parameters in SQL, and escape texts when you show them on a page."]
+  ],
+  "interview": [
+    ["Why check on the server when the form already does it?", "The form runs on the machine of the person, so anybody can change it or go around it with a script. The check in the browser gives quick help. Only the one on the server protects the data."],
+    ["What is mass assignment?", "Code copies all fields of a request into an object or a row. Then a person can set fields that are not in the form, such as isAdmin. The fix is a list of allowed fields, and nothing else is copied."],
+    ["Do you refuse unknown fields, or ignore them?", "Both are safe, as long as you never save them. To ignore them is friendly to older and newer apps. To refuse them with 400 shows a wrong field name sooner."]
+  ],
+  "intro": [
+    ["Your form checks what people type", "The name has a limit, and the age takes only numbers. This helps everybody who uses the form.", { "body": { "rows": [["name", "Asha", "+ok"], ["age", "25", "+ok"]] } }],
+    ["But nobody has to use your form", "A few lines of code can send any body to your server. So the server has to check it again.", { "body": { "rows": [["name", "?", ""], ["age", "?", ""], ["?", "?", ""]], "on": [0, 1, 2] } }]
+  ],
+  "running": [
+    ["The first route trusts everybody", "It starts with isAdmin: false. Then it copies the whole body into the same object.", { "line": [9, 12], "body": { "rows": [] } }],
+    ["Eve sends one field more", "isAdmin is not in your form. Eve guessed the name and wrote the request by hand.", { "line": 24, "body": { "rows": [["name", "Eve", ""], ["age", "30", ""], ["isAdmin", "*true", ""]], "on": [2] } }],
+    ["Eve is an admin now", "When an object gets the same field twice, the last one wins. The true from Eve replaces your false.", { "line": 10, "link": ["body", "users", "...req.body"], "print": "Eve is admin: true", "users": { "rows": [["Eve", "30", "!true"]], "on": [0] }, "ask": { "text": "Your code says isAdmin: false. What is saved for Eve?", "options": ["isAdmin: true", "isAdmin: false"], "answer": "isAdmin: true" } }],
+    ["The second route checks first", "It gives the body to checkUser. Nothing is saved before the result is there.", { "line": [14, 18], "body": { "rows": [] } }],
+    ["A strange body arrives", "The name has 5000 letters, and the age stands in quotes. Your form would never send this.", { "line": 25, "body": { "rows": [["name", "xxxxxxx…", ""], ["age", "\"30\"", ""]], "on": [0, 1] } }],
+    ["The name is a text, but too long", "First the type, then empty or not, then the length. Without a limit, one person can fill your database.", { "file": "check.js", "line": [5, 9], "body": { "rows": [["name", "xxxxxxx…", "!too long"], ["age", "\"30\"", ""]], "on": [0] } }],
+    ["\"30\" is a text, not a number", "It looks right, but \"30\" + 1 is \"301\". The wrong result would show up much later, in other code.", { "line": [11, 15], "body": { "rows": [["name", "xxxxxxx…", "!too long"], ["age", "\"30\"", "!a text"]], "on": [1] }, "ask": { "text": "And the age, \"30\" in quotes? Is it fine?", "options": ["yes, it is 30", "no, it is a text"], "answer": "no, it is a text" } }],
+    ["400, with all messages together", "400 means: the request is wrong. With both messages, a person can repair both at once. Nothing is saved.", { "file": "main.js", "line": [16, 18], "print": ["400 name is too long", "400 age needs a whole number"], "users": { "off": [0] } }],
+    ["Eve tries it again", "It is the same body as before. The name and the age are fine, so there is no error.", { "line": 28, "body": { "rows": [["name", "Eve", "+ok"], ["age", "30", "+ok"], ["isAdmin", "true", ""]], "on": [2] } }],
+    ["checkUser takes only what it knows", "It builds a new object with name and age. isAdmin is ignored, because no line copies it.", { "file": "check.js", "line": 17, "body": { "rows": [["name", "Eve", "+ok"], ["age", "30", "+ok"], ["~isAdmin", "~true", "~ignored"]] }, "ask": { "text": "What happens to isAdmin: true this time?", "options": ["it is ignored", "it is saved"], "answer": "it is ignored" } }],
+    ["Now Eve is a normal user", "The route saves what checkUser returned, and not the body. So false comes from your code, and it stays.", { "file": "main.js", "line": [19, 20], "link": ["body", "users", "name, age"], "print": "Eve is admin: false", "users": { "rows": [["Eve", "30", "!true"], ["Eve", "30", "+false"]], "on": [1] } }]
+  ],
+  "ending": [
+    ["Write down what is allowed", "A list of forbidden fields is never complete. Somebody adds a new field, and forgets the list.", { "file": "check.js", "line": 2, "body": { "done": [0, 1] } }],
+    ["Type, length, range, known fields", "Ask these four about every value, before the rest of your code sees it.", { "line": [5, 17], "body": { "on": [0, 1] }, "users": { "done": [1] } }]
+  ]
+}

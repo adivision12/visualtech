@@ -1,0 +1,44 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "time": { "kind": "time", "title": "Who works, and who waits", "lanes": ["Your code", "Disk", "Ben"], "end": 100, "unit": "steps" }
+  },
+  "ideas": [
+    "Reading from a disk takes time, and your code can do other things in that time.",
+    "readFileSync stands still until the text is there. Nothing else can run.",
+    "readFile gives you a promise at once. The text comes later, with await.",
+    "await only stops the function that waits. Everybody else can go on."
+  ],
+  "uses": [
+    ["Where you see it", "A server reads a file, asks a database or calls another API. With promises, it helps other people meanwhile."],
+    ["Common mistake", "Forgetting await. Then you have a promise and not the text, and the console shows Promise { <pending> }."],
+    ["When the file is missing", "readFileSync throws, and await throws as well. Put try and catch around it, and look at error.code. ENOENT means: no such file."]
+  ],
+  "interview": [
+    ["What is the difference between readFile and readFileSync?", "readFileSync blocks the thread until the file is read, and returns the text. readFile returns at once and gives the text later, with a promise or a callback. So other code can run in between."],
+    ["When is readFileSync fine?", "When nobody waits for you: at the start of a program, for example to read settings, or in a small script. In the function that answers requests it is a mistake, because all other requests have to wait."],
+    ["Who reads the file while your code goes on?", "libuv gives the work to a small group of helper threads, and they ask the system. When the text is there, the promise is done, and your code goes on after await."]
+  ],
+  "intro": [
+    ["A disk is much slower than your code", "While it reads, your code can wait, or do something else. The white line shows the time. It is slowed down a lot.", { "time": { "now": 0 } }],
+    ["Asha and Ben come at the same time", "Asha wants the menu, which is in a file. Ben only says hello, and needs no file at all.", { "line": [4, 7] }]
+  ],
+  "running": [
+    ["Asha asks for the menu", "Your code is on it. The menu is in menu.txt, so the disk has to help.", { "line": 4, "print": "1 Asha asks", "time": { "now": 6, "bars": [["Your code", 0, 8]] } }],
+    ["readFileSync waits for the disk", "Sync means: this line is not over before the text is here. Your code is blocked. It does nothing.", { "line": 5, "time": { "now": 20, "bars": [["Your code", 8, 38, "blocked", "bad"], ["Disk", 8, 38, "reads"]], "marks": [[8, "readFileSync"]] } }],
+    ["Ben waits until after the menu", "JavaScript has only one thread, and it stands still. So Ben waits for a file that only Asha needs.", { "line": 5, "time": { "now": 32, "bars": [["Ben", 20, 44, "waits", "bad"]] }, "ask": { "text": "Ben says hello now. When does Ben get an answer?", "options": ["at once", "after the menu"], "answer": "after the menu" } }],
+    ["The text is here", "The line is over at last, and first has the text. Asha gets the menu.", { "line": 6, "print": "1 menu: tea", "time": { "now": 44, "bars": [["Your code", 38, 44]] } }],
+    ["Only now Ben gets a hello", "It was a tiny piece of work. But it was behind a slow one.", { "line": 7, "print": "1 Ben: hello", "time": { "now": 50, "bars": [["Your code", 44, 50], ["Ben", 44, 50]] } }],
+    ["Once more, now with readFile", "The same two people come again. This function comes from node:fs/promises, and it does not stand still.", { "line": 9, "print": "2 Asha asks", "time": { "now": 54, "bars": [["Your code", 50, 58]] } }],
+    ["readFile comes back at once", "It starts the disk and gives you a promise. A promise says: the text will come later.", { "line": 10, "time": { "now": 58, "bars": [["Disk", 58, 88, "reads"]], "marks": [[58, "readFile"]] } }],
+    ["Ben gets a hello before the menu", "Your code is free while the disk reads. So it can answer Ben now.", { "line": 11, "print": "2 Ben: hello", "time": { "now": 64, "bars": [["Your code", 58, 64], ["Ben", 58, 64]] }, "ask": { "text": "The disk is reading. What is printed next?", "options": ["2 menu: tea", "2 Ben: hello"], "answer": "2 Ben: hello" } }],
+    ["The promise has no text yet", "Pending means: still waiting. If you see this in your console, you have forgotten an await.", { "line": 12, "print": "Promise { <pending> }", "time": { "now": 69, "bars": [["Your code", 64, 69]] } }],
+    ["await waits without blocking", "Only the code below this line has to wait. Node is free, and could answer many others like Ben.", { "line": 14, "time": { "now": 82, "bars": [["Your code", 69, 88, "free", "faded"]] } }],
+    ["The menu comes, and the code goes on", "The promise has its text now. The code goes on exactly where it stopped.", { "line": [14, 15], "print": "2 menu: tea", "time": { "now": 94, "bars": [["Your code", 88, 94]] } }]
+  ],
+  "ending": [
+    ["The disk needs the same time", "The file did not come faster. The difference is what your code could do meanwhile.", { "line": 10, "time": { "now": 97 } }],
+    ["Who else is waiting?", "If nobody is, as in a small script, readFileSync is fine. In a server, always use the promise.", { "line": [14, 15], "time": { "now": 100 } }]
+  ]
+}

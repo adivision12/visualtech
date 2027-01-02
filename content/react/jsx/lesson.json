@@ -1,0 +1,45 @@
+{
+  "files": ["app.jsx", "built.js"],
+  "run": "react",
+  "panels": {
+    "tree": { "kind": "tree", "title": "Plain objects", "nodes": {} },
+    "screen": { "kind": "screen", "beside": true }
+  },
+  "ideas": [
+    "JSX is a nicer way to write function calls. A build tool translates it before the browser gets it.",
+    "Each call returns a plain object with a type and props. It describes a part of the page, but it is not on the page.",
+    "A small first letter means an HTML tag. A capital letter means your own function.",
+    "React goes through the objects, calls your components, and builds the page from what it gets."
+  ],
+  "uses": [
+    ["Where you see it", "Every component returns JSX. You can also keep a tag in a variable, or pass one to another component."],
+    ["Common mistake", "Two tags beside each other without a parent. One return gives back one value, so put them into a parent or into <>...</>."],
+    ["Only values in braces", "Inside { } you can write everything that gives a value. An if or a for gives none, so use ? and : or map there."]
+  ],
+  "interview": [
+    ["What is JSX?", "A syntax for function calls. A build tool turns <h1>Hi</h1> into jsx(\"h1\", { children: \"Hi\" }), and this call returns a plain object. Older code calls React.createElement, which does the same job."],
+    ["What is the virtual DOM?", "It is the tree of plain objects that your components return. React compares the new tree with the last one, and then changes only the different parts of the real page."],
+    ["Why must a component start with a capital letter?", "A small letter becomes a text, so <badge /> means an HTML tag called badge. With a capital letter it becomes the function Badge, and React calls it."]
+  ],
+  "intro": [
+    ["JavaScript has no tags", "A browser cannot run this line. So a build tool translates the file first.", { "line": 2, "tree": { "add": { "h1": { "label": "<h1>", "has": ["tag"] } }, "on": ["h1"] } }],
+    ["Every tag becomes a function call", "First comes the name, then an object with everything else. You could write this by hand, but tags are easier to read.", { "file": "built.js", "line": 4, "tree": { "add": { "h1": { "label": "jsx()", "has": ["call"] } }, "on": ["h1"] } }],
+    ["The call returns a plain object", "Its most important parts are the type and the props. React works with these objects, and not with your tags.", { "line": 4, "tree": { "add": { "h1": { "label": "{ }", "has": ["object"] } }, "on": ["h1"] } }]
+  ],
+  "running": [
+    ["The first tag runs", "Nothing happens on the page. title now holds a description: an h1 with the text Inbox.", { "file": "app.jsx", "line": 2, "tree": { "add": { "h1": { "has": ["Inbox"] } }, "on": ["h1"] } }],
+    ["A tag is a normal object", "So you can keep it in a variable, pass it on or return it, like every other value.", { "line": 3, "print": "object", "tree": { "done": ["h1"] } }],
+    ["Badge becomes an object too", "Badge has a capital letter, so its type is your function and not a text. count is in its props.", { "line": 5, "tree": { "add": { "Badge": { "has": ["count: 2"] } }, "on": ["Badge"] } }],
+    ["Badge has not run yet", "The tag only says that you want a Badge here. The function would have printed something.", { "line": 6, "print": "badge is ready", "tree": { "skip": ["Badge"] }, "ask": { "text": "The tag <Badge /> is done. Did the function Badge run?", "options": ["yes, it did", "no, not yet"], "answer": "no, not yet" } }],
+    ["The outer tag comes last", "main needs the objects inside it first. So the tree grows from the inside to the outside.", { "line": [13, 17], "tree": { "add": { "button": { "in": "main" }, "main": {}, "h1": { "in": "main", "has": ["Inbox"] }, "Badge": { "in": "main", "has": ["count: 2"] } }, "on": ["main", "button"] } }],
+    ["App returns one object", "All the others are inside it. React gets this description, and the page is still empty.", { "line": 12, "tree": { "on": ["main"] } }],
+    ["React meets a function and calls it", "It gives the props to Badge and gets one more object back. This one is a p.", { "line": [22, 23], "print": "Badge runs", "tree": { "add": { "p": { "in": "Badge", "has": ["2 new"] } }, "on": ["Badge", "p"] } }],
+    ["React builds the page", "It makes a real element for every HTML tag. Badge is a function, so it has no element of its own.", { "line": [13, 17], "link": ["tree", "screen", "create"], "tree": { "done": ["main", "h1", "button", "p"], "skip": ["Badge"] }, "screen": ["# Inbox", "2 new", "[Look inside]"], "ask": { "text": "Which object gets no element of its own on the page?", "options": ["h1", "Badge", "p"], "answer": "Badge" } }],
+    ["The type of an HTML tag is a text", "The object is still there, so you can read it. Its type is the text h1.", { "line": 9, "click": "Look inside", "print": "string", "tree": { "on": ["h1"] } }],
+    ["The type of Badge is your function", "This is how React knows what to do: a text becomes an element, and a function gets called.", { "line": 10, "print": "function", "tree": { "on": ["Badge"] }, "ask": { "text": "The type of the h1 is a string. What is the type of the Badge object?", "options": ["string", "function", "object"], "answer": "function" } }]
+  ],
+  "ending": [
+    ["Why objects?", "They are quick to make and to compare. So React can find out what is new before it touches the page.", { "line": [13, 17], "tree": { "on": ["main", "h1", "Badge", "button", "p"] } }],
+    ["You describe, React calls", "<Badge /> asks React for a Badge. Badge() would be a normal call, and React would not know about it.", { "line": 5, "tree": { "on": ["Badge"] } }]
+  ]
+}

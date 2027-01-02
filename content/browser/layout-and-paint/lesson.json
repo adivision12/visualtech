@@ -1,0 +1,44 @@
+{
+  "files": ["app.js"],
+  "panels": {
+    "jobs": { "kind": "lists", "title": "Jobs that each change needs", "lists": { "layout": "Layout", "paint": "Paint", "comp": "Composite" }, "rows": [["layout", "paint", "comp"]] },
+    "time": { "kind": "time", "title": "Three cards get a new width", "lanes": ["Read a width", "Write a width", "Layout"], "end": 90, "unit": "steps" }
+  },
+  "ideas": [
+    "Layout finds sizes and places, paint draws, and composite puts the finished layers together.",
+    "A new size needs all three. A new colour needs paint and composite. transform and opacity need only composite.",
+    "If you read a size after you changed one, the browser has to do a layout at once.",
+    "So read everything first, and write after that. Then one layout is enough."
+  ],
+  "uses": [
+    ["Where you see it", "Menus that slide in, pictures that grow, things you drag. They are smooth with transform and opacity."],
+    ["Common mistake", "will-change on every element. Each layer needs memory, so a phone becomes slower and not faster."],
+    ["How to find it", "Record a few seconds in the performance panel of Chrome. It marks layouts that your code has forced."]
+  ],
+  "interview": [
+    ["What is the difference between reflow and repaint?", "Reflow is another word for layout: the browser works out sizes and places again. Repaint only draws the points again, for example with a new colour. A reflow is followed by a repaint, so it costs more."],
+    ["Why is transform better than left for an animation?", "left needs layout and paint for each picture. transform on an element with its own layer needs only composite. The browser moves a finished picture, and the other elements do not take part."],
+    ["What is layout thrashing?", "A loop that changes a size and then reads one, again and again. Each reading forces a new layout, because the last one is not right any more. You repair it by reading everything first and writing after that."]
+  ],
+  "intro": [
+    ["Smooth means 60 pictures in a second", "Most screens show a new picture every 16 ms. If your change needs longer, people see that it stutters.", { "line": [5, 7] }],
+    ["Up to three jobs for each picture", "Layout finds sizes and places. Paint draws text and colours. Composite puts the layers together on the screen.", { "jobs": { "on": ["layout", "paint", "comp"] } }]
+  ],
+  "running": [
+    ["A new width starts at layout", "The box is wider now, so everything near it may have to move. Then it is all drawn again.", { "line": 5, "jobs": { "layout": ["*w1|width"], "paint": ["*w2|width"], "comp": ["*w3|width"], "on": ["layout", "paint", "comp"] } }],
+    ["A new colour needs no layout", "No box has another size or place. Only the points get a new colour, so the work starts at paint.", { "line": 6, "jobs": { "paint": ["w2|width", "*c2|colour"], "comp": ["w3|width", "*c3|colour"], "on": ["paint", "comp"] }, "ask": { "text": "Now the box gets another background. Which job can the browser leave out?", "options": ["layout", "paint", "composite"], "answer": "layout" } }],
+    ["The box has its own layer", "We asked for it with will-change. A layer is a finished picture that lies above the page.", { "line": 3, "jobs": { "on": ["comp"] } }],
+    ["transform needs only composite", "The finished picture is put in another place. Nobody has to measure or draw. opacity is as cheap as that.", { "line": 7, "jobs": { "comp": ["w3|width", "c3|colour", "*transform", "*opacity"], "on": ["comp"] }, "ask": { "text": "We move the box 40 px with transform. Which jobs are needed?", "options": ["all three", "only paint", "only composite"], "answer": "only composite" } }],
+    ["Round 1: read, then write", "Three cards should be as wide as the box. Reading is quick here, because the last layout is still right.", { "line": [10, 13], "time": { "now": 8, "bars": [["Read a width", 0, 4], ["Write a width", 4, 8]], "marks": [[0, "slow"]] } }],
+    ["Round 2: the browser needs a layout", "Card 1 has a new width, and this could have moved the box. So your code has to wait for a new layout.", { "line": 11, "jobs": { "on": ["layout"] }, "time": { "now": 26, "bars": [["Layout", 8, 18, "1", "bad"], ["Read a width", 18, 22], ["Write a width", 22, 26]] }, "ask": { "text": "One card is changed. Now the loop asks the box for its width again. What happens?", "options": ["it is still known", "a new layout", "an error"], "answer": "a new layout" } }],
+    ["Round 3: the same once more", "Each write makes the last layout wrong, and each read asks for a right one. This is layout thrashing.", { "line": [11, 12], "jobs": { "on": ["layout"] }, "time": { "now": 44, "bars": [["Layout", 26, 36, "2", "bad"], ["Read a width", 36, 40], ["Write a width", 40, 44]] } }],
+    ["The last one is for the screen", "The last card has changed too, so the next picture needs a layout. Three cards, three layouts.", { "line": 14, "jobs": { "on": ["layout", "paint", "comp"] }, "time": { "now": 54, "bars": [["Layout", 44, 54, "3"]] } }],
+    ["The repair: read once, at the start", "The width of the box does not change in the loop. So we keep it in a variable before we write anything.", { "line": 17, "time": { "now": 64, "bars": [["Read a width", 60, 64]], "marks": [[60, "fast"]] } }],
+    ["Then only write", "Nobody asks for a size between the writes. So the browser only remembers what has changed.", { "line": [18, 20], "time": { "now": 76, "bars": [["Write a width", 64, 68], ["Write a width", 68, 72], ["Write a width", 72, 76]] } }],
+    ["One layout for all the cards", "It comes at the end, for the next picture. It would be one layout for 1000 cards too.", { "line": 21, "jobs": { "on": ["layout", "paint", "comp"] }, "time": { "now": 90, "bars": [["Layout", 76, 86, "1"]] }, "ask": { "text": "Three cards have a new width. How many layouts are needed this time?", "options": ["three", "one", "none"], "answer": "one" } }]
+  ],
+  "ending": [
+    ["Start as far to the right as you can", "Move things with transform, and fade them with opacity. Change a size only when the others really have to move.", { "line": 7, "jobs": { "comp": ["w3|width", "c3|colour", "*transform", "*opacity"], "on": ["comp"] } }],
+    ["First read, then write", "With 1000 cards, the slow loop took 50 to 150 ms in three browsers. The fast one took 2 to 5 ms.", { "line": [16, 21] }]
+  ]
+}

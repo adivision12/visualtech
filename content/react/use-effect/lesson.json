@@ -1,0 +1,48 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "screen": { "kind": "screen", "title": "Browser", "url": "Tab: New tab" },
+    "effects": { "kind": "table", "title": "The three effects", "beside": true, "columns": ["effect", "array", "before", "now"], "start": [["1", "none", "", ""], ["2", "[ ]", "", ""], ["3", "[likes]", "", ""]] }
+  },
+  "ideas": [
+    "An effect is code that React runs after it has changed the page.",
+    "Without an array it runs after every render, and with [] only after the first one.",
+    "With [value] it runs after the first render, and again when the value has changed.",
+    "Effects are for things outside of React: the title of the tab, a timer, a connection."
+  ],
+  "uses": [
+    ["Where you see it", "Changing the title of the tab, starting a timer, connecting to a chat, starting a map or a video player."],
+    ["Common mistake", "Using an effect to work out one state from another. It costs one more render. Calculate the value while you render."],
+    ["Objects in the array", "An object or a function that you make in the render is new every time. So an effect with it in its array runs after every render."]
+  ],
+  "interview": [
+    ["When does the code in useEffect run?", "After React has rendered the component and changed the page. Most of the time the browser has painted by then, so the effect does not hold up the screen. After a click it can also run before the paint."],
+    ["What is the difference between no array, [] and [value]?", "With no array the effect runs after every render. With [] it runs only after the first one. With [value] it runs after the first one, and then each time the value is different. React compares with Object.is."],
+    ["When do you not need an effect?", "When you can calculate something from props or state, do it in the render. When something happens because of a click, do it in the event handler. An effect is for things outside of React that have to follow your state."]
+  ],
+  "intro": [
+    ["React takes care of the page", "But the title of the tab, a timer or a connection are outside of React. Who takes care of them?", { "line": [16, 26], "screen": { "url": "Tab: My photo" } }],
+    ["An effect works outside of React", "You give useEffect a function. React keeps it, and runs it after the page has changed.", { "line": [10, 13], "effects": { "on": [2] } }],
+    ["The array decides if it runs again", "You can give no array, an empty one, or one with values. This program has one effect of each kind.", { "line": [8, 13], "effects": { "on": [0, 1, 2] } }]
+  ],
+  "running": [
+    ["App renders", "The function runs from top to bottom. useEffect only hands a function to React, so no effect has run yet.", { "line": [4, 13], "print": "render", "effects": { "rows": [["1", "none", "", "–"], ["2", "[ ]", "", "[ ]"], ["3", "[likes]", "", "[0]"]], "off": [0, 1, 2] } }],
+    ["The page appears", "React creates the heading and the buttons. The tab still has its old title.", { "line": [16, 26], "screen": ["# Likes: 0", ["[Like]", "[Follow]"]] }],
+    ["All three effects run now, from top to bottom", "Effect 1 has no array, so React runs it after every render.", { "line": 8, "print": "effect 1", "effects": { "on": [0], "off": [1, 2] }, "ask": { "text": "The page is there. How many of the effects run now?", "options": ["one", "two", "all three"], "answer": "all three" } }],
+    ["Effect 2 has an empty array", "So it runs after the first render only. There is no value in the array that could change later.", { "line": 9, "print": "effect 2", "effects": { "on": [1], "done": [0], "off": [2] } }],
+    ["Effect 3 changes the tab", "The tab is not a part of your JSX, so the effect has to write to it. React remembers that likes was 0.", { "line": [10, 13], "print": "effect 3", "link": ["effects", "screen", "♥ 0"], "screen": { "url": "Tab: ♥ 0" }, "effects": { "on": [2], "done": [0, 1] } }],
+    ["A click on Like", "setLikes stores 1 and asks React for a new render.", { "line": [15, 20], "click": "Like", "effects": { "rows": [["1", "none", "–", ""], ["2", "[ ]", "[ ]", ""], ["3", "[likes]", "[0]", ""]] } }],
+    ["App renders with 1 like", "All three useEffect lines run again. Each one hands over its function and its array of this render.", { "line": [4, 13], "print": "render", "effects": { "rows": [["1", "none", "–", "–"], ["2", "[ ]", "[ ]", "[ ]"], ["3", "[likes]", "[0]", "[1]"]], "off": [0, 1, 2] } }],
+    ["The page is first again", "The heading says 1 already. The tab still says 0, because no effect has run yet.", { "line": 18, "screen": ["# Likes: 1", ["[Like]", "[Follow]"]] }],
+    ["Effects 1 and 3 run, effect 2 does not", "React compares each array with the one before. [0] and [1] are different, [ ] and [ ] are the same.", { "line": [8, 13], "print": ["effect 1", "effect 3"], "link": ["effects", "screen", "♥ 1"], "screen": { "url": "Tab: ♥ 1" }, "effects": { "on": [0, 2], "off": [1] }, "ask": { "text": "Which effects run after this render?", "options": ["all three", "1 and 3", "only 3"], "answer": "1 and 3" } }],
+    ["A click on Follow", "This changes the other state of App. likes is still 1.", { "line": 21, "click": "Follow", "effects": { "rows": [["1", "none", "–", ""], ["2", "[ ]", "[ ]", ""], ["3", "[likes]", "[1]", ""]] } }],
+    ["App renders, and the button changes", "App is one function, so all of it runs again. The three effects are handed over as before.", { "line": [21, 23], "print": "render", "screen": ["# Likes: 1", ["[Like]", "[Following]"]], "effects": { "rows": [["1", "none", "–", "–"], ["2", "[ ]", "[ ]", "[ ]"], ["3", "[likes]", "[1]", "[1]"]], "off": [0, 1, 2] } }],
+    ["Only effect 1 runs", "likes was 1 and is 1, so React skips effect 3. The title of the tab is right already.", { "line": [8, 13], "print": "effect 1", "effects": { "on": [0], "off": [1, 2] }, "ask": { "text": "Which effects run this time?", "options": ["all three", "only 1", "only 3"], "answer": "only 1" } }]
+  ],
+  "ending": [
+    ["Render, page, effect", "It is always this order. So when your effect runs, the elements are on the page.", { "line": [8, 13], "effects": { "on": [0, 1, 2] } }],
+    ["The array lists what the effect uses", "Effect 3 uses likes, so likes is in its array. With an empty array, the tab would stay at 0.", { "line": [10, 13], "effects": { "on": [2] } }],
+    ["Only for things outside of React", "For a total or a filtered list you need no effect. Work it out while you render.", { "line": 11, "effects": { "done": [2] } }]
+  ]
+}

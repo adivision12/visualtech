@@ -1,0 +1,47 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "once": { "kind": "time", "title": "Report 1, all at once (ms)", "lanes": ["The one thread", "Asha"], "end": 550 },
+    "pieces": { "kind": "time", "title": "Report 2, in five pieces (ms)", "lanes": ["The one thread", "Ben"], "end": 550, "beside": true }
+  },
+  "ideas": [
+    "All your JavaScript runs on one thread. While one function computes, every request and every timer waits.",
+    "async does not change this. Only waiting happens in the background, never computing.",
+    "Cut long work into pieces, and give the others a turn in between.",
+    "Work that needs a lot of computing belongs on another thread."
+  ],
+  "uses": [
+    ["Where it hurts", "A huge JSON.parse, sorting a long list, a slow regular expression, or one of the functions that end in Sync."],
+    ["Common mistake", "Testing alone. With one user, a block of half a second is hardly noticed. With many users, they all wait for each other."],
+    ["How to see it", "monitorEventLoopDelay from node:perf_hooks tells you how late your timers are. In a healthy server, this number is small."]
+  ],
+  "interview": [
+    ["What does blocking the event loop mean?", "One piece of JavaScript runs for a long time without giving the thread back. Meanwhile Node cannot start any other callback. So requests are not answered and timers are late, although the computer may have free cores."],
+    ["Does it help to make a slow function async?", "No. The code inside an async function still runs on the main thread. await only helps when there is something to wait for, such as a file or a database. Computing has to be split up, or go to a worker thread."],
+    ["How do you handle heavy computing in Node?", "First I check if it is needed at all, or if the result can be cached. Small work I cut into pieces with setImmediate in between. Heavy work goes to a worker thread or to another service, and the web server stays free."]
+  ],
+  "intro": [
+    ["Everyone shares one thread", "A server may have many visitors, but it does their JavaScript on one thread, one function at a time.", { "line": [21, 26] }],
+    ["work stands for a slow function", "It keeps the thread busy for some time. Sorting a huge list does the same to your server.", { "line": [3, 6] }]
+  ],
+  "running": [
+    ["Asha comes after 100 ms", "The timer stands for this request. The answer is only one line, so it takes almost no time.", { "line": 21, "once": { "bars": [["Asha", 0, 100, "timer", "faded"]] } }],
+    ["But first comes a report", "It computes for 500 ms, without any break. Its first part is done.", { "line": [8, 9], "once": { "now": 50, "bars": [["The one thread", 0, 500, "report 1"]] } }],
+    ["Asha is here, and nothing happens", "The timer is over at 100 ms. But the thread is busy until 500 ms, so nobody runs the function.", { "line": 21, "once": { "now": 100, "bars": [["Asha", 100, 500, "waits", "bad"]] }, "ask": { "text": "Asha comes at 100 ms. When does the hello come?", "options": ["at 100 ms", "at 500 ms"], "answer": "at 500 ms" } }],
+    ["The word async does not help", "reportAtOnce is an async function. But what it computes still runs on the same thread.", { "line": 8, "once": { "now": 300 } }],
+    ["The report is done", "Only now the thread is free, and the loop can look at who is waiting.", { "line": 10, "print": "report 1 done", "once": { "now": 500 } }],
+    ["Asha gets the hello", "Asha waited 400 ms for one short line. Every other visitor would have waited as well.", { "line": 21, "print": "hello Asha", "once": { "now": 510, "marks": [[500, "hello"]] } }],
+    ["Now the same work in five pieces", "Each piece takes 100 ms. Together this is as much work as before.", { "line": [13, 15], "pieces": { "now": 50, "bars": [["Ben", 0, 150, "timer", "faded"], ["The one thread", 0, 100, "1"]] } }],
+    ["After each piece comes a short break", "setImmediate lets the loop go round once. Nobody is waiting yet, so the next piece starts.", { "line": 16, "pieces": { "now": 100, "bars": [["The one thread", 100, 200, "2"]] } }],
+    ["Ben comes in the middle of a piece", "Nothing can stop a function that is running. So Ben has to wait too.", { "line": 25, "pieces": { "now": 150, "bars": [["Ben", 150, 200, "", "bad"]] } }],
+    ["hello Ben comes in the break", "Piece 2 is over, and the loop goes round. It finds the timer and runs it. Ben waited only 50 ms.", { "line": 16, "print": "hello Ben", "pieces": { "now": 200, "marks": [[200, "hello"]] }, "ask": { "text": "What is printed first now?", "options": ["hello Ben", "report 2 done"], "answer": "hello Ben" } }],
+    ["Then the report goes on", "Three more pieces, with a break after each. Others could come in every time.", { "line": [14, 17], "pieces": { "now": 400, "bars": [["The one thread", 200, 300, "3"], ["The one thread", 300, 400, "4"], ["The one thread", 400, 500, "5"]] } }],
+    ["The report is not faster", "It needs as long as before, and a tiny bit more for the breaks. But nobody had to wait for all of it.", { "line": 18, "print": "report 2 done", "pieces": { "now": 510 } }]
+  ],
+  "ending": [
+    ["Long work, short pieces", "This is good for a loop over many items: do some of them, take a break, and go on.", { "line": [14, 17], "pieces": { "now": 530 } }],
+    ["Stay away from Sync in a server", "readFileSync and its friends block like work does. The async versions let others go first.", { "line": 5, "once": { "now": 530 } }],
+    ["Very heavy work needs another thread", "A worker thread computes beside yours, and your loop stays free. Another lesson shows how.", { "line": 9, "once": { "now": 550 }, "pieces": { "now": 550 } }]
+  ]
+}

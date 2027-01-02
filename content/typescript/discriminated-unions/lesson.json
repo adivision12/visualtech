@@ -1,0 +1,42 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "states": { "kind": "table", "title": "Which fields are there?", "columns": ["loading", "error", "posts"], "start": [["true", "-", "-"], ["false", "offline", "-"], ["false", "-", "2 posts"]] },
+    "screen": { "kind": "screen", "title": "What the person sees", "sketch": true, "beside": true }
+  },
+  "ideas": [
+    "Many optional fields in one type also allow combinations that make no sense.",
+    "Write one type for each state, and give it only the fields that it really has.",
+    "All states share one field, such as status, with another exact text in each.",
+    "After you check status, TypeScript knows which other fields are there."
+  ],
+  "uses": [
+    ["Where you see it", "A page that loads data, a form that is sent, a payment, the actions of useReducer, and messages between two programs."],
+    ["Common mistake", "Writing status: string. Then TypeScript cannot tell the states apart. Each state needs its own exact text, such as “error”."],
+    ["Any field name works", "status, type and kind are common names. It only has to be the same field in every state."]
+  ],
+  "interview": [
+    ["What is a discriminated union?", "A union of object types that share one field. In each type, this field has another exact value, such as “loading” or “error”. When you check the field, TypeScript knows which type it is and which other fields exist."],
+    ["Why is it better than isLoading, error and data as single fields?", "With single fields, loading and error can both be set, although this never makes sense. With a union, such a state cannot be written. You also do not need checks for data that must be there."],
+    ["How do you make sure that every state is handled?", "Give the function a return type. When a case is missing in the switch, the end of the function can be reached, and TypeScript shows an error. Or give the rest to a variable of type never."]
+  ],
+  "intro": [
+    ["A page has three states", "It loads, or it has an error, or it has posts. Many people write all of this into one type.", { "file": "wrong.ts", "line": [3, 7], "states": { "on": [0, 1, 2] }, "screen": ["# Blog"] }],
+    ["But this type allows nonsense", "Loading, and already an error? The compiler says nothing, so one day your page may show both.", { "line": [8, 10], "hover": { "odd": "Loose" }, "states": { "rows": [["true", "-", "-"], ["false", "offline", "-"], ["false", "-", "2 posts"], ["!true", "!offline", "-"]], "on": [3] }, "screen": ["# Blog", "~ Loading", "! offline"] }]
+  ],
+  "running": [
+    ["One type for each state", "status tells them apart. Each state has only the fields that it needs, and no ? any more.", { "file": "main.ts", "line": [1, 4], "states": { "columns": ["status", "message", "posts"], "rows": [["loading", "-", "-"], ["error", "string", "-"], ["success", "-", "string[]"]], "on": [0, 1, 2] }, "screen": ["# Blog"] }],
+    ["The nonsense is an error now", "posts only belongs to “success”. So you cannot even write a loading page that has posts.", { "file": "wrong.ts", "line": 13, "error": "Object literal may only specify known properties, and 'posts' does not exist in type…", "states": { "rows": [["loading", "-", "!posts"], ["error", "string", "-"], ["success", "-", "string[]"]], "on": [0] }, "ask": { "text": "Here is a loading page with posts. What happens?", "options": ["it is allowed", "it is an error"], "answer": "it is an error" } }],
+    ["You cannot read posts yet", "Only one of the three states has posts. TypeScript does not know which state this page is in.", { "line": [15, 17], "error": "Property 'posts' does not exist on type 'Page'.", "states": { "rows": [["loading", "-", "!-"], ["error", "string", "!-"], ["success", "-", "+string[]"]] } }],
+    ["So ask for the status first", "Every state has this field, so you can always read it. And each state has another word in it.", { "file": "main.ts", "line": 7, "hover": { "status": "\"loading\" | \"error\" | \"success\"" }, "states": { "rows": [["*loading", "-", "-"], ["*error", "string", "-"], ["*success", "-", "string[]"]] } }],
+    ["The page is loading", "The first case fits. There is no other field in this state, and nothing else to show.", { "line": [8, 19], "print": "Loading", "states": { "rows": [["loading", "-", "-"], ["error", "string", "-"], ["success", "-", "string[]"]], "on": [0], "off": [1, 2] }, "screen": ["# Blog", "~ Loading"] }],
+    ["With “error”, there is a message", "One check of status was enough. The other two states are out, so message must be there.", { "line": [10, 11], "hover": { "page": "{ status: \"error\"; message: string; }" }, "print": "Sorry: offline", "states": { "rows": [["loading", "-", "-"], ["error", "+string", "-"], ["success", "-", "string[]"]], "on": [1], "off": [0, 2] }, "screen": ["# Blog", "! offline"], "ask": { "text": "The status is “error”. Which field can you read now?", "options": ["message", "posts", "both of them"], "answer": "message" } }],
+    ["With “success”, there are posts", "posts is a list here, without a ? and without a check for undefined. join works at once.", { "line": [12, 13], "hover": { "page": "{ status: \"success\"; posts: string[]; }", "posts": "string[]" }, "print": "Posts: Tea, Bread", "states": { "rows": [["loading", "-", "-"], ["error", "string", "-"], ["success", "-", "+string[]"]], "on": [2], "off": [0, 1] }, "screen": ["# Blog", "- Tea", "- Bread"] }],
+    ["A forgotten state is found too", "title has no case for “error”. The compiler sees it: nothing comes back there, but a string was promised.", { "file": "wrong.ts", "line": [19, 24], "error": "Function lacks ending return statement and return type does not include 'undefined'.", "states": { "rows": [["+loading", "-", "-"], ["!error", "string", "-"], ["+success", "-", "string[]"]], "on": [1] }, "ask": { "text": "title has only two of the three cases. Who notices it first?", "options": ["the compiler", "a person on the page"], "answer": "the compiler" } }]
+  ],
+  "ending": [
+    ["One field tells you the rest", "You check status, and TypeScript knows all other fields. This is called a discriminated union.", { "file": "main.ts", "line": [1, 7], "states": { "rows": [["*loading", "-", "-"], ["*error", "string", "-"], ["*success", "-", "string[]"]] } }],
+    ["Make wrong states impossible", "Before you add one more optional field, ask: is this a new state? Then give it a type of its own.", { "line": [2, 4], "states": { "rows": [["+loading", "-", "-"], ["+error", "string", "-"], ["+success", "-", "string[]"]] } }]
+  ]
+}

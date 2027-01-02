@@ -1,0 +1,52 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "flow": {
+      "kind": "lists",
+      "lists": { "source": "Still to come", "buffer": "Buffer in memory, full at 3", "disk": "On the slow disk" },
+      "rows": [["source"], ["buffer"], ["disk"]],
+      "start": { "source": ["1", "2", "3", "4", "5", "6"] }
+    }
+  },
+  "ideas": [
+    "A writer has a buffer. What it cannot write yet waits there, in memory.",
+    "write() gives back false when the buffer has reached the highWaterMark. It still keeps the data.",
+    "After false, wait for the drain event. It comes when the buffer is empty.",
+    "pipeline and pipe do this for you. A loop with write() does not."
+  ],
+  "uses": [
+    ["Where it matters", "Sending a big file to a phone with a weak signal. Your disk is much faster than the phone."],
+    ["Common mistake", "Calling res.write() in a loop and ignoring the result. It works in every test, until someone exports a really big list."],
+    ["Good to know", "Without objectMode, the highWaterMark counts bytes. The default is 64 kB, and 16 kB on Windows."]
+  ],
+  "interview": [
+    ["What is backpressure?", "It is a signal from a slow writer to a fast reader: please wait. In Node, write() gives back false when its buffer is full, and the drain event says when to go on. Without it, the data piles up in memory."],
+    ["Is highWaterMark a hard limit?", "No, it is only a mark. write() gives back false from there on, but it still accepts data. If you go on writing, the buffer grows until the process has no memory left."],
+    ["How do you copy a big file without using much memory?", "With pipeline, a read stream and a write stream. pipeline stops the reader while the buffer of the writer is full, and starts it again after drain. It also handles the errors and closes both files."]
+  ],
+  "intro": [
+    ["Reading is fast, writing is slow", "We have six pages to save. They come quickly, but the disk needs 50 ms for each of them.", { "flow": { "on": ["source", "disk"] } }],
+    ["In between there is a buffer", "Pages that cannot be written yet wait there. It is a part of the memory of your program.", { "flow": { "on": ["buffer"] } }]
+  ],
+  "running": [
+    ["This disk has a mark at 3 pages", "highWaterMark says when the buffer counts as full. Real streams count bytes, ours counts pages.", { "line": [6, 11], "flow": { "on": ["buffer"] } }],
+    ["Pages 1 and 2 go into the buffer", "write gives back true. This means: there is still room, give me more.", { "line": [14, 16], "print": ["1 true", "2 true"], "flow": { "source": ["3", "4", "5", "6"], "buffer": ["*1", "*2"] } }],
+    ["With page 3, write says false", "The buffer has reached its mark. false means: please wait before you send more.", { "line": 15, "print": "3 false", "flow": { "source": ["4", "5", "6"], "buffer": ["1", "2", "*3"] } }],
+    ["Page 4 stays in memory as well", "We did not listen to the false. Node does not refuse the page, it keeps it above the mark.", { "line": 15, "print": "4 false", "flow": { "source": ["5", "6"], "buffer": ["1", "2", "3", "!4"] }, "ask": { "text": "The buffer is full, but our loop writes page 4. What happens to it?", "options": ["it is thrown away", "it stays in memory", "write throws"], "answer": "it stays in memory" } }],
+    ["The loop is much faster than the disk", "All six pages are waiting now, and the disk has not finished a single one.", { "line": [14, 16], "print": ["5 false", "6 false"], "flow": { "source": [], "buffer": ["1", "2", "3", "!4", "!5", "!6"] } }],
+    ["Everything is in memory", "With a big file, this would be the whole file. At some point the program runs out of memory and dies.", { "line": 17, "print": "in memory: 6", "flow": { "on": ["buffer"] } }],
+    ["Once more, but now we listen", "The same pages and a new disk. This time the program looks at what write gives back.", { "line": [19, 22], "flow": { "buffer": [], "source": ["a|1", "b|2", "c|3", "d|4", "e|5", "f|6"], "on": ["source"] } }],
+    ["After page 3, the loop stops", "write said false, so we wait for the drain event. Pages 4, 5 and 6 stay where they are.", { "line": [23, 24], "print": "full after 3", "flow": { "source": ["d|4", "e|5", "f|6"], "buffer": ["a|1", "b|2", "c|3"], "on": ["buffer"] } }],
+    ["Page 1 is written, but no drain yet", "There is one free place now. But Node waits until the buffer is empty, and only then it sends drain.", { "line": 24, "flow": { "buffer": ["b|2", "c|3"], "disk": ["+a|1"] }, "ask": { "text": "The disk has written page 1. Does page 4 go in now?", "options": ["yes, at once", "no, not yet"], "answer": "no, not yet" } }],
+    ["The buffer is empty: drain", "The three pages are on the disk. The event wakes up our loop, and it can go on.", { "line": 25, "print": "drain", "flow": { "buffer": [], "disk": ["+a|1", "+b|2", "+c|3"], "on": ["buffer"] } }],
+    ["Pages 4, 5 and 6 fill it again", "It is the same circle: write until it says false, then wait for drain.", { "line": [20, 23], "print": "full after 6", "flow": { "source": [], "buffer": ["*d|4", "*e|5", "*f|6"] } }],
+    ["All pages are on the disk", "There were never more than 3 in the buffer. With a million pages, it would be 3 as well.", { "line": 25, "print": "drain", "flow": { "buffer": [], "disk": ["+a|1", "+b|2", "+c|3", "+d|4", "+e|5", "+f|6"] } }],
+    ["pipeline listens for you", "It stops reading when the writer says false, and goes on after drain. You write only one line.", { "line": 29, "flow": { "disk": ["+g|1"], "buffer": ["h|2", "i|3"], "source": ["j|4", "k|5", "l|6"], "on": ["buffer"] } }],
+    ["It is over when the last page is written", "No false to check, and no drain to wait for. And an error would have reached you as well.", { "line": 30, "print": "pipeline done", "flow": { "source": [], "buffer": [], "disk": ["+g|1", "+h|2", "+i|3", "+j|4", "+k|5", "+l|6"] } }]
+  ],
+  "ending": [
+    ["false means wait, drain means go on", "This is backpressure: the slow side tells the fast side to slow down.", { "line": [21, 24], "flow": { "disk": [], "buffer": ["*m|1", "*n|2", "*o|3"], "source": ["p|4", "q|5", "r|6"], "on": ["buffer"] } }],
+    ["Use pipeline, not write in a loop", "It keeps the memory small, passes errors on, and closes everything at the end.", { "line": 29, "flow": { "buffer": ["n|2", "o|3"], "disk": ["+m|1"], "on": ["disk"] } }]
+  ]
+}

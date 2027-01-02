@@ -1,0 +1,46 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "orders": { "kind": "table", "title": "orders", "columns": ["id", "city", "item", "price"], "start": [["1", "Pune", "Lamp", "20"], ["2", "Delhi", "Desk", "50"], ["3", "Pune", "Chair", "30"], ["4", "Delhi", "Lamp", "10"], ["5", "Goa", "Sofa", "40"]] },
+    "groups": { "kind": "lists", "beside": true, "lists": { "delhi": "Delhi", "pune": "Pune", "goa": "Goa" }, "rows": [["delhi", "pune", "goa"]] },
+    "result": { "kind": "table", "title": "Result", "columns": ["city", "orders", "total"] }
+  },
+  "ideas": [
+    "GROUP BY puts rows with the same value into one group.",
+    "Each group becomes one row of the answer.",
+    "count, sum, avg, min and max work on the rows of one group.",
+    "A column in SELECT is either in GROUP BY, or inside such a function."
+  ],
+  "uses": [
+    ["Where you see it", "Reports and charts: sales for each month, users for each country, the number of comments under each post."],
+    ["Common mistake", "GROUP BY city, item makes a group for each pair of city and item. Then Pune has two rows, and no total for the whole city."],
+    ["When there are no rows", "The sum of no rows is NULL, and not 0. Write coalesce(sum(price), 0) when you need a number."]
+  ],
+  "interview": [
+    ["What does GROUP BY do?", "It puts rows with the same value into one group, and each group becomes one row of the answer. Functions like count, sum and avg then work on the rows of each group."],
+    ["Why must a column be in GROUP BY or in a function?", "One group can have many different values in this column, but the answer has only one row for the group. The database cannot know which value you want. So you group by the column too, or you take min, max or another function."],
+    ["How do you find values that are there more than once?", "Group by the value, and keep the groups with more than one row: SELECT email, count(*) FROM users GROUP BY email HAVING count(*) > 1."]
+  ],
+  "intro": [
+    ["How much does each city bring in?", "There are five orders from three cities. You want one line for each city, and not five lines.", { "line": 3, "orders": { "rows": [["1", "*Pune", "Lamp", "20"], ["2", "*Delhi", "Desk", "50"], ["3", "*Pune", "Chair", "30"], ["4", "*Delhi", "Lamp", "10"], ["5", "*Goa", "Sofa", "40"]] } }],
+    ["Some functions make one value out of many", "sum, count, avg, min and max read many rows and give back one value. But which rows belong together?", { "line": 3, "orders": { "rows": [["1", "Pune", "Lamp", "*20"], ["2", "Delhi", "Desk", "*50"], ["3", "Pune", "Chair", "*30"], ["4", "Delhi", "Lamp", "*10"], ["5", "Goa", "Sofa", "*40"]] } }]
+  ],
+  "running": [
+    ["Without GROUP BY, all rows are one group", "Five rows go in, and one row comes out: 150. You do not see any more which city it came from.", { "line": 1, "query": 1, "link": ["orders", "result", "sum"], "orders": { "rows": [["1", "Pune", "Lamp", "20"], ["2", "Delhi", "Desk", "50"], ["3", "Pune", "Chair", "30"], ["4", "Delhi", "Lamp", "10"], ["5", "Goa", "Sofa", "40"]], "on": [0, 1, 2, 3, 4] }, "result": { "columns": ["total"], "rows": [["150"]], "on": [0] } }],
+    ["GROUP BY city makes a group for each city", "Two rows belong together when they have the same city. Now each row goes to its group.", { "line": 5, "orders": { "rows": [["1", "*Pune", "Lamp", "20"], ["2", "*Delhi", "Desk", "50"], ["3", "*Pune", "Chair", "30"], ["4", "*Delhi", "Lamp", "10"], ["5", "*Goa", "Sofa", "40"]] }, "groups": { "on": ["pune", "delhi", "goa"] }, "result": { "columns": ["city", "orders", "total"], "rows": [] } }],
+    ["Order 1 goes to Pune", "It is the first order from this city. The group keeps the row, so that it can be added up later.", { "line": 5, "link": ["orders", "groups", "Pune"], "orders": { "rows": [["1", "*Pune", "Lamp", "20"], ["2", "Delhi", "Desk", "50"], ["3", "Pune", "Chair", "30"], ["4", "Delhi", "Lamp", "10"], ["5", "Goa", "Sofa", "40"]], "on": [0] }, "groups": { "pune": ["*1|Lamp 20"], "on": ["pune"] } }],
+    ["Order 2 goes to Delhi", "Its city is a different one, so it belongs to a different group.", { "line": 5, "orders": { "rows": [["1", "Pune", "Lamp", "20"], ["2", "*Delhi", "Desk", "50"], ["3", "Pune", "Chair", "30"], ["4", "Delhi", "Lamp", "10"], ["5", "Goa", "Sofa", "40"]], "on": [1], "done": [0] }, "groups": { "delhi": ["*2|Desk 50"], "on": ["delhi"] } }],
+    ["Order 3 joins Pune", "Pune has a group already. A group can have one row, or a million of them.", { "line": 5, "link": ["orders", "groups", "Pune"], "orders": { "rows": [["1", "Pune", "Lamp", "20"], ["2", "Delhi", "Desk", "50"], ["3", "*Pune", "Chair", "30"], ["4", "Delhi", "Lamp", "10"], ["5", "Goa", "Sofa", "40"]], "on": [2], "done": [0, 1] }, "groups": { "pune": ["1|Lamp 20", "*3|Chair 30"], "on": ["pune"] }, "ask": { "text": "Order 3 is from Pune again. What happens?", "options": ["it opens a new group", "it joins Pune"], "answer": "it joins Pune" } }],
+    ["The last two orders find their group", "Order 4 joins Delhi, and order 5 is alone in Goa. Now every row is in one group, and never in two.", { "line": 5, "orders": { "rows": [["1", "Pune", "Lamp", "20"], ["2", "Delhi", "Desk", "50"], ["3", "Pune", "Chair", "30"], ["4", "*Delhi", "Lamp", "10"], ["5", "*Goa", "Sofa", "40"]], "on": [3, 4], "done": [0, 1, 2] }, "groups": { "delhi": ["2|Desk 50", "*4|Lamp 10"], "goa": ["*5|Sofa 40"], "on": ["delhi", "goa"] } }],
+    ["Pune becomes 1 row", "count(*) counts the rows of the group, and sum(price) adds 20 and 30. The two single orders are not in the answer.", { "line": 3, "link": ["groups", "result", "Pune"], "orders": { "rows": [["1", "Pune", "Lamp", "20"], ["2", "Delhi", "Desk", "50"], ["3", "Pune", "Chair", "30"], ["4", "Delhi", "Lamp", "10"], ["5", "Goa", "Sofa", "40"]] }, "groups": { "on": ["pune"] }, "result": { "rows": [["Pune", "2", "50"]], "on": [0] }, "ask": { "text": "Pune has two orders. What comes out for Pune?", "options": ["1 row", "2 rows"], "answer": "1 row" } }],
+    ["Delhi and Goa become one row each", "Goa has only one order, and that is enough for a row. Three groups give three rows.", { "line": 3, "groups": { "on": ["delhi", "goa"] }, "result": { "rows": [["Pune", "2", "50"], ["Delhi", "2", "60"], ["Goa", "1", "40"]], "on": [1, 2], "done": [0] } }],
+    ["ORDER BY sorts the finished groups", "GROUP BY alone does not promise an order. Here the city with the highest total comes first.", { "line": 6, "query": 2, "result": { "rows": [["Delhi", "2", "*60"], ["Pune", "2", "*50"], ["Goa", "1", "*40"]] } }],
+    ["Now we ask for the item as well", "Pune has a lamp and a chair, but only one row in the answer. Which item should stand there?", { "line": 8, "orders": { "rows": [["1", "Pune", "*Lamp", "20"], ["2", "Delhi", "Desk", "50"], ["3", "Pune", "*Chair", "30"], ["4", "Delhi", "Lamp", "10"], ["5", "Goa", "Sofa", "40"]], "on": [0, 2] }, "groups": { "pune": ["*1|Lamp 20", "*3|Chair 30"], "on": ["pune"] }, "result": { "columns": ["city", "item"], "rows": [["Pune", "!?"]] } }],
+    ["PostgreSQL gives an error", "No item is the right one, so it refuses. MySQL normally does so too. SQLite takes the item of any row, as you see here.", { "line": 8, "query": 3, "orders": { "rows": [["1", "Pune", "Lamp", "20"], ["2", "Delhi", "Desk", "50"], ["3", "Pune", "Chair", "30"], ["4", "Delhi", "Lamp", "10"], ["5", "Goa", "Sofa", "40"]] }, "result": { "rows": [["Delhi", "!Desk"], ["Goa", "Sofa"], ["Pune", "!Lamp"]] }, "ask": { "text": "Two items, but one row. What does PostgreSQL do?", "options": ["takes the first", "shows both", "gives an error"], "answer": "gives an error" } }]
+  ],
+  "ending": [
+    ["Each column needs one value for each group", "city is the same in the whole group. count and sum make one value out of many. item is neither of them.", { "line": [3, 5], "groups": { "on": ["pune", "delhi", "goa"] }, "result": { "columns": ["city", "orders", "total"], "rows": [["Delhi", "2", "60"], ["Pune", "2", "50"], ["Goa", "1", "40"]], "done": [0, 1, 2] } }],
+    ["Many rows in, one row for each group out", "Let the database add and count. It sends three rows, and not a million that your program has to add up.", { "line": [3, 6], "link": ["groups", "result", "3 rows"], "orders": { "done": [0, 1, 2, 3, 4] }, "result": { "on": [0, 1, 2] } }]
+  ]
+}

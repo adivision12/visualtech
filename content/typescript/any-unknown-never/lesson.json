@@ -1,0 +1,45 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "values": { "kind": "lists", "lists": { "any": "Type any", "unknown": "Type unknown", "can": "pay can be", "done": "Handled" }, "rows": [["any", "unknown"], ["can", "done"]], "later": ["can", "done"] }
+  },
+  "ideas": [
+    "any turns all checks off. What comes out of it is any again, so the gap grows without a warning.",
+    "unknown can be anything too, but you have to check it before you use it.",
+    "never is the type with no value. It is what stays when every case is handled.",
+    "A line with never at the end of a function finds the cases that you forgot."
+  ],
+  "uses": [
+    ["Where you see it", "any: JSON.parse and old libraries. unknown: the error in a catch block. never: the end of a switch, and functions that always throw."],
+    ["Common mistake", "Writing any to get rid of an error. The error is still there, but now you meet it when the program runs."],
+    ["In a project", "The setting strict finds parameters that are any without a note. An any that you write yourself is still allowed."]
+  ],
+  "interview": [
+    ["What is the difference between any and unknown?", "Both take every value. With any, you can do everything with it, and nothing is checked. With unknown, you can do almost nothing until you have checked the type. So unknown is the safe one."],
+    ["What is never good for?", "It is the type of something that cannot happen. After you have handled all members of a union, the rest is never. If you give this rest to a variable of type never, TypeScript shows an error as soon as a new member is added."],
+    ["Why is any dangerous?", "It spreads. Each property and each result that comes from an any is any too. One any at the start can turn off the checks for half a file, and nothing shows it to you."]
+  ],
+  "intro": [
+    ["any turns the checks off", "any means: this can be everything, and TypeScript should not ask. So every mistake is allowed.", { "file": "main.ts", "line": 1, "hover": { "data": "any" }, "values": { "any": ["*data"] } }],
+    ["unknown and never are the other two", "unknown is everything too, but it wants a check first. never is nothing at all. Let us look at all three.", { "line": [1, 16], "values": { "on": ["unknown"] } }]
+  ],
+  "running": [
+    ["size has no real type", "TypeScript does not look into data. So it cannot know what size is, and it does not warn you.", { "line": 2, "hover": { "size": "any" }, "values": { "any": ["data", "*size"] } }],
+    ["bigger is any as well", "Nobody knows if + will count or put two texts together. So the gap grows, line by line.", { "line": 3, "hover": { "bigger": "any" }, "values": { "any": ["data", "size", "*bigger"] }, "ask": { "text": "size is any, and 4 is a number. What type is bigger?", "options": ["number", "string", "any"], "answer": "any" } }],
+    ["164, and not 20", "size was the text “16”, and “16” + 4 is “164”. The result is wrong, and no line was marked.", { "line": 4, "print": "164", "values": { "any": ["data", "size", "!bigger"] } }],
+    ["Now the same with unknown", "input can be everything as well. But TypeScript remembers that nobody has looked at it yet.", { "line": 6, "hover": { "input": "unknown" }, "values": { "unknown": ["*input"] } }],
+    ["Without a check, you get nothing", "Even .length is an error, although a text has one. With any, this line would go through.", { "file": "wrong.ts", "line": 2, "error": "'input' is of type 'unknown'.", "values": { "unknown": ["!input"] }, "ask": { "text": "input holds the text “16”. Can you read input.length?", "options": ["yes, a text has one", "no, check it first"], "answer": "no, check it first" } }],
+    ["After typeof, it is a string", "Inside the if, TypeScript knows the type. You had to think about the text, so you wrote Number and got 20.", { "file": "main.ts", "line": [7, 9], "hover": { "input": "string" }, "print": "20", "values": { "unknown": ["+input|input: string"] } }],
+    ["pay is one of two words", "Here TypeScript knows all values. Now watch what each if leaves over.", { "line": [11, 13], "hover": { "Pay": "\"card\" | \"cash\"" }, "values": { "can": ["*card", "*cash"] } }],
+    ["Every return takes one away", "After line 14, “card” cannot come any more. Line 15 does the same with “cash”.", { "line": [14, 15], "hover": { "pay": "\"cash\"" }, "values": { "can": [], "done": ["card", "cash"] } }],
+    ["Nothing is left, and this is never", "No value can come to this line. never is the type for that: an empty list of possible values.", { "line": 16, "hover": { "pay": "never", "rest": "never" }, "values": { "on": ["can"] }, "ask": { "text": "Both words have returned. What can pay be in line 16?", "options": ["card or cash", "nothing", "anything"], "answer": "nothing" } }],
+    ["Every call returns earlier", "“cash” leaves the function at line 15. Lines 16 and 17 never run. They are there for the compiler.", { "line": 19, "print": "Cash", "values": { "done": ["card", "+cash"] } }],
+    ["Later, somebody adds “voucher”", "The list of words has grown. But the function label knows nothing about the new one.", { "file": "wrong.ts", "line": 4, "hover": { "Pay": "\"card\" | \"cash\" | \"voucher\"" }, "values": { "can": ["*voucher"], "done": ["card", "cash"] } }],
+    ["never finds the forgotten case", "“voucher” is left over, and never takes no value. So you see every place where the new word is missing.", { "line": 9, "error": "Type '\"voucher\"' is not assignable to type 'never'.", "values": { "can": ["!voucher"] } }]
+  ],
+  "ending": [
+    ["any or unknown? Take unknown", "Both take every value. But only unknown makes you look at it before you use it.", { "file": "main.ts", "line": [1, 7], "values": { "any": ["!data", "!size", "!bigger"], "unknown": ["+input|input: string"], "can": [], "done": [] } }],
+    ["never guards the end", "Put it behind the last case. When the list grows, the compiler shows you what to change.", { "line": [14, 17], "values": { "can": [], "done": ["+card", "+cash"] } }]
+  ]
+}

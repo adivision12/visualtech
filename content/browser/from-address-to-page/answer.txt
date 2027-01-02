@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-cache
+
+<!doctype html>
+<title>Bakery</title>
+<h1>Bakery</h1>
+<img src="/bread.jpg" alt="">
+<ul>
+  <li>Rye bread 3</li>
+  <li>Oat bread 4</li>
+</ul>

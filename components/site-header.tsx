@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { readyLessons, subjects } from "@/lib/catalog";
-import { comingSubjects } from "@/lib/coming";
-import { paths } from "@/lib/paths";
+import { readyLessons, subjectGroups } from "@/lib/catalog";
+import { pathKinds, pathsOf } from "@/lib/paths";
 import { Logo } from "./logo";
 import { MenuPanel, NavLink } from "./menu-panel";
 import { DueCount } from "./revision";
@@ -78,41 +77,42 @@ function Chevron() {
 
 function LearnMenu() {
   return (
-    <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-6 px-5 py-6 sm:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] lg:py-8">
-      <ul className="grid gap-3 sm:grid-cols-3">
-        {subjects.map((subject) => (
-          <li key={subject.slug} className="h-full">
-            <NavLink
-              href={`/${subject.slug}`}
-              className="card group flex h-full items-center gap-3 p-3 sm:flex-col sm:items-start sm:gap-4 sm:p-5"
-            >
-              <SubjectIcon slug={subject.slug} />
-              <span>
-                <span className="block text-lg leading-tight font-semibold">{subject.name}</span>
-                <span className="block text-sm text-muted sm:mt-1">{subject.levels.flatMap(readyLessons).length} lessons</span>
-              </span>
-            </NavLink>
-          </li>
+    <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-6 px-5 py-6 sm:px-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:py-8">
+      <div className="grid gap-x-8 gap-y-5 sm:grid-cols-3">
+        {subjectGroups.map(({ name, subjects }) => (
+          <div key={name}>
+            <h2 className="font-semibold">{name}</h2>
+            <ul className="mt-2 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-2">
+              {subjects.map((subject) => (
+                <li key={subject.slug}>
+                  <NavLink href={`/${subject.slug}`} className="-mx-2 flex items-center gap-3 rounded-lg p-2 hover:bg-soft">
+                    <SubjectIcon slug={subject.slug} />
+                    <span className="min-w-0">
+                      <span className="block leading-tight font-medium">{subject.name}</span>
+                      <span className="block text-sm text-muted">{subject.levels.flatMap(readyLessons).length} lessons</span>
+                    </span>
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
-      <div>
-        <h2 className="font-semibold">Follow a path</h2>
-        <ul className="mt-1 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-4">
-          {paths.map(({ slug, name }) => (
-            <li key={slug}>
-              <NavLink href={`/paths/${slug}`} className="block py-1.5 text-muted underline-offset-4 hover:text-ink hover:underline">
-                {name}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
       </div>
-      <div>
-        <h2 className="font-semibold">Coming soon</h2>
-        <p className="mt-2 text-muted">{comingSubjects.map(({ name }) => name).join(", ")}</p>
-        <NavLink href="/roadmap" className="mt-1 inline-block py-1.5 font-medium text-accent underline-offset-4 hover:underline">
-          See the roadmap
-        </NavLink>
+      <div className="grid grid-cols-2 gap-x-8 gap-y-5 lg:border-l lg:border-line lg:pl-10">
+        {pathKinds.slice(0, 2).map(({ kind, name }) => (
+          <div key={kind}>
+            <h2 className="font-semibold">{name}</h2>
+            <ul className="mt-1">
+              {pathsOf(kind).map(({ slug, name }) => (
+                <li key={slug}>
+                  <NavLink href={`/paths/${slug}`} className="block py-1.5 text-muted underline-offset-4 hover:text-ink hover:underline">
+                    {name}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   );

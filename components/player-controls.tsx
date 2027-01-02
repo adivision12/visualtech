@@ -40,7 +40,7 @@ export function PlayerControls({
           <button type="button" className={small} disabled={index === 0} onClick={() => goTo(index - 1)}>
             Back
           </button>
-          <button type="button" className={isWaiting ? small : "button button-main px-2!"} onClick={togglePlay}>
+          <button type="button" className={isWaiting ? small : "button button-main h-12 rounded-xl px-2!"} onClick={togglePlay}>
             {isPlaying ? "Pause" : isAtEnd && !isWaiting ? "Replay" : "Play"}
           </button>
           <button type="button" className={small} disabled={isAtEnd && !isWaiting} onClick={() => (isWaiting ? skip() : goTo(index + 1))}>

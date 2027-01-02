@@ -1,0 +1,46 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "rows": { "kind": "lists", "lists": { "before": "Before", "after": "After" }, "rows": [["before", "after"]] },
+    "screen": { "kind": "screen", "beside": true }
+  },
+  "ideas": [
+    "A key tells React which row is which when a list changes.",
+    "React keeps the state of a row with its key, not with its text.",
+    "With the index as the key, the state stays at the place and lands on the wrong item.",
+    "Use an id from your data. Without any key React warns you, and then it uses the index."
+  ],
+  "uses": [
+    ["Where you see it", "Messages, orders, comments, tasks: every list where something is added, removed or sorted."],
+    ["Common mistake", "Putting the key on the label inside Order. It belongs on the tag inside map, which is <Order key={id} /> here."],
+    ["A new key on purpose", "<Form key={user.id} /> starts with empty fields for every user, because a new key means new state."]
+  ],
+  "interview": [
+    ["Why does React need keys?", "After a change, React compares the old list with the new one. The key tells it which item is the same as before. So it can keep the state and the elements of that row, and move them to the new place."],
+    ["Why is the index a bad key?", "The index belongs to the place. When you add an item at the top, every item gets the key of another one. State such as a tick or typed text then shows up at the wrong item. It is fine only for lists that never change their order."],
+    ["Can you use Math.random() as a key?", "No. Every render makes new keys, so no old row matches. React then throws all rows away and builds them again. That is slow, and everything typed into them is lost."]
+  ],
+  "intro": [
+    ["One row for each order", "map makes an Order for every id in the list. Each one keeps its own tick as state.", { "line": [9, 11], "rows": { "before": ["0|Order 102", "1|Order 101"], "on": ["before"] } }],
+    ["After a change React has to match", "Which old row is which new row? React does not compare the texts. It looks for the same key.", { "line": 10, "rows": { "after": ["~x|?", "~y|?", "~z|?"], "on": ["after"] } }],
+    ["The index looks like a good key", "It is always there, and no two rows have the same one. So we try the index first.", { "line": 10, "rows": { "before": ["*0|key 0: 102", "*1|key 1: 101"], "after": [] } }]
+  ],
+  "running": [
+    ["Two rows, key 0 and key 1", "The newest order is on top. The key is its place in the list.", { "line": 10, "rows": { "before": ["0|key 0: 102", "1|key 1: 101"], "on": ["before"] }, "screen": ["[ ] Order 102", "[ ] Order 101", "[New order]", "[key: index]"] }],
+    ["You pack order 102", "The tick is state of this row. React stores it together with key 0.", { "line": [21, 23], "click": "Order 102", "print": "packed: 102", "rows": { "before": ["*0|key 0: 102 ✓", "1|key 1: 101"] }, "screen": ["[x] Order 102", "[ ] Order 101", "[New order]", "[key: index]"] }],
+    ["Order 103 comes in at the top", "The new list is 103, 102, 101. The keys are 0, 1, 2 again, from top to bottom.", { "line": 6, "click": "New order", "rows": { "on": ["after"] } }],
+    ["The tick goes to order 103", "React finds the old row with key 0 and keeps its tick. It only gives this row another id.", { "line": 10, "print": "packed: 103", "rows": { "before": [], "after": ["!0|key 0: 103 ✓", "1|key 1: 102"], "on": ["after"] }, "ask": { "text": "You packed 102. Which order has the tick now?", "options": ["Order 103", "Order 102", "none"], "answer": "Order 103" } }],
+    ["The new row is for order 101", "Only key 2 was not there before. So the oldest order gets the new row, and not the new order.", { "line": 21, "rows": { "after": ["!0|key 0: 103 ✓", "1|key 1: 102", "*2|key 2: 101"], "on": ["after"] } }],
+    ["The page shows the wrong order", "There is no error and no warning. In a real shop, someone would pack order 102 a second time.", { "line": [25, 28], "link": ["rows", "screen", "commit"], "rows": { "on": ["after"] }, "screen": ["[x] Order 103", "[ ] Order 102", "[ ] Order 101", "[New order]", "[key: index]"] }],
+    ["Now the id is the key", "All keys are new for React. It throws the old rows away and makes new ones, without a tick.", { "line": 10, "click": "key: index", "rows": { "before": ["k103|key 103: 103", "k102|key 102: 102", "k101|key 101: 101"], "after": [], "on": ["before"] }, "screen": ["[ ] Order 103", "[ ] Order 102", "[ ] Order 101", "[New order]", "[key: id]"] }],
+    ["The same test again", "You pack the top order. This time React stores the tick together with key 103.", { "line": [21, 23], "click": "Order 103", "print": "packed: 103", "rows": { "before": ["*k103|key 103: 103 ✓", "k102|key 102: 102", "k101|key 101: 101"] }, "screen": ["[x] Order 103", "[ ] Order 102", "[ ] Order 101", "[New order]", "[key: id]"] }],
+    ["Order 104 comes in at the top", "The new list has the keys 104, 103, 102, 101. Each key belongs to its order.", { "line": 6, "click": "New order", "rows": { "on": ["after"] } }],
+    ["The tick stays on order 103", "React finds key 103 one place lower, and the whole row moves there. Only key 104 gets a new row.", { "line": 10, "print": "packed: 103", "rows": { "before": [], "after": ["*k104|key 104: 104", "+k103|key 103: 103 ✓", "k102|key 102: 102", "k101|key 101: 101"], "on": ["after"] }, "ask": { "text": "You packed 103. Which order has the tick this time?", "options": ["Order 104", "Order 103", "none"], "answer": "Order 103" } }],
+    ["The page is right", "The new order is open, and the packed one is still packed.", { "line": [25, 28], "link": ["rows", "screen", "commit"], "rows": { "on": ["after"] }, "screen": ["[ ] Order 104", "[x] Order 103", "[ ] Order 102", "[ ] Order 101", "[New order]", "[key: id]"] }]
+  ],
+  "ending": [
+    ["A key is a name, not a place", "Take the id from your data. It has to be unique in the list, and it must never change.", { "line": 10, "rows": { "on": ["after"] } }],
+    ["When is the index fine?", "Only when nothing is ever added in between, removed or sorted. Then the place and the item are the same.", { "line": 10 }]
+  ]
+}

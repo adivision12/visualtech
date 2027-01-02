@@ -1,0 +1,44 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "orders": { "kind": "table", "title": "orders", "columns": ["id", "city", "status", "price"], "start": [["1", "Pune", "paid", "30"], ["2", "Delhi", "open", "90"], ["3", "Pune", "paid", "20"], ["4", "Delhi", "paid", "10"], ["5", "Goa", "paid", "60"]] },
+    "steps": { "kind": "lists", "beside": true, "lists": { "order": "In this order it is worked out" }, "rows": [["order"]], "start": { "order": ["~1 FROM", "~2 WHERE", "~3 GROUP BY", "~4 HAVING", "~5 SELECT", "~6 ORDER BY", "~7 LIMIT"] } },
+    "result": { "kind": "table", "title": "Result so far", "columns": ["city", "prices"] }
+  },
+  "ideas": [
+    "WHERE removes single rows, before there are groups.",
+    "HAVING removes whole groups, after they are made.",
+    "The order is FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.",
+    "A part can only use what the parts before it have made."
+  ],
+  "uses": [
+    ["Where you see it", "Reports with a minimum: customers with more than three orders, or products with an average below two stars."],
+    ["Good habit", "Put a test into WHERE when it needs only one row. HAVING city = 'Pune' gives the same answer, but then the other cities may be grouped first for nothing."],
+    ["Other databases", "SQLite and MySQL accept the name total in HAVING. PostgreSQL does not, so there you write sum(price) again. This works everywhere."]
+  ],
+  "interview": [
+    ["What is the difference between WHERE and HAVING?", "WHERE tests single rows before GROUP BY. HAVING tests groups after GROUP BY, so it can use sum, count or avg. A row that WHERE has removed is not in any sum."],
+    ["In which order is a query worked out?", "FROM with its joins, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. This is the order of the meaning. The database may do it in another way, as long as the answer is the same."],
+    ["Why can ORDER BY use a name from SELECT, and WHERE cannot?", "WHERE comes before SELECT, so the new name does not exist yet. ORDER BY comes after SELECT and can use it. In WHERE you have to write the expression again."]
+  ],
+  "intro": [
+    ["Two filters in one query", "Which city brings in the most? Only paid orders count, and a city needs more than 40 in total.", { "line": [3, 5], "orders": { "rows": [["1", "Pune", "*paid", "30"], ["2", "Delhi", "*open", "90"], ["3", "Pune", "*paid", "20"], ["4", "Delhi", "*paid", "10"], ["5", "Goa", "*paid", "60"]] } }],
+    ["The first line is not the first step", "You write SELECT at the top, but it is worked out as number 5. The list shows the real order.", { "line": 1, "orders": { "rows": [["1", "Pune", "paid", "30"], ["2", "Delhi", "open", "90"], ["3", "Pune", "paid", "20"], ["4", "Delhi", "paid", "10"], ["5", "Goa", "paid", "60"]] }, "steps": { "order": ["~1 FROM", "~2 WHERE", "~3 GROUP BY", "~4 HAVING", "*5 SELECT", "~6 ORDER BY", "~7 LIMIT"], "on": ["order"] } }]
+  ],
+  "running": [
+    ["FROM brings all five orders", "Every other part needs rows to work with. So this one has to be the first.", { "line": 2, "orders": { "on": [0, 1, 2, 3, 4] }, "steps": { "order": ["*1 FROM", "~2 WHERE", "~3 GROUP BY", "~4 HAVING", "~5 SELECT", "~6 ORDER BY", "~7 LIMIT"] } }],
+    ["WHERE removes single rows", "Order 2 is not paid, so it is out. WHERE looks at one row at a time. There are no groups yet.", { "line": 3, "orders": { "rows": [["1", "Pune", "+paid", "30"], ["2", "Delhi", "!open", "90"], ["3", "Pune", "+paid", "20"], ["4", "Delhi", "+paid", "10"], ["5", "Goa", "+paid", "60"]], "done": [0, 2, 3, 4], "off": [1] }, "steps": { "order": ["+1 FROM", "*2 WHERE", "~3 GROUP BY", "~4 HAVING", "~5 SELECT", "~6 ORDER BY", "~7 LIMIT"] } }],
+    ["GROUP BY makes three groups", "Only the rows that are left find a group. Pune has two orders, Delhi and Goa have one each.", { "line": 4, "link": ["orders", "result", "4 rows"], "orders": { "rows": [["1", "Pune", "paid", "30"], ["2", "Delhi", "open", "90"], ["3", "Pune", "paid", "20"], ["4", "Delhi", "paid", "10"], ["5", "Goa", "paid", "60"]], "done": [0, 2, 3, 4], "off": [1] }, "steps": { "order": ["+1 FROM", "+2 WHERE", "*3 GROUP BY", "~4 HAVING", "~5 SELECT", "~6 ORDER BY", "~7 LIMIT"] }, "result": { "rows": [["Pune", "30 + 20"], ["Delhi", "10"], ["Goa", "60"]], "on": [0, 1, 2] } }],
+    ["HAVING removes the group Delhi", "Its sum is only 10, because the open order of 90 is already gone. HAVING always looks at a whole group.", { "line": 5, "orders": { "off": [1] }, "steps": { "order": ["+1 FROM", "+2 WHERE", "+3 GROUP BY", "*4 HAVING", "~5 SELECT", "~6 ORDER BY", "~7 LIMIT"] }, "result": { "rows": [["Pune", "+30 + 20"], ["Delhi", "!10"], ["Goa", "+60"]], "off": [1] }, "ask": { "text": "HAVING wants a sum over 40. Which city is out?", "options": ["Pune", "Delhi", "Goa"], "answer": "Delhi" } }],
+    ["No, a sum in WHERE is an error", "When WHERE runs, there are no groups, so there is no sum to test. This is why HAVING exists.", { "line": 3, "orders": { "off": [1] }, "steps": { "order": ["+1 FROM", "!2 WHERE", "+3 GROUP BY", "+4 HAVING", "~5 SELECT", "~6 ORDER BY", "~7 LIMIT"] }, "result": { "rows": [["Pune", "30 + 20"], ["Goa", "60"]] }, "ask": { "text": "Could we write WHERE sum(price) > 40 instead?", "options": ["yes, it is the same", "no, it is an error"], "answer": "no, it is an error" } }],
+    ["SELECT comes now, as number 5", "It adds up each group and gives the sum the name total. Before this step, the name did not exist.", { "line": 1, "orders": { "off": [1] }, "steps": { "order": ["+1 FROM", "+2 WHERE", "+3 GROUP BY", "+4 HAVING", "*5 SELECT", "~6 ORDER BY", "~7 LIMIT"] }, "result": { "columns": ["city", "total"], "rows": [["Pune", "*50"], ["Goa", "*60"]] } }],
+    ["ORDER BY can use the new name", "It runs after SELECT, so it knows total. WHERE runs before SELECT, so it cannot use the name.", { "line": 6, "orders": { "off": [1] }, "steps": { "order": ["+1 FROM", "+2 WHERE", "+3 GROUP BY", "+4 HAVING", "+5 SELECT", "*6 ORDER BY", "~7 LIMIT"] }, "result": { "rows": [["Goa", "*60"], ["Pune", "*50"]] } }],
+    ["LIMIT cuts at the very end", "Goa brings in the most. If LIMIT came before ORDER BY, you would get any city.", { "line": 7, "query": 1, "orders": { "off": [1], "done": [4] }, "steps": { "order": ["+1 FROM", "+2 WHERE", "+3 GROUP BY", "+4 HAVING", "+5 SELECT", "+6 ORDER BY", "*7 LIMIT"] }, "result": { "rows": [["Goa", "60"]], "done": [0] } }],
+    ["Without WHERE, Delhi wins with 100", "The open order of 90 is in the group now, and 90 + 10 is 100. HAVING sees only the sum, not the single orders.", { "line": [10, 15], "query": 2, "orders": { "rows": [["1", "Pune", "paid", "30"], ["2", "Delhi", "open", "*90"], ["3", "Pune", "paid", "20"], ["4", "Delhi", "paid", "*10"], ["5", "Goa", "paid", "60"]], "on": [1, 3] }, "steps": { "order": ["+1 FROM", "~2 WHERE", "+3 GROUP BY", "+4 HAVING", "+5 SELECT", "+6 ORDER BY", "+7 LIMIT"] }, "result": { "rows": [["Delhi", "100"]], "on": [0] }, "ask": { "text": "We take the WHERE line away. Which city wins now?", "options": ["Goa", "Delhi", "Pune"], "answer": "Delhi" } }]
+  ],
+  "ending": [
+    ["WHERE for rows, HAVING for groups", "Ask yourself: is one row enough for this test, or do I need the whole group? Then you know where it belongs.", { "line": [3, 5], "orders": { "rows": [["1", "Pune", "+paid", "30"], ["2", "Delhi", "!open", "90"], ["3", "Pune", "+paid", "20"], ["4", "Delhi", "+paid", "10"], ["5", "Goa", "+paid", "60"]], "off": [1] }, "steps": { "order": ["+1 FROM", "*2 WHERE", "+3 GROUP BY", "*4 HAVING", "+5 SELECT", "+6 ORDER BY", "+7 LIMIT"] }, "result": { "rows": [["Goa", "60"]] } }],
+    ["This is how to think, not how it must run", "The database may work in another order to be faster. But the answer is always as if it went step by step.", { "line": [1, 7], "orders": { "rows": [["1", "Pune", "paid", "30"], ["2", "Delhi", "open", "90"], ["3", "Pune", "paid", "20"], ["4", "Delhi", "paid", "10"], ["5", "Goa", "paid", "60"]] }, "steps": { "order": ["+1 FROM", "+2 WHERE", "+3 GROUP BY", "+4 HAVING", "+5 SELECT", "+6 ORDER BY", "+7 LIMIT"], "on": ["order"] }, "result": { "done": [0] } }]
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "files": ["like-button.tsx", "clock.tsx", "browser-clock.tsx"],
+  "panels": {
+    "time": { "kind": "time", "lanes": ["HTML", "JavaScript"], "end": 1000, "unit": "ms" },
+    "table": { "kind": "table", "title": "What each side has made", "columns": ["server", "browser"] },
+    "screen": { "kind": "screen", "url": "shop.com", "beside": true }
+  },
+  "ideas": [
+    "The server sends finished HTML, so people see the page before any JavaScript has arrived.",
+    "Until the JavaScript is there, the buttons of your components do nothing.",
+    "Hydration: React runs the components again in the browser and connects them to the HTML that is there.",
+    "The first result in the browser must be the same as the HTML. If not, React makes the page again."
+  ],
+  "uses": [
+    ["Common causes", "A date, a random number, window or localStorage while rendering, or a tag in a wrong place, such as a div in a p."],
+    ["Common mistake", "Hiding the error with suppressHydrationWarning everywhere. It is for one text that you know is different, such as a time."],
+    ["Where it matters", "On a slow phone, the time between seeing a button and using it can be long. Less JavaScript makes it shorter."]
+  ],
+  "interview": [
+    ["What is hydration?", "The server sends HTML, which cannot react. In the browser, React renders the Client Components again, finds the matching elements in the page and attaches the event handlers. Then the page is interactive."],
+    ["What is a hydration mismatch?", "The first render in the browser gives something else than the HTML from the server, for example because of a date. React reports an error and renders this part again in the browser, up to the nearest Suspense boundary."],
+    ["How do you show something that only the browser knows?", "Render the same placeholder on both sides, and the real value after hydration. React 19.3 has use(browser()) with Suspense for this. Many projects set a state in useEffect, which also works but renders twice."]
+  ],
+  "intro": [
+    ["The server makes HTML first", "It runs LikeButton once and writes down what comes out: a button with the text Likes: 0.", { "line": [6, 13], "table": { "rows": [["*Likes: 0", ""]] } }],
+    ["But HTML cannot count", "The click needs the function in this line. A function is JavaScript, and that comes in another file.", { "line": 9, "table": { "on": [0] } }]
+  ],
+  "running": [
+    ["The HTML arrives", "The browser draws it at once. The page looks finished, and the JavaScript is still on its way.", { "line": [8, 12], "time": { "now": 200, "bars": [["HTML", 0, 200, "HTML"], ["JavaScript", 200, 600, "loading"]], "marks": [[200, "you see it"]] }, "screen": ["# Red shoes", "[Likes: 0]"] }],
+    ["Your click does nothing", "It still says 0. You see a button, but no function is connected to it yet.", { "line": 9, "click": "Likes: 0", "time": { "now": 400 }, "ask": { "text": "You click the button now. What does it show?", "options": ["Likes: 1", "still 0", "an error"], "answer": "still 0" } }],
+    ["Now the JavaScript is there", "React runs LikeButton again, this time in the browser. It gets Likes: 0 as well.", { "line": [6, 7], "time": { "now": 600 }, "table": { "rows": [["Likes: 0", "*Likes: 0"]], "on": [0] } }],
+    ["React compares the two", "The HTML and the new result are the same. So React keeps every element as it is, and nothing is drawn again.", { "line": 10, "time": { "now": 725, "bars": [["JavaScript", 600, 850, "hydrate"]] }, "table": { "rows": [["+Likes: 0", "+Likes: 0"]], "done": [0] } }],
+    ["Then it connects the functions", "The button in the page now has its onClick. This is called hydration.", { "line": 9, "link": ["time", "screen", "onClick"], "time": { "now": 850, "marks": [[850, "it works"]] } }],
+    ["The same click counts now", "From here on, it is a normal React app. Your first click is lost, it is not repeated.", { "line": 9, "click": "Likes: 0", "time": { "now": 1000 }, "screen": ["# Red shoes", "[Likes: 1]"] }],
+    ["We add a clock to the page", "It reads the time while it renders. The server does this first, and writes 10:00:01 into the HTML.", { "file": "clock.tsx", "line": 5, "table": { "rows": [["+Likes: 0", "+Likes: 0"], ["*10:00:01", ""]], "on": [1] }, "screen": ["# Red shoes", "[Likes: 0]", "10:00:01"] }],
+    ["The browser renders a second later", "It runs Clock again and reads its own time. So it gets another text.", { "line": [5, 6], "table": { "rows": [["+Likes: 0", "+Likes: 0"], ["10:00:01", "!10:00:02"]], "on": [1] } }],
+    ["React makes the page again", "It cannot connect to HTML that does not fit. So it throws it away and builds all elements new.", { "line": 6, "print": "!Hydration failed because …", "table": { "rows": [["!Likes: 0", "+Likes: 0"], ["!10:00:01", "+10:00:02"]] }, "screen": ["# Red shoes", "[Likes: 0]", "10:00:02"], "ask": { "text": "The two times are different. What does React do?", "options": ["it keeps the HTML", "it makes it again", "it shows both"], "answer": "it makes it again" } }],
+    ["Let only the browser make the time", "use(browser()) stops this component on the server. The HTML gets the fallback in its place.", { "file": "browser-clock.tsx", "line": 8, "table": { "rows": [["+Likes: 0", "+Likes: 0"], ["*--:--", ""]], "on": [1] }, "screen": ["# Red shoes", "[Likes: 0]", "--:--"] }],
+    ["The time comes after hydration", "React knows that this place waits for the browser. It fills in the time, and the rest of the page stays.", { "line": [9, 15], "table": { "rows": [["+Likes: 0", "+Likes: 0"], ["--:--", "+10:00:02"]], "done": [1] }, "screen": ["# Red shoes", "[Likes: 0]", "10:00:02"] }]
+  ],
+  "ending": [
+    ["Seen first, working a moment later", "The HTML is there early, and hydration makes it work. Small Client Components make the gap short.", { "file": "like-button.tsx", "line": 9, "table": { "done": [0, 1] } }],
+    ["Both sides must say the same", "The first render needs the same result on the server and in the browser. Read the date or window only after that.", { "file": "clock.tsx", "line": 5, "table": { "on": [1] } }]
+  ]
+}

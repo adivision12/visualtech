@@ -1,0 +1,46 @@
+{
+  "files": ["index.html", "style.css"],
+  "panels": {
+    "dom": { "kind": "tree", "title": "DOM, from the HTML", "nodes": {} },
+    "css": { "kind": "lists", "lists": { "rules": "CSSOM, from the CSS" }, "rows": [["rules"]], "beside": true },
+    "render": { "kind": "tree", "title": "Render tree, from both", "nodes": {} },
+    "screen": { "kind": "screen", "beside": true, "url": "bakery.com", "sketch": true }
+  },
+  "ideas": [
+    "HTML becomes the DOM, and CSS becomes the CSSOM. Both together become the render tree.",
+    "An element with display: none has no box. One with visibility: hidden has a box that you cannot see.",
+    "Layout works out where each box is and how big. Paint draws it, and composite puts the layers together.",
+    "The browser shows nothing before the CSS in the head is here."
+  ],
+  "uses": [
+    ["Where you see it", "In the performance panel of your browser. Its words are parse, style, layout, paint and composite."],
+    ["Common mistake", "One huge CSS file in the head for the whole website. The page is white until all of it is here."],
+    ["display or visibility", "Use display: none when the others should move up. Use visibility: hidden when the place has to stay free."]
+  ],
+  "interview": [
+    ["What is the critical rendering path?", "The steps from the first byte to the first picture. HTML becomes the DOM, CSS becomes the CSSOM, both become the render tree. Then come layout, paint and composite."],
+    ["Why does CSS block the first picture?", "Without the rules, the browser would show a page that looks wrong and then jumps. So it waits for the CSS in the head. It goes on reading the HTML meanwhile."],
+    ["What is the difference between display: none and visibility: hidden?", "With display: none the element is not in the render tree and takes no place. With visibility: hidden it has a box and takes its place, but it is not painted. In both cases it is in the DOM."]
+  ],
+  "intro": [
+    ["The server sends only letters", "HTML and CSS are text. But the person wants a picture, made of coloured points. These points are called pixels.", { "line": [1, 11] }],
+    ["Three things are on this page", "An ad that is off today, a pie that is sold out, and fresh bread. Only the bread should be seen.", { "line": [7, 9] }]
+  ],
+  "running": [
+    ["The browser finds a link to a CSS file", "It asks the server for style.css and does not wait. It goes on reading the HTML.", { "line": 4, "css": { "rules": ["~style.css is on its way"], "on": ["rules"] } }],
+    ["HTML becomes a tree, the DOM", "Each element is a node. What is inside an element hangs below it.", { "line": [6, 10], "dom": { "add": { "body": {}, "ad": { "in": "body", "label": ".ad" }, "pie": { "in": "body", "label": ".pie" }, "h1": { "in": "body" } }, "on": ["body", "ad", "pie", "h1"] } }],
+    ["The page is still white", "The CSS is not here. Without it the page would look wrong and then jump. So the browser shows nothing yet.", { "line": 4, "dom": { "done": ["body", "ad", "pie", "h1"] }, "css": { "rules": ["!style.css is not here yet"] }, "ask": { "text": "All the HTML is read. What does the person see now?", "options": ["text without colours", "a white page"], "answer": "a white page" } }],
+    ["CSS becomes the CSSOM", "style.css is here. The browser sorts its rules, so that it can find the style of each element.", { "file": "style.css", "line": [1, 18], "css": { "rules": ["*.ad none", "*.pie hidden", "*h1 blue"], "on": ["rules"] } }],
+    ["Both become the render tree", "It has only what needs a box on the page. The browser goes through the DOM and begins with body.", { "file": "index.html", "line": 6, "link": ["dom", "render", "body"], "dom": { "on": ["body"] }, "render": { "add": { "body": {} }, "on": ["body"] } }],
+    [".ad stays out, and .pie goes in", "display: none means no box at all. visibility: hidden keeps the box, and only hides what is in it.", { "file": "style.css", "line": [5, 12], "link": ["dom", "render", ".pie"], "dom": { "skip": ["ad"], "on": ["pie"] }, "css": { "rules": ["~.ad none", "*.pie hidden", "h1 blue"] }, "render": { "add": { "pie": { "in": "body", "label": ".pie", "has": ["hidden"] } }, "on": ["pie"] }, "ask": { "text": "You will see neither .ad nor .pie. Which one is in the render tree?", "options": [".ad", ".pie", "none of them"], "answer": ".pie" } }],
+    ["h1 takes its colour with it", "Each box in the render tree knows its final style. So nobody has to look at the rules again.", { "line": [14, 18], "link": ["css", "render", "blue"], "dom": { "skip": ["ad"], "on": ["h1"] }, "css": { "rules": ["~.ad none", ".pie hidden", "*h1 blue"] }, "render": { "add": { "h1": { "in": "body", "has": ["blue"] } }, "on": ["h1"] } }],
+    ["Layout: h1 starts at 40 px", "Now the browser works out the size and place of each box. The pie that nobody sees needs 30 px above it.", { "line": [9, 18], "dom": { "skip": ["ad"] }, "render": { "set": { "pie": ["10 to 40 px"], "h1": ["40 to 80 px"] }, "on": ["pie", "h1"] }, "ask": { "text": "The margin is 10 px, and only h1 will be seen. Where does h1 start?", "options": ["at 10 px", "at 40 px"], "answer": "at 40 px" } }],
+    ["Paint: the letters get their points", "The browser draws text and colours into layers. They are not on the screen yet. The pie is not drawn.", { "line": 15, "dom": { "skip": ["ad"] }, "render": { "on": ["h1"], "skip": ["pie"] } }],
+    ["Composite: the picture is there", "The layers are put together and go to the screen. For a small page, all of this takes only a few ms.", { "file": "index.html", "line": 9, "link": ["render", "screen", "pixels"], "dom": { "skip": ["ad"] }, "render": { "done": ["body", "h1"], "skip": ["pie"] }, "screen": ["\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0", "# Fresh bread"] }],
+    ["The empty place belongs to the pie", "Its box is there, but not painted. The ad has no box, so it leaves no empty place.", { "line": [7, 8], "dom": { "skip": ["ad"], "on": ["pie"] }, "render": { "on": ["pie"] } }]
+  ],
+  "ending": [
+    ["The first picture needs HTML and CSS", "Each ms that the CSS needs is one more ms of white page. So keep it small, and link it in the head.", { "line": 4, "css": { "on": ["rules"] }, "dom": { "on": ["body", "ad", "pie", "h1"] } }],
+    ["Two trees, one tree, a picture", "DOM and CSSOM, render tree, layout, paint, composite. Say it in this order in an interview.", { "line": [1, 11], "render": { "on": ["body", "pie", "h1"] } }]
+  ]
+}

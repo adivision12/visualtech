@@ -1,0 +1,52 @@
+{
+  "files": ["main.js", "db.js"],
+  "run": "node",
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "browser": { "label": "Browser", "at": [0, 0] },
+        "server": { "label": "Node server", "at": [1, 0] },
+        "db": { "label": "Database", "at": [2, 0] }
+      },
+      "links": [["browser", "server"], ["server", "db"]]
+    },
+    "page": { "kind": "table", "title": "The page", "columns": ["title", "author"], "start": [["Post 1", "~?"], ["Post 2", "~?"], ["Post 3", "~?"]] }
+  },
+  "ideas": [
+    "A query inside a loop runs once for each row. One query for the list and N for its rows make N+1.",
+    "Each query is a trip to the database and back, and the loop waits for every one of them.",
+    "A JOIN or an IN gets everything with one or two queries, no matter how many rows there are.",
+    "Count your queries. With three rows on your own computer, you do not feel the problem."
+  ],
+  "uses": [
+    ["Where you see it", "Posts with their authors, orders with their items, a list of users with their last login."],
+    ["Common mistake", "An ORM hides the query. post.author looks like a field, but it can ask the database. Turn on the query log, and load such data with include or a join."],
+    ["SQLite is different", "It runs inside your program, so a query is only a function call, and many small ones are fine. PostgreSQL and MySQL get a message for each query."]
+  ],
+  "interview": [
+    ["What is the N+1 problem?", "You load a list with one query, and then you send one more query for each row of it. A list of 100 rows needs 101 queries. Each one is a trip to the database, so the page gets slower with every new row."],
+    ["How do you find it?", "Turn on the query log and open the page once. If the same query comes again and again with another id, you have found it. A test can also count the queries of a page."],
+    ["JOIN or IN: which one do you take?", "Both solve it. A JOIN is good when each row has one partner, like a post and its author. With many partners, a JOIN repeats the first row each time, so a second query with IN and all ids is often cleaner."]
+  ],
+  "intro": [
+    ["A page shows posts and their authors", "The posts are in one table and the names in another one. So the program has to ask for both.", { "line": 1, "web": { "send": [["browser", "server", "GET /posts"]] } }],
+    ["Every query is a trip", "Most databases run on another computer. The query goes there, the rows come back, and the browser waits.", { "line": [4, 5], "web": { "send": [["server", "db", "query"], ["db", "server", "rows"]], "notes": { "browser": "waits" } } }]
+  ],
+  "running": [
+    ["query counts how often it is called", "Our database is SQLite, a part of Node.js. With most others, each of these calls is a trip over the network.", { "file": "db.js", "line": [19, 22], "web": { "on": ["server"], "notes": { "db": "0 queries" } } }],
+    ["The first query gets the posts", "Three titles are there. But a post only knows the number of its author, not the name.", { "file": "main.js", "line": [4, 5], "web": { "send": [["server", "db", "posts?"], ["db", "server", "3 rows"]], "notes": { "db": "query 1" } }, "page": { "rows": [["*Post 1", "~no. 1"], ["*Post 2", "~no. 2"], ["*Post 3", "~no. 1"]] } }],
+    ["The loop asks for author number 1", "It is Asha. This is one small and fast query, so it looks harmless.", { "line": [6, 9], "web": { "send": [["server", "db", "author 1?"], ["db", "server", "Asha"]], "notes": { "db": "query 2" } }, "page": { "rows": [["Post 1", "*Asha"], ["Post 2", "~no. 2"], ["Post 3", "~no. 1"]] } }],
+    ["Then it asks for author number 2", "Post 2 is from someone else, so there is one more trip. The browser still waits.", { "line": [6, 9], "web": { "send": [["server", "db", "author 2?"], ["db", "server", "Ben"]], "notes": { "db": "query 3", "browser": "waits" } }, "page": { "rows": [["Post 1", "Asha"], ["Post 2", "*Ben"], ["Post 3", "~no. 1"]] } }],
+    ["For Asha, it asks again", "The loop does not remember what it has read before. Each post gets a query of its own.", { "line": [6, 9], "web": { "send": [["server", "db", "author 1?"], ["db", "server", "Asha"]], "notes": { "db": "query 4", "browser": "waits" } }, "page": { "rows": [["Post 1", "Asha"], ["Post 2", "Ben"], ["Post 3", "*Asha"]] }, "ask": { "text": "Post 3 is from author 1 too. What does the loop do?", "options": ["it asks again", "it uses the old answer"], "answer": "it asks again" } }],
+    ["Three posts needed four queries", "One query for the list, and one more for each post in it. This is where the name N+1 comes from.", { "line": 27, "print": "3 posts, queries: 4", "web": { "send": [["server", "browser", "page"]] }, "page": { "rows": [["Post 1", "Asha"], ["Post 2", "Ben"], ["Post 3", "Asha"]], "done": [0, 1, 2] } }],
+    ["100 posts need 101 queries", "Nobody has changed the code. There is only more data now, and every new post makes the page slower.", { "line": 28, "print": "100 posts, queries: 101", "web": { "send": [["server", "db", "author 1?"], ["server", "db", "author 2?"], ["server", "db", "author 1?"], ["server", "db", "author 2?"]], "hot": ["db"], "notes": { "db": "101 queries", "browser": "waits" } }, "page": { "rows": [["Post 1", "Asha"], ["…", "…"], ["Post 100", "Ben"]] }, "ask": { "text": "The same code loads 100 posts. How many queries is that?", "options": ["4", "100", "101"], "answer": "101" } }],
+    ["JOIN lets the database do the work", "It has both tables, so it can put each post and its author together before it answers.", { "line": [15, 18], "web": { "on": ["db"] }, "page": { "rows": [["Post 1", "~?"], ["…", "~?"], ["Post 100", "~?"]] } }],
+    ["One trip brings every name", "Each row comes back with its title and its author. There is no loop and nothing left to ask.", { "line": [15, 18], "web": { "send": [["server", "db", "JOIN"], ["db", "server", "100 rows"]], "notes": { "db": "1 query" } }, "page": { "rows": [["*Post 1", "*Asha"], ["…", "…"], ["*Post 100", "*Ben"]] } }],
+    ["100 posts, and only one query", "For 1000 posts it would still be one. More rows take a little longer, but there are no more trips.", { "line": 29, "print": "100 posts, queries: 1", "web": { "send": [["server", "browser", "page"]] }, "page": { "rows": [["Post 1", "Asha"], ["…", "…"], ["Post 100", "Ben"]], "done": [0, 1, 2] } }]
+  ],
+  "ending": [
+    ["Look for a query inside a loop", "Also for a function in a loop that sends a query somewhere inside. This is how it hides in real projects.", { "line": [6, 10], "web": { "hot": ["db"] } }],
+    ["Ask for everything at once", "Use a JOIN. Or collect all the author numbers, and get them with one more query: WHERE id IN (1, 2).", { "line": [15, 18], "web": { "send": [["server", "db", "1 query"], ["db", "server", "all rows"]] } }]
+  ]
+}

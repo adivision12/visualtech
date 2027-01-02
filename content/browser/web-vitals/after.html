@@ -1,0 +1,25 @@
+<!doctype html>
+<title>Bakery</title>
+<script src="save-cart.js"></script>
+
+<h1>Bakery</h1>
+<img src="bread-small.png" alt="Bread"
+  width="350" height="350" fetchpriority="high">
+<button>Add</button>
+<p>In cart: <b>0</b></p>
+<p>
+  We bake at night, so the bread is still warm at 7.
+  There is rye, oat and wheat, and each one comes in
+  two sizes. Order before noon, and we bring it to
+  your door today. On Sunday we are closed.
+</p>
+
+<script>
+  const button = document.querySelector("button");
+  const count = document.querySelector("b");
+
+  button.addEventListener("click", () => {
+    count.textContent = "1";
+    requestAnimationFrame(() => setTimeout(saveCart));
+  });
+</script>

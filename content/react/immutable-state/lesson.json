@@ -1,0 +1,48 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "memory": {
+      "kind": "tree",
+      "nodes": { "state": { "label": "React keeps", "has": ["array A"] }, "one": { "in": "state", "label": "list", "tag": "array A", "has": ["Task 1: open"] } }
+    },
+    "screen": { "kind": "screen", "beside": true }
+  },
+  "ideas": [
+    "React does not look into an array or an object. It only asks if it is the same one as before.",
+    "push changes the old array. React gets the same array back, and nothing renders.",
+    "Make a new array with the spread, map or filter, and give that one to React.",
+    "The same is true inside: to change a task, make a new object for this task."
+  ],
+  "uses": [
+    ["Where you see it", "Todo lists, carts, filters, forms with many fields: every state that is more than one number or text."],
+    ["Common mistake", "sort, reverse and splice change the old array as well. Use toSorted, toReversed and toSpliced, which give you a new one."],
+    ["How to do it", "Add with [...list, item]. Change one with map. Remove one with filter. For an object, { ...user, name } does it."]
+  ],
+  "interview": [
+    ["Why should you not change state directly?", "React compares the old and the new value with Object.is. When you change an array and give the same one back, they are equal, so React skips the render. The old value is lost too, which breaks things like undo and memo."],
+    ["How do you update a nested object in state?", "You copy every level on the way to the change. For example { ...user, address: { ...user.address, city } }. The parts that do not change can be used again, because nobody changes them."],
+    ["Is copying the whole array not slow?", "Spread only copies the references and not the objects, so it is fast for normal lists. And React can see with one comparison that something is new. It does not have to look through everything."]
+  ],
+  "intro": [
+    ["A list in the state", "The state is an array. React keeps it between two renders, and hands it to App each time.", { "line": [3, 6], "memory": { "on": ["one"] } }],
+    ["How does React see a change?", "It does not look at the tasks. It asks one question: is this the same array as before?", { "line": 6, "memory": { "on": ["state"], "notes": { "state": "the same or another?" } } }]
+  ],
+  "running": [
+    ["The page shows one task", "App renders, and map makes one line for each task in the list.", { "line": [20, 22], "print": "render 1", "memory": { "done": ["state", "one"] }, "screen": ["Task 1: open", ["[Push]", "[Add]", "[Finish]"]] }],
+    ["push puts a task into the array", "There are two tasks now. But it is still array A, the one that React keeps.", { "line": 9, "click": "Push", "memory": { "on": ["one"], "set": { "one": ["Task 1: open", "Task 2: open"] } } }],
+    ["setList gets array A", "The list really has two tasks, and there is no error. All looks fine in the code.", { "line": [10, 11], "print": "list has 2", "memory": { "on": ["one"], "send": [["one", "state", "array A"]] } }],
+    ["Nothing happens on the page", "React compares with Object.is, and A is A. So for React there is no change and no reason to render.", { "line": 10, "memory": { "bad": ["state"], "notes": { "state": "A is A: no render" } }, "ask": { "text": "React gets the list with two tasks. What happens on the page?", "options": ["Task 2 appears", "nothing happens"], "answer": "nothing happens" } }],
+    ["A click on Add", "[...list, task] does not change array A. It makes another array and puts all tasks into it.", { "line": [13, 14], "click": "Add", "memory": { "on": ["one"], "notes": { "one": "is copied" } } }],
+    ["Another array, so App renders 3 tasks", "B is not A, and this is all that React has to know. It calls App again.", { "line": [6, 7], "print": "render 3", "memory": { "add": { "two": { "in": "state", "label": "list", "tag": "array B", "has": ["Task 1: open", "Task 2: open", "Task 3: open"] } }, "set": { "state": ["array B"] }, "on": ["two"], "skip": ["one"], "send": [["two", "state", "array B"]], "notes": { "state": "B is not A: render" } }, "ask": { "text": "The page shows one task. How many does App render now?", "options": ["1", "2", "3"], "answer": "3" } }],
+    ["Task 2 was there all the time", "push had put it into array A, and the copy took it along. Until now, React had no reason to look.", { "line": [20, 22], "link": ["memory", "screen", "+ 2 tasks"], "memory": { "remove": ["one"], "done": ["state", "two"] }, "screen": ["Task 1: open", "Task 2: open", "Task 3: open", ["[Push]", "[Add]", "[Finish]"]] }],
+    ["Now one task should change", "A task is an object inside the array. The same rule is true for it: do not change the old one.", { "line": [15, 17], "click": "Finish", "memory": { "on": ["two"] } }],
+    ["A new array with a new task 1", "with(0, task) copies the array and puts a new object at place 0. Tasks 2 and 3 are the same objects as before.", { "line": [16, 17], "memory": { "add": { "one": { "in": "state", "label": "list", "tag": "array C", "has": ["Task 1: done", "Task 2: open", "Task 3: open"] } }, "on": ["one"], "skip": ["two"] }, "ask": { "text": "Task 1 should be done. What has to be new?", "options": ["only task 1", "array and task 1", "all tasks"], "answer": "array and task 1" } }],
+    ["C is not B, so App renders", "React compares only the two arrays. It did not search for the task that is different.", { "line": [6, 7], "print": "render 3", "memory": { "set": { "state": ["array C"] }, "on": ["state"], "skip": ["two"], "send": [["one", "state", "array C"]], "notes": { "state": "C is not B: render" } } }],
+    ["Task 1 is done", "You see the new status at once, because React got a new array.", { "line": [20, 22], "link": ["memory", "screen", "done"], "memory": { "remove": ["two"], "done": ["state", "one"] }, "screen": ["Task 1: done", "Task 2: open", "Task 3: open", ["[Push]", "[Add]", "[Finish]"]] }]
+  ],
+  "ending": [
+    ["Copy every level that you change", "Here it was the array and one task. All the rest can go into the new array as it is.", { "line": [16, 17], "memory": { "on": ["one"] } }],
+    ["Give React a new one, always", "Add with the spread, change with map, remove with filter. Each of them makes a new array.", { "line": [13, 14], "memory": { "done": ["state", "one"] } }]
+  ]
+}

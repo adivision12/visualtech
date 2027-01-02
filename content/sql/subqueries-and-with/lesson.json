@@ -1,0 +1,45 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "staff": { "kind": "table", "title": "staff", "columns": ["id", "name", "team", "salary"], "start": [["1", "Asha", "web", "60"], ["2", "Ben", "web", "40"], ["3", "Chen", "app", "90"], ["4", "Dana", "app", "70"]] },
+    "small": { "kind": "table", "title": "The small answer", "beside": true, "columns": ["average"] },
+    "result": { "kind": "table", "title": "Result", "columns": ["name", "salary"] }
+  },
+  "ideas": [
+    "A subquery is a query in brackets. Its answer is used by the query around it.",
+    "An answer with one row and one column works like a single value.",
+    "WITH gives an answer a name, and then you can use it like a table.",
+    "The name only lives inside this one query. Nothing is stored."
+  ],
+  "uses": [
+    ["Where you see it", "Reports in several steps: first a sum for each month, then a comparison of the months. Each step gets its own name in WITH."],
+    ["Common mistake", "A subquery after = must give one value. If it gives two rows, PostgreSQL and MySQL stop with an error, and SQLite takes the first row. For a list, use IN."],
+    ["Good to know", "WITH is not a trick to make a query faster. Its job is to make the query easy to read."]
+  ],
+  "interview": [
+    ["What is a correlated subquery?", "A subquery that uses a value of the row outside, for example the average of the team of this person. It has a new answer for each outer row, so it can be slow on a large table. Often a JOIN or a window function can do the same."],
+    ["Subquery or JOIN: when do you use which?", "A JOIN when you need columns of both tables. A subquery with IN or EXISTS when you only want to test something. The database often works them out in the same way, so read the plan before you choose one for speed."],
+    ["What does EXISTS do?", "It is true when the subquery finds at least one row. It does not matter which columns the subquery has. NOT EXISTS finds rows without a partner, and NULL is no problem for it."]
+  ],
+  "intro": [
+    ["Who earns more than the average?", "One row alone cannot answer this. First you need another answer: how high is the average?", { "line": [1, 2], "staff": { "rows": [["1", "Asha", "web", "*60"], ["2", "Ben", "web", "*40"], ["3", "Chen", "app", "*90"], ["4", "Dana", "app", "*70"]] } }],
+    ["A query can stand inside another query", "The part in brackets is a complete query. Its answer is used by the query around it.", { "line": 2, "staff": { "rows": [["1", "Asha", "web", "60"], ["2", "Ben", "web", "40"], ["3", "Chen", "app", "90"], ["4", "Dana", "app", "70"]] } }]
+  ],
+  "running": [
+    ["First the inside: the average is 65", "60 + 40 + 90 + 70 is 260, and 260 / 4 is 65. This is one row with one column, so it works like a number.", { "line": 2, "link": ["staff", "small", "avg"], "staff": { "rows": [["1", "Asha", "web", "*60"], ["2", "Ben", "web", "*40"], ["3", "Chen", "app", "*90"], ["4", "Dana", "app", "*70"]] }, "small": { "rows": [["*65"]] } }],
+    ["Now the outside can compare", "For the query around it, the brackets are the number 65. Each salary is tested against it.", { "line": 2, "link": ["small", "staff", "65"], "staff": { "rows": [["1", "Asha", "web", "!60"], ["2", "Ben", "web", "!40"], ["3", "Chen", "app", "+90"], ["4", "Dana", "app", "+70"]] }, "small": { "rows": [["65"]], "on": [0] } }],
+    ["Chen and Dana earn more than 65", "You never typed the number 65. When a salary changes, the next run works with the new average.", { "line": [1, 3], "query": 1, "staff": { "rows": [["1", "Asha", "web", "60"], ["2", "Ben", "web", "40"], ["3", "Chen", "app", "90"], ["4", "Dana", "app", "70"]], "done": [2, 3], "off": [0, 1] }, "result": { "rows": [["Chen", "90"], ["Dana", "70"]], "on": [0, 1] } }],
+    ["Now compare each person with the team", "One number is not enough for this. You need an average for each team, and the right one for each person.", { "line": [10, 13], "staff": { "rows": [["1", "Asha", "*web", "60"], ["2", "Ben", "*web", "40"], ["3", "Chen", "*app", "90"], ["4", "Dana", "*app", "70"]] }, "small": { "columns": ["team", "average"], "rows": [] }, "result": { "columns": ["name", "salary", "average"], "rows": [] } }],
+    ["WITH gives the small answer a name", "teams is a table that only lives inside this query. It has one row for each team, with its average.", { "line": [5, 9], "link": ["staff", "small", "avg"], "staff": { "rows": [["1", "Asha", "*web", "60"], ["2", "Ben", "*web", "40"], ["3", "Chen", "*app", "90"], ["4", "Dana", "*app", "70"]] }, "small": { "rows": [["web", "*50"], ["app", "*80"]] } }],
+    ["Then you use the name like a table", "JOIN puts the average of the team next to each person. teams works here like every other table.", { "line": [10, 12], "link": ["small", "result", "teams"], "staff": { "rows": [["1", "Asha", "web", "60"], ["2", "Ben", "web", "40"], ["3", "Chen", "app", "90"], ["4", "Dana", "app", "70"]] }, "small": { "rows": [["web", "50"], ["app", "80"]], "on": [0, 1] }, "result": { "rows": [["Asha", "60", "*50"], ["Ben", "40", "*50"], ["Chen", "90", "*80"], ["Dana", "70", "*80"]] } }],
+    ["No, Dana is out this time", "70 is below 80, the average of the team app. Asha is in with only 60, because the team web has 50.", { "line": 13, "staff": { "rows": [["1", "Asha", "web", "60"], ["2", "Ben", "web", "40"], ["3", "Chen", "app", "90"], ["4", "Dana", "app", "70"]] }, "result": { "rows": [["Asha", "+60", "50"], ["Ben", "!40", "50"], ["Chen", "+90", "80"], ["Dana", "!70", "80"]], "off": [1, 3] }, "ask": { "text": "Dana was in the first answer. Is Dana in this one too?", "options": ["yes", "no"], "answer": "no" } }],
+    ["Asha and Chen are above their team", "You can read it from top to bottom: first the averages, then the comparison. That is why people like WITH.", { "line": [5, 14], "query": 2, "staff": { "done": [0, 2], "off": [1, 3] }, "result": { "rows": [["Asha", "60", "50"], ["Chen", "90", "80"]], "done": [0, 1] } }],
+    ["Which team has the highest average?", "You need the averages two times: to find the highest one, and then to find the team that has it.", { "line": [20, 21], "staff": { "rows": [["1", "Asha", "web", "60"], ["2", "Ben", "web", "40"], ["3", "Chen", "app", "90"], ["4", "Dana", "app", "70"]] }, "small": { "rows": [["web", "*50"], ["app", "*80"]] }, "result": { "columns": ["team"], "rows": [] } }],
+    ["The answer is the team app", "The inside gives 80, and the outside keeps the team with this average. teams is written once and used twice.", { "line": [16, 21], "query": 3, "link": ["small", "result", "app"], "small": { "rows": [["web", "~50"], ["app", "+80"]], "off": [0] }, "result": { "rows": [["app"]], "on": [0] }, "ask": { "text": "max(average) is 80. What does the whole query give?", "options": ["80", "app", "Chen"], "answer": "app" } }]
+  ],
+  "ending": [
+    ["One value, or a small table", "For one value, a subquery in brackets is fine. For a table, or something you need twice, WITH is easier to read.", { "line": [5, 9], "small": { "rows": [["web", "50"], ["app", "80"]], "on": [0, 1] }, "result": { "columns": ["name", "salary", "average"], "rows": [["Asha", "60", "50"], ["Chen", "90", "80"]], "done": [0, 1] } }],
+    ["After the query, the small answer is gone", "teams is not a table of the database. If many queries need it, create a view: a query with a fixed name.", { "line": [5, 9], "small": { "rows": [["~web", "~50"], ["~app", "~80"]], "off": [0, 1] }, "staff": { "done": [0, 1, 2, 3] }, "result": { "rows": [["Asha", "60", "50"], ["Chen", "90", "80"]] } }]
+  ]
+}

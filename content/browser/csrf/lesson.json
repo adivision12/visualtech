@@ -1,0 +1,55 @@
+{
+  "files": ["bank.js", "evil.html", "bank-safe.js"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "own": { "label": "Bank page", "at": [0, 0] },
+        "evil": { "label": "Evil page", "at": [0, 1] },
+        "browser": { "label": "Browser", "at": [1, 0.5] },
+        "bank": { "label": "Bank server", "at": [2, 0.5] }
+      },
+      "links": [["own", "browser"], ["evil", "browser"], ["browser", "bank"]],
+      "start": { "bank": { "rows": ["100 €"] } }
+    },
+    "requests": { "kind": "table", "columns": ["", "Bank page", "Evil page"], "start": [["method", "", ""], ["cookie", "", ""], ["token", "", ""]] }
+  },
+  "ideas": [
+    "The browser adds the cookie of the bank, also when another website starts the request.",
+    "So a cookie proves who you are, but not that you wanted this.",
+    "SameSite=Lax keeps the cookie back when a form of another website sends a POST.",
+    "A secret token in your own form stops the rest, and a GET never changes data."
+  ],
+  "uses": [
+    ["Where you see it", "Django has CSRF tokens for its forms built in. Next.js compares the headers Origin and Host before it runs a Server Action."],
+    ["Common mistake", "An address like /delete?id=7 that deletes with a GET. A link on any website can start it, and Lax lets the cookie go along."],
+    ["One more check", "Browsers also say who started a request, in the headers Origin and Sec-Fetch-Site. A server can refuse every POST that says cross-site."]
+  ],
+  "interview": [
+    ["What is CSRF, and how do you stop it?", "Cross-site request forgery: another website makes the browser send a request to yours, and the browser adds the login cookie. Set the cookie with SameSite=Lax or Strict, put a secret token into forms, and never change data in a GET."],
+    ["Does CORS stop CSRF?", "No. CORS decides if a page may read an answer. A normal form can send a POST to any website without asking first, and for CSRF the request alone is enough. Only requests that need a preflight are stopped before they arrive."],
+    ["Why is an API with an Authorization header safe from CSRF?", "The browser never adds this header by itself. Your own code has to do it, and another website does not know the token. But the token has to be stored where scripts can use it, so XSS becomes more dangerous."]
+  ],
+  "intro": [
+    ["You are logged in at your bank", "The bank gave your browser the cookie sid. The browser adds it to every request to bank.com.", { "line": [7, 10], "web": { "send": [["bank", "browser", "Set-Cookie"]], "state": { "browser": { "rows": ["sid"] } } } }],
+    ["The bank trusts this cookie", "Anyone who sends the right sid is logged in. The bank asks for nothing else, and that is the problem.", { "line": [11, 13], "web": { "on": ["bank"] } }]
+  ],
+  "running": [
+    ["You pay 20 euros on the bank page", "The form sends a POST, and the browser adds sid. The bank pays, as it should.", { "line": [15, 17], "web": { "send": [["own", "browser", "pay 20"], ["browser", "bank", "POST + sid"]], "state": { "bank": { "rows": ["80 €"] } } }, "requests": { "rows": [["method", "POST", ""], ["cookie", "+sid", ""], ["token", "", ""]], "on": [0, 1] } }],
+    ["In another tab, you open Free cats", "It is a page of evil.example with one button. You cannot see that its form goes to your bank.", { "file": "evil.html", "line": [4, 7], "web": { "on": ["evil"] } }],
+    ["The browser adds sid, as always", "The request goes to bank.com, and sid belongs to bank.com. Who made the form does not matter here.", { "line": 6, "web": { "send": [["evil", "browser", "pay 50"], ["browser", "bank", "POST + sid"]] }, "requests": { "rows": [["method", "POST", "POST"], ["cookie", "+sid", "!sid"], ["token", "", ""]], "on": [1] }, "ask": { "text": "You click on Show the cats. Is your bank cookie sent?", "options": ["yes, it adds sid", "no, wrong website"], "answer": "yes, it adds sid" } }],
+    ["The bank pays 50 euros", "For the bank, both requests are the same. The cookie says it is you, but not that you wanted this.", { "file": "bank.js", "line": [14, 17], "web": { "state": { "bank": { "rows": ["30 €"] } }, "on": ["bank"] }, "requests": { "on": [0, 1] } }],
+    ["evil.example has never seen your cookie", "It does not need to. It cannot read the answer either. One request was enough, and this is called CSRF.", { "file": "evil.html", "line": [4, 7], "web": { "send": [["bank", "browser", "30 euros left"]], "notes": { "evil": "no answer" } } }],
+    ["Now the bank says: please log in", "With SameSite=Lax, the browser keeps sid back when another website sends a POST. So nobody is logged in.", { "file": "bank-safe.js", "line": [10, 11], "web": { "send": [["evil", "browser", "pay 50"], ["browser", "bank", "POST, no sid"], ["bank", "browser", "401", "bad"]] }, "requests": { "rows": [["method", "POST", "POST"], ["cookie", "+sid", "~none"], ["token", "", ""]], "on": [1] }, "ask": { "text": "sid now has SameSite=Lax. You click again. What does the bank say?", "options": ["paid", "please log in"], "answer": "please log in" } }],
+    ["Write it, even if it works without", "Firefox and Safari send a cookie that has no SameSite. Chrome holds it back, but not in the first two minutes.", { "line": 10, "web": { "on": ["browser"] }, "requests": { "on": [1] } }],
+    ["With a link, sid is sent again", "A link is a GET, and there Lax takes the cookie along. A bank that pays on a GET would lose the money.", { "line": 23, "web": { "send": [["evil", "browser", "a link"], ["browser", "bank", "GET + sid"]] }, "requests": { "rows": [["method", "POST", "GET"], ["cookie", "+sid", "!sid"], ["token", "", ""]], "on": [0, 1] }, "ask": { "text": "The cats page now uses a link to /pay?amount=50. Is sid sent?", "options": ["no, Lax stops it", "yes, sid is sent"], "answer": "yes, sid is sent" } }],
+    ["So a GET must not change anything", "Our bank answers 405, wrong method. GET is for looking. To change data, use POST, PUT or DELETE.", { "line": 23, "web": { "send": [["bank", "browser", "405", "bad"]] }, "requests": { "rows": [["method", "POST", "!GET"], ["cookie", "+sid", "sid"], ["token", "", ""]], "on": [0] } }],
+    ["The bank hides a token in its own form", "It is a long random value. Another website cannot read this page, so it cannot know the token.", { "line": [18, 20], "web": { "send": [["bank", "browser", "form + token"], ["browser", "own", "form + token"]], "notes": { "own": "token 7f3c" } }, "requests": { "rows": [["method", "POST", ""], ["cookie", "+sid", ""], ["token", "+7f3c", ""]], "on": [2] } }],
+    ["The token helps where SameSite does not", "For a cookie, blog.bank.com is the same site. If someone breaks in there, sid is sent, but the token is missing.", { "line": [25, 27], "web": { "send": [["evil", "browser", "pay 50"], ["browser", "bank", "POST + sid"], ["bank", "browser", "403", "bad"]], "notes": { "evil": "blog page" } }, "requests": { "rows": [["method", "POST", "POST"], ["cookie", "+sid", "sid"], ["token", "+7f3c", "!missing"]], "on": [2] } }],
+    ["Your own form works as before", "It has both, the cookie and the token. You do not notice any of this.", { "line": [28, 29], "web": { "send": [["own", "browser", "pay 20"], ["browser", "bank", "POST + token"]], "state": { "bank": { "rows": ["10 €"] } } }, "requests": { "done": [0, 1, 2] } }]
+  ],
+  "ending": [
+    ["Ask who sent the form, too", "The cookie says who you are. SameSite and the token say that the request began on your own page.", { "line": [10, 11], "web": { "on": ["own", "bank"] }, "requests": { "on": [1, 2] } }],
+    ["But code in your own page knows all", "With XSS, a stranger runs inside your page and can read the token. So close that hole as well.", { "web": { "on": ["own"] } }]
+  ]
+}

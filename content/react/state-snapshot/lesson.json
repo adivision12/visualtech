@@ -1,0 +1,44 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "renders": { "kind": "lists", "lists": { "first": "First render", "second": "Second render", "asked": "Asked for the next render" }, "rows": [["first", "second"], ["asked"]] },
+    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+  },
+  "ideas": [
+    "Every render gets its own value from useState. This value never changes.",
+    "setCount does not change the variable count. It asks for a new render with a new value.",
+    "All functions made in one render see the value of that render, even when they run much later.",
+    "So setCount(count + 1) three times asks for the same number three times."
+  ],
+  "uses": [
+    ["Where you meet it", "You set a value and send it to a server in the next line. The old value is sent."],
+    ["Common mistake", "Waiting for the new value with a timer. The function in the timer belongs to the old render, so it stays old."],
+    ["What to do", "Keep the new value in a variable: const next = count + 1. Then use next for setCount and for everything else."]
+  ],
+  "interview": [
+    ["Why does setCount(count + 1) three times add only 1?", "count has one fixed value in this render. When it is 0, all three lines say setCount(1). The next render then gets 1. With setCount((c) => c + 1) each call would go on from the result of the one before."],
+    ["Why does console.log after setCount show the old value?", "setCount does not change the variable. It asks React for another render. The line after it still runs in the old render, where count has its old value."],
+    ["What does \"state is a snapshot\" mean?", "Each render sees the state as it was when the render began. Its variables, its page and its handlers all belong to this moment. Later changes only show up in later renders."]
+  ],
+  "intro": [
+    ["Three times plus 1", "One click on this button calls setCount(count + 1) three times. Most people expect a 3.", { "line": [8, 10], "renders": { "asked": ["~x|+ 1", "~y|+ 1", "~z|+ 1"], "on": ["asked"] } }],
+    ["count is only a const", "useState gives a number to this call of App. Another call of App gets a const of its own.", { "line": 4, "renders": { "asked": [], "on": ["first", "second"] } }]
+  ],
+  "running": [
+    ["App renders with 0", "This is the first call of App, and its count is 0.", { "line": [4, 5], "print": "render 0", "renders": { "first": ["*count1|count is 0"], "on": ["first"] } }],
+    ["The button gets addThree", "The function is made in this call too, next to this count.", { "line": 18, "link": ["renders", "screen", "commit"], "renders": { "first": ["count1|count is 0", "*add1|addThree"] }, "screen": ["# Count: 0", "[Add three]"] }],
+    ["A click runs addThree", "Now its lines run one after the other, from top to bottom.", { "line": 7, "click": "Add three", "renders": { "first": ["count1|count is 0", "*add1|addThree"], "on": ["first"] } }],
+    ["The first line asks for 0 + 1", "React writes the 1 down and will use it for the next render.", { "line": 8, "renders": { "asked": ["*a|set to 1"], "on": ["asked"] } }],
+    ["The others ask for 1 again", "No new render has come, so count is still 0 here. Both lines say 0 + 1 once more.", { "line": [9, 10], "renders": { "asked": ["a|set to 1", "*b|set to 1", "*c|set to 1"], "on": ["asked"] }, "ask": { "text": "Line 9 says setCount(count + 1) again. What does it ask for?", "options": ["set to 1", "set to 2"], "answer": "set to 1" } }],
+    ["Here count is 0 as well", "You have set the state, but not this variable. It belongs to the first render.", { "line": 11, "print": "after set 0", "renders": { "first": ["*count1|count is 0", "add1|addThree"], "on": ["first"] } }],
+    ["A timer is waiting", "In one second it will call later, which prints count. This function is made here, while addThree runs.", { "line": [12, 13], "renders": { "first": ["count1|count is 0", "add1|addThree", "*timer|timer"], "on": ["first"] } }],
+    ["The second render gets a 1", "Three times set to 1 is still 1. App is called again, and this call has a new const.", { "line": [4, 5], "print": "render 1", "renders": { "asked": [], "second": ["*c|count is 1"], "on": ["second"] }, "ask": { "text": "React calls App again. Which count does it get?", "options": ["1", "3"], "answer": "1" } }],
+    ["The page shows 1", "There is also a new addThree. It was made in the second render, so it would ask for 1 + 1.", { "line": [17, 18], "link": ["renders", "screen", "1"], "renders": { "second": ["c|count is 1", "*add2|addThree"] }, "screen": ["# Count: 1", "[Add three]"] }],
+    ["One second later the timer sees 0", "Its function was made in the first render. So it reads the count of the first render, which never changes.", { "line": 12, "wait": 1000, "print": "later 0", "renders": { "first": ["*count1|count is 0", "add1|addThree", "*timer|timer"], "on": ["first"] }, "ask": { "text": "The page shows 1. What does the timer print now?", "options": ["later 0", "later 1"], "answer": "later 0" } }]
+  ],
+  "ending": [
+    ["Put the number in its place", "Read every count in this render as 0. Then setCount(0 + 1) three times is no surprise.", { "line": [8, 10], "renders": { "first": ["*count1|count is 0", "add1|addThree", "timer|timer"] } }],
+    ["A new value needs a new render", "You cannot change the count that you have. You can only ask for the next one.", { "line": 4, "renders": { "second": ["*c|count is 1", "add2|addThree"] } }]
+  ]
+}

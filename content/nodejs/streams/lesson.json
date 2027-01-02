@@ -1,0 +1,51 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "data": {
+      "kind": "lists",
+      "lists": { "file": "File", "memory": "Memory", "copy": "Copy" },
+      "rows": [["file", "memory", "copy"]],
+      "start": { "file": ["a|64 kB", "b|64 kB", "c|64 kB", "d|42 kB"] }
+    },
+    "most": { "kind": "table", "title": "Pieces in memory, at most", "columns": ["way", "this file", "1 GB"] }
+  },
+  "ideas": [
+    "readFile puts the whole file into memory. A stream brings one piece after the other.",
+    "With a stream, the memory you need stays small, however big the file is.",
+    "A Readable gives pieces, a Writable takes them, and a Transform changes them on the way.",
+    "pipeline connects streams, waits for the end, and closes all of them when one fails."
+  ],
+  "uses": [
+    ["Where you see it", "A request and a response are streams. So you can send a video to a browser without loading it into memory first."],
+    ["Common mistake", "Connecting streams with pipe() and no error handling. When the reader fails, the writer stays open. pipeline closes it."],
+    ["When not to", "For a small file, such as the settings of your app, readFile is simpler, and nothing is wrong with it."]
+  ],
+  "interview": [
+    ["What is a stream, and why would you use one?", "A stream gives you data in pieces, so you can start before all of it is there. You use it when the data is big or comes slowly. The memory stays small, and the first byte can go out early."],
+    ["Which kinds of streams are there?", "Readable streams give data, such as a file that you read. Writable streams take it, such as a response. A Duplex does both, such as a network socket. A Transform is a Duplex that changes the data on its way, such as gzip."],
+    ["Why pipeline and not pipe?", "pipe does not pass errors on. When one stream fails, the others stay open and leak memory. pipeline closes all of them and gives you one place for the error. With node:stream/promises you can await it."]
+  ],
+  "intro": [
+    ["Some files are bigger than your memory", "A video or a log file can have many gigabytes. Your program may have room for only a part of it.", { "data": { "on": ["file", "memory"] } }],
+    ["Everything passes through memory", "To copy a file, your program reads it into memory and writes it out again. But how much at a time?", { "data": { "on": ["memory"] } }]
+  ],
+  "running": [
+    ["We make a file to work with", "It has 240000 bytes. In the picture it lies there in four pieces, and you will soon see why.", { "line": [4, 5], "data": { "on": ["file"] } }],
+    ["readFile takes the whole file", "All of it has to fit into memory. Until the last byte is there, your code has to wait.", { "line": [7, 8], "print": "readFile: 240000", "data": { "file": [], "memory": ["*a|64 kB", "*b|64 kB", "*c|64 kB", "*d|42 kB"], "on": ["memory"] } }],
+    ["A big file would be a problem", "A file of 1 GB needs 1 GB of memory. And when ten people ask for one, it is ten times as much.", { "line": 7, "data": { "memory": ["!a|64 kB", "!b|64 kB", "!c|64 kB", "!d|42 kB"] }, "most": { "rows": [["readFile", "4", "!16384"]], "on": [0] } }],
+    ["A stream waits until you ask", "createReadStream does not load the file. It only gives you an object that can bring the pieces.", { "line": 10, "data": { "memory": [], "file": ["e|64 kB", "f|64 kB", "g|64 kB", "h|42 kB"], "on": ["file"] } }],
+    ["The first piece has 65536 bytes", "This is 64 kB, the size that Node takes from a file at once. You can work with it right away.", { "line": [11, 12], "print": "piece: 65536", "data": { "file": ["f|64 kB", "g|64 kB", "h|42 kB"], "memory": ["*e|64 kB"] }, "ask": { "text": "The loop runs for the first time. How much does it get?", "options": ["1 byte", "65536 bytes", "240000 bytes"], "answer": "65536 bytes" } }],
+    ["The next piece takes its place", "Your code is done with the first one, so its memory can be used again.", { "line": [11, 12], "print": "piece: 65536", "data": { "file": ["g|64 kB", "h|42 kB"], "memory": ["*f|64 kB"] } }],
+    ["The last piece is smaller", "The loop runs two more times, until the file is at its end. The last piece is what was left over.", { "line": [11, 12], "print": ["piece: 65536", "piece: 43392"], "data": { "file": [], "memory": ["*h|42 kB"] } }],
+    ["pipeline connects two streams", "One reads from a file, and one writes to a file. Your code does not touch the pieces any more.", { "line": [15, 19], "data": { "memory": [], "file": ["i|64 kB", "j|64 kB", "k|64 kB", "l|42 kB"], "on": ["file", "copy"] } }],
+    ["Each piece walks through memory", "While the first piece is written to the copy, the next one is already read.", { "line": [17, 18], "data": { "file": ["k|64 kB", "l|42 kB"], "memory": ["*j|64 kB"], "copy": ["+i|64 kB"] } }],
+    ["The copy is complete", "pipeline waited for the last byte. Two pieces at once was the most, one to read and one to write.", { "line": [20, 21], "print": "copied", "data": { "file": [], "memory": [], "copy": ["+i|64 kB", "+j|64 kB", "+k|64 kB", "+l|42 kB"], "on": ["copy"] }, "most": { "rows": [["readFile", "4", "!16384"], ["pipeline", "2", "+2"]], "on": [1] }, "ask": { "text": "How many pieces were in memory at once, at most?", "options": ["two", "four", "all of them"], "answer": "two" } }],
+    ["This time the file is missing", "The reader cannot open it. But the writer may already have made an empty new.log.", { "line": 24, "data": { "file": ["!no file"], "copy": ["~empty"], "on": ["file"] } }],
+    ["pipeline stops and throws the error", "It closes the other stream too, so nothing stays open. One try is enough for both of them.", { "line": [25, 26], "print": "ENOENT", "data": { "file": ["!no file"], "copy": ["!closed"] } }]
+  ],
+  "ending": [
+    ["You can put a step in between", "pipeline(reader, createGzip(), writer) makes the file smaller on its way. Gzip gets piece after piece too.", { "line": [16, 19], "data": { "file": ["m|64 kB", "n|64 kB"], "memory": ["*o|gzip"], "copy": ["+p|small"], "on": ["memory"] } }],
+    ["Small pieces, small memory", "Use a stream when the data is big, or when you do not know how big it will be.", { "line": 11, "data": { "file": ["n|64 kB"], "memory": ["*m|64 kB"], "copy": ["+p|small"] }, "most": { "on": [1] } }]
+  ]
+}

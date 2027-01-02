@@ -1,0 +1,44 @@
+{
+  "files": ["page.tsx", "like-button.tsx", "heart.tsx", "fold.tsx"],
+  "panels": {
+    "tree": { "kind": "tree", "title": "Where the code goes", "nodes": { "Page": { "tag": "server" } } },
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com/shoes", "beside": true }
+  },
+  "ideas": [
+    "A file that starts with \"use client\" is also sent to the browser. There it can have state and react to clicks.",
+    "Everything that such a file imports is sent to the browser too.",
+    "Props go over the border as data. Numbers, texts and lists can cross, normal functions cannot.",
+    "A Server Component can stand inside a Client Component when you pass it as children."
+  ],
+  "uses": [
+    ["Where you see it", "A like button, a search field, a menu that opens, a map: every part that reacts."],
+    ["Common mistake", "Writing \"use client\" at the top of the page. Then the page and all it imports are sent to the browser."],
+    ["Only at the border", "You need \"use client\" once, in the file where the client part starts. The files that it imports do not need it."]
+  ],
+  "interview": [
+    ["What does \"use client\" do?", "It marks a border between server and browser. This file and everything it imports are added to the JavaScript for the browser. The component can then use state, effects and events."],
+    ["Does a Client Component run only in the browser?", "No. On the first visit, the server also renders it to HTML, so the page is not empty. Then it runs in the browser again and becomes interactive."],
+    ["Can a Client Component contain a Server Component?", "Yes, when it gets it as children or another prop. The server renders it and passes on the result. If the client file imports the component, it becomes part of the browser code."]
+  ],
+  "intro": [
+    ["A Server Component cannot react", "Its code never reaches the browser. So who should count when somebody clicks on the heart?", { "line": [5, 15], "tree": { "on": ["Page"] }, "screen": ["# Red shoes", "[♥ 12]", "[Reviews]"] }],
+    ["Some code has to go to the browser", "\"use client\" at the top of a file says: send it there as well. We call it a Client Component.", { "file": "like-button.tsx", "line": 2, "tree": { "on": ["Page"] } }]
+  ],
+  "running": [
+    ["useState does not work in page.tsx", "State lives in the browser, and this file stays on the server. So next build stops with an error.", { "file": "page.tsx", "line": [5, 8], "tree": { "bad": ["Page"], "notes": { "Page": "no useState here" } }, "screen": [] }],
+    ["The button gets its own file", "Only this small part has to react. The page around it can stay on the server.", { "file": "like-button.tsx", "line": [9, 15], "tree": { "add": { "LikeButton": { "in": "Page", "tag": "client" } }, "on": ["LikeButton"] } }],
+    ["Heart goes to the browser too", "LikeButton imports it and needs its code there. So one \"use client\" covers everything below it.", { "file": "heart.tsx", "line": [2, 4], "tree": { "add": { "Heart": { "in": "LikeButton", "tag": "client" } }, "on": ["Heart"] }, "ask": { "text": "heart.tsx has no \"use client\". Where does its code go?", "options": ["it stays on the server", "to the browser too"], "answer": "to the browser too" } }],
+    ["The number crosses the border", "The page gives 12 to the button. Next.js writes the number down and sends it with the page.", { "file": "page.tsx", "line": 9, "tree": { "on": ["LikeButton"], "send": [["Page", "LikeButton", "likes = 12"]], "set": { "LikeButton": ["count: 12"] } } }],
+    ["A function cannot cross", "Data can be written down and sent: numbers, texts, lists, dates. A function is code, so you get an error.", { "line": 9, "tree": { "bad": ["Page"], "send": [["Page", "LikeButton", "onLike()"]], "notes": { "Page": "cannot be sent" } }, "ask": { "text": "Can page.tsx also pass a function of its own, such as onLike?", "options": ["yes", "no, only data"], "answer": "no, only data" } }],
+    ["The server draws the button first", "The name is not exact: a Client Component runs on the server too. So its first HTML is there at once.", { "file": "like-button.tsx", "line": [11, 15], "link": ["tree", "screen", "HTML"], "tree": { "done": ["Page", "LikeButton", "Heart"] }, "screen": ["# Red shoes", "[♥ 12]"] }],
+    ["You click on the heart", "Now the code is where the click is. The count goes up, and no request is sent to the server.", { "line": 12, "click": "♥ 12", "tree": { "on": ["LikeButton"], "set": { "LikeButton": ["count: 13"] } }, "screen": ["# Red shoes", "[♥ 13]"] }],
+    ["Fold needs the browser as well", "It opens and closes, so it has state. But the reviews inside are only text from the server.", { "file": "fold.tsx", "line": [8, 9], "tree": { "add": { "Fold": { "in": "Page", "tag": "client" } }, "on": ["Fold"] }, "screen": ["# Red shoes", "[♥ 13]", "[Reviews]"] }],
+    ["Do not import Reviews in fold.tsx", "Then it would be below the border, like Heart. All its code would be sent to the browser.", { "line": 4, "tree": { "add": { "Reviews": { "in": "Fold", "tag": "client" } }, "bad": ["Reviews"] } }],
+    ["Pass it as children", "page.tsx puts Reviews between the tags. So it runs on the server, and Fold gets only the finished result.", { "file": "page.tsx", "line": [10, 12], "tree": { "add": { "Reviews": { "in": "Fold", "tag": "server" } }, "done": ["Reviews"], "on": ["Page"] }, "ask": { "text": "Now page.tsx writes Reviews inside Fold. Where does Reviews run?", "options": ["on the server", "in the browser"], "answer": "on the server" } }],
+    ["You open the reviews", "The text was sent with the page already. Fold only decides whether you see it.", { "file": "fold.tsx", "line": 15, "click": "Reviews", "link": ["tree", "screen", "open"], "tree": { "set": { "Fold": ["isOpen: true"] }, "on": ["Fold"], "done": ["Reviews"] }, "screen": ["# Red shoes", "[♥ 13]", "[Reviews]", "Great shoes, says Asha"] }]
+  ],
+  "ending": [
+    ["\"use client\" draws a border", "Imports below it go to the browser. Data crosses in props, and finished parts cross as children.", { "file": "like-button.tsx", "line": 2, "tree": { "on": ["LikeButton", "Heart", "Fold"], "done": ["Page", "Reviews"] } }],
+    ["Keep the client part small", "Put the border around the button, not around the page. Then people have less JavaScript to load.", { "file": "page.tsx", "line": [9, 12], "tree": { "on": ["LikeButton"], "done": ["Page"] } }]
+  ]
+}

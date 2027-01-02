@@ -158,3 +158,35 @@ entry when a choice would be hard to guess from the code. Copy this format:
 - **Decision:** white pages, navy text, cobalt for actions. No colour for each subject, and no character with a face.
 - **Why:** three bright colours looked like a game. Professional platforms use one colour, so the lesson gets the attention.
 - **Cost:** subjects are told apart by name and icon only.
+
+## 2027-01-01: React, Next.js and Node.js are "code tours"
+
+- **Decision:** a lesson is a real program plus steps that we write by hand. Each step changes pictures that stand beside
+  each other: a component tree, a small browser, lists, a time line, files, tables, or servers with messages.
+  See [the guide for writers](../content/TOURS.md).
+- **Why not record the steps, like in DSA:** a run of React has hundreds of moments, and only a few explain the idea.
+- **How it stays true:** tests run each React program with the real React in a small fake page, click where the lesson clicks,
+  and compare every screen and every console line. Node.js programs run in Node.js. Next.js cannot run in a unit test,
+  so its claims were checked in a real app.
+- **Express:** it is not a dependency of this site. Tests use a small stand-in with the same rules (`features/tour/real/express`).
+- **Cost:** a wrong sentence in a step is not found by a test. Somebody has to read it.
+
+## 2027-01-01: Roadmaps for a job are paths
+
+- **Decision:** "Frontend developer", "Backend developer" and "Full stack developer" are paths in `lib/paths.ts`, and
+  `/roadmap` draws their parts as one line. A path can only name lessons that exist, so a roadmap never shows an empty place.
+- **Cost:** HTML and CSS are missing on the frontend roadmap. The page says so and names MDN.
+
+## 2027-01-01: TypeScript, SQL and the browser are subjects too
+
+- **Decision:** three more subjects with the same engine, because a roadmap for a job is not complete without them.
+- **How it stays true:** the real TypeScript compiler checks each TypeScript lesson, with every error message and every
+  type that a step names. Each SQL lesson runs on SQLite, which is a part of Node.js. What the browser does was
+  observed in real browsers, because a unit test cannot see it.
+
+## 2027-01-01: Interview questions are collected from the lessons
+
+- **Decision:** `/react/interview` and the same page for the other technologies. The questions stay in the lessons, and
+  `lib/interview.ts` only collects them. The practice mode asks them in a new order each time.
+- **Why:** one place for each answer, and every answer can link to the lesson that shows it.
+- **Without it:** DSA, JavaScript and system design have no questions in this form yet.

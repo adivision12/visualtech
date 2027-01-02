@@ -1,0 +1,49 @@
+{
+  "files": ["app.jsx", "boundary.jsx"],
+  "run": "react",
+  "panels": {
+    "tree": {
+      "kind": "tree",
+      "nodes": { "App": {}, "Cart": { "in": "App" }, "Boundary": { "in": "App" }, "Reviews": { "in": "Boundary" } }
+    },
+    "screen": { "kind": "screen", "beside": true }
+  },
+  "ideas": [
+    "When a component throws an error while it renders, and nobody catches it, React removes the whole app.",
+    "An error boundary catches errors of everything inside it, and shows something else in this place.",
+    "The rest of the page stays as it is and keeps its state.",
+    "A boundary does not catch errors in event handlers. Use try and catch there."
+  ],
+  "uses": [
+    ["Where to put one", "Around each part that can live alone: the reviews, a chart, a chat. And one around the whole app, so that the page is never empty."],
+    ["Common mistake", "Waiting for the boundary to catch a failed request in a click or a timer. It only sees errors that happen while React renders."],
+    ["Next.js has it built in", "A file error.tsx in a folder is the error boundary for this part of the app."]
+  ],
+  "interview": [
+    ["What is an error boundary?", "A component that catches errors from the components inside it while they render, and shows a fallback. It needs getDerivedStateFromError, and often componentDidCatch to report the error."],
+    ["Which errors does it not catch?", "Errors in event handlers, in timers and other async code, and in the boundary itself. One exception: errors in a function that you give to startTransition from useTransition do reach the boundary."],
+    ["Can you write one as a function component?", "Not yet. There is no hook for it, so it has to be a class. Most teams write one class for the whole app, or use the package react-error-boundary."]
+  ],
+  "intro": [
+    ["One small part has a problem", "Reviews reads list.length. If list is null one day, this line throws an error while React renders.", { "line": 28, "tree": { "bad": ["Reviews"], "skip": ["Boundary"], "notes": { "Reviews": "throws", "Boundary": "not there yet" } } }],
+    ["React removes the whole app", "The cart was fine, but it is gone too. React shows nothing rather than a page that is half broken.", { "line": [4, 11], "tree": { "remove": ["App"] } }],
+    ["A boundary stands in between", "You put it around the part that may break. It works like try and catch, but for components.", { "line": 8, "tree": { "add": { "App": {}, "Cart": { "in": "App" }, "Boundary": { "in": "App" }, "Reviews": { "in": "Boundary" } }, "on": ["Boundary"] } }]
+  ],
+  "running": [
+    ["Everything works", "As long as nothing breaks, the boundary only returns what is inside it. It adds nothing to the page.", { "line": [6, 9], "link": ["tree", "screen", "commit"], "tree": { "done": ["App", "Cart", "Boundary", "Reviews"], "set": { "Cart": ["count: 0"], "Reviews": ["list: 1"] } }, "screen": [["In cart: 0", "[Add]", "[Pay]"], "[Reviews: 1]"] }],
+    ["You put something in the cart", "The cart has its own state. Remember this 1, we need it in a moment.", { "line": 19, "click": "Add", "tree": { "on": ["Cart"], "set": { "Cart": ["count: 1"] } }, "screen": [["In cart: 1", "[Add]", "[Pay]"], "[Reviews: 1]"] }],
+    ["The reviews get a bad answer", "You click to load more, but null comes back. The click itself goes well. It only sets the state.", { "line": 27, "click": "Reviews: 1", "tree": { "on": ["Reviews"], "set": { "Reviews": ["list: null"] } } }],
+    ["Reviews throws while it renders", "null has no length. React stops this render and looks for the nearest boundary above.", { "line": 28, "tree": { "bad": ["Reviews"], "send": [["Reviews", "Boundary", "TypeError"]] } }],
+    ["Boundary takes the error into its state", "React gives the error to getDerivedStateFromError. What it returns is the new state, so Boundary renders again.", { "file": "boundary.jsx", "line": [6, 8], "tree": { "on": ["Boundary"], "bad": ["Reviews"], "notes": { "Boundary": "has an error" } } }],
+    ["Only the reviews are gone", "Boundary returns its message in place of the children. The cart was never touched, and it still has its 1.", { "line": [15, 22], "link": ["tree", "screen", "message"], "tree": { "remove": ["Reviews"], "on": ["Boundary"], "done": ["App", "Cart"] }, "screen": [["In cart: 1", "[Add]", "[Pay]"], "! This part is broken", "[Try again]"], "ask": { "text": "Reviews is broken, and a boundary is around it. What is gone?", "options": ["the whole page", "only the reviews", "nothing"], "answer": "only the reviews" } }],
+    ["The boundary reports the error", "componentDidCatch is the place to send it to your logs. Without this, you would never hear about it.", { "line": [10, 12], "print": "reported TypeError", "tree": { "on": ["Boundary"] } }],
+    ["The cart still works", "The person can go on and buy something, although one part of the page is broken.", { "file": "app.jsx", "line": 19, "click": "Add", "tree": { "on": ["Cart"], "set": { "Cart": ["count: 2"] } }, "screen": [["In cart: 2", "[Add]", "[Pay]"], "! This part is broken", "[Try again]"] }],
+    ["Try again makes new reviews", "The button sets error back to null. So Boundary returns its children again, and Reviews starts with fresh state.", { "file": "boundary.jsx", "line": 16, "click": "Try again", "link": ["tree", "screen", "Reviews"], "tree": { "add": { "Reviews": { "in": "Boundary", "has": ["list: 1"] } }, "done": ["Boundary", "Reviews"] }, "screen": [["In cart: 2", "[Add]", "[Pay]"], "[Reviews: 1]"] }],
+    ["An error in a click changes nothing", "It happens after the render, so React still has a good page. No boundary sees the error, and the person gets no message.", { "file": "app.jsx", "line": 15, "click": "Pay", "print": "!Error: No card", "tree": { "bad": ["Cart"], "notes": { "Cart": "throws" } }, "ask": { "text": "The click function of Pay throws an error. What does the page do?", "options": ["It changes nothing", "It shows a message"], "answer": "It changes nothing" } }]
+  ],
+  "ending": [
+    ["In a click, you catch it yourself", "Put try and catch into the function, keep the error in state, and show it. Nobody does this for you.", { "line": 15, "tree": { "on": ["Cart"], "notes": { "Cart": "try and catch" } } }],
+    ["The one class you still need", "There is no hook for this job. Write this file once and use it everywhere, or take react-error-boundary from npm.", { "file": "boundary.jsx", "line": [3, 24], "tree": { "on": ["Boundary"] } }],
+    ["Think in parts that can live alone", "If one part breaks, what should stay? Put the boundary there. A boundary around every button is too much.", { "file": "app.jsx", "line": [6, 9], "tree": { "done": ["Cart", "Boundary", "Reviews"] } }]
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "who": {
+      "kind": "flow",
+      "title": "Who does the work",
+      "parts": {
+        "v8": { "label": "V8 engine", "at": [0, 0] },
+        "libuv": { "label": "libuv", "at": [1, 0] },
+        "system": { "label": "System", "at": [2, 0] }
+      },
+      "links": [["v8", "libuv"], ["libuv", "system"]],
+      "start": { "v8": { "rows": [] }, "libuv": { "rows": [] } }
+    },
+    "names": { "kind": "table", "columns": ["name", "Browser", "Node"], "start": [["window", "", ""], ["process", "", ""], ["setTimeout", "", ""], ["node:fs", "", ""]], "beside": true }
+  },
+  "ideas": [
+    "Node.js is a program that runs JavaScript without a browser.",
+    "V8 is the engine. It runs your code, one line after the other.",
+    "libuv is the helper. It waits for timers, files and the network, so your code does not have to.",
+    "There is no window and no document. There is process, and there are modules for files and servers."
+  ],
+  "uses": [
+    ["Where you see it", "Web servers, npm, and tools such as ESLint and Vite. All of them are JavaScript that runs in Node."],
+    ["Common mistake", "Using document in code that also runs on a server. Node says: ReferenceError: document is not defined."],
+    ["The same in both", "console, fetch, URL, setTimeout and the language itself. So a lot of code works in both places."]
+  ],
+  "interview": [
+    ["What is Node.js?", "A program that runs JavaScript outside of the browser. It takes the V8 engine from Chrome, and adds libuv for waiting and modules for files, the network and processes. It is not a language and not a framework."],
+    ["What does libuv do?", "It gives Node the event loop. It waits for timers, files and the network, and tells Node when something is ready. Then your callback runs in V8."],
+    ["JavaScript in Node has one thread. How can it serve many people?", "Most of the time a server waits for a file or a database. That waiting does not happen in your JavaScript, so the one thread is free for the next person."]
+  ],
+  "intro": [
+    ["JavaScript needs a program that runs it", "A .js file is only text. A browser can run it. Node.js can run it too, without any web page.", { "who": { "on": ["v8"] } }],
+    ["Node puts three parts together", "V8 runs your code. libuv looks after everything that takes time. The system has the disk and the clock.", { "who": { "on": ["v8", "libuv", "system"] } }]
+  ],
+  "running": [
+    ["You type: node main.js", "Node gives the file to V8. This is the same engine that runs JavaScript in Chrome.", { "line": 1, "who": { "on": ["v8"], "state": { "v8": { "rows": ["main.js"] } } } }],
+    ["window is undefined", "A window belongs to a web page. There is no page here, so Node does not have this name.", { "line": 3, "print": "window: undefined", "who": { "on": ["v8"] }, "names": { "rows": [["window", "+yes", "no"], ["process", "", ""], ["setTimeout", "", ""], ["node:fs", "", ""]], "on": [0] }, "ask": { "text": "In a browser, typeof window is \"object\". And in Node?", "options": ["object", "undefined", "an error"], "answer": "undefined" } }],
+    ["But there is a process", "It tells you about the running program. Node adds this, because a server needs other tools than a page.", { "line": 4, "print": "process: object", "who": { "on": ["v8"] }, "names": { "rows": [["window", "+yes", "no"], ["process", "no", "+yes"], ["setTimeout", "", ""], ["node:fs", "", ""]], "on": [1] } }],
+    ["The timer goes to libuv", "V8 cannot wait. It only hands over the function and the time, and goes on with the next line.", { "line": [6, 8], "who": { "send": [["v8", "libuv", "1000 ms"]], "state": { "libuv": { "rows": ["timer"] } } }, "names": { "rows": [["window", "+yes", "no"], ["process", "no", "+yes"], ["setTimeout", "+yes", "+yes"], ["node:fs", "", ""]], "on": [2] } }],
+    ["The file goes to libuv as well", "A disk is slow. So libuv asks the system for the text, and again V8 does not wait.", { "line": 10, "who": { "send": [["v8", "libuv", "menu.txt"], ["libuv", "system", "read"]], "state": { "libuv": { "rows": ["timer", "file"] } } }, "names": { "rows": [["window", "+yes", "no"], ["process", "no", "+yes"], ["setTimeout", "+yes", "+yes"], ["node:fs", "no", "+yes"]], "on": [3] } }],
+    ["The last line comes before both", "V8 has handed over the timer and the file. Nothing stops it from running to the end.", { "line": 15, "print": "last line", "who": { "on": ["v8"] }, "ask": { "text": "A timer and a file are on their way. What is printed next?", "options": ["the menu", "last line", "timer is over"], "answer": "last line" } }],
+    ["Your code is done, but Node stays", "V8 has nothing to run. But libuv still has two open jobs, so the program does not end.", { "who": { "on": ["libuv"], "off": ["v8"], "state": { "v8": { "rows": [] } }, "notes": { "libuv": "2 open jobs" } } }],
+    ["The system has read the file", "libuv gets the text, and now it is time for the function that you gave to readFile.", { "line": 10, "who": { "send": [["system", "libuv", "text"], ["libuv", "v8", "callback"]], "state": { "libuv": { "rows": ["timer"] }, "v8": { "rows": ["callback"] } } } }],
+    ["V8 runs your callback", "A callback is a function that somebody else calls later. Here it gets the text of the file.", { "line": [11, 12], "print": "menu: tea", "who": { "on": ["v8"] } }],
+    ["One second later, the timer", "The same way again: libuv sees that the time is over, and V8 runs your function.", { "line": 7, "print": "timer is over", "who": { "send": [["libuv", "v8", "callback"]], "state": { "libuv": { "rows": [] } } } }],
+    ["No open jobs, so the program ends", "No timer, no file, no code. Nobody has to stop Node. It ends by itself.", { "who": { "off": ["v8", "libuv", "system"], "state": { "v8": { "rows": [] } } }, "ask": { "text": "All functions have run. What does Node do now?", "options": ["it ends by itself", "it waits for more"], "answer": "it ends by itself" } }]
+  ],
+  "ending": [
+    ["V8 runs, libuv waits", "This is the whole idea of Node. Your code starts something slow, and goes on with other work.", { "line": [6, 13], "who": { "send": [["v8", "libuv", "please wait"], ["libuv", "v8", "it is ready"]] } }],
+    ["The same language, other tools", "You already know JavaScript. In Node you only learn new names, such as process and node:fs.", { "line": [1, 4], "names": { "on": [1, 3] } }]
+  ]
+}

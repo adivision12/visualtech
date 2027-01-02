@@ -7,10 +7,14 @@ import { LanguageSwitch, useProgram } from "./programs";
 
 export type Variables = Record<string, number | string | null>;
 
+// All files of the lesson, and the one that is shown. `room` is the length of the longest one.
+export type Files = { names: string[]; current: number; room?: number };
+
 type CodePanelProps = {
   lines: string[]; // in JavaScript
   section?: Section; // when only one method of the program is shown
-  activeLine?: number;
+  activeLine?: number | [first: number, last: number];
+  files?: Files; // when the code has a file name
   variables?: Variables;
   allVariables?: Variables[]; // of every step, to keep room for the most
   output?: Output;
@@ -27,15 +31,27 @@ const keywords: Record<Language, string> = {
   cpp: "return if else for while new delete break continue class struct public private this nullptr true false int long bool char void const auto",
 };
 
+// What a file of a code tour has besides plain JavaScript. A tag counts as a called function.
+const moduleWords = "async await import export default from of as type interface extends try catch finally yield undefined keyof infer readonly satisfies";
+const queryWords =
+  "SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE INDEX ON JOIN LEFT INNER GROUP BY ORDER HAVING LIMIT AS AND OR NOT NULL IN PRIMARY KEY REFERENCES UNIQUE BEGIN COMMIT ROLLBACK DESC ASC COUNT SUM AVG MAX MIN INTEGER TEXT REAL EXPLAIN QUERY PLAN WITH OVER PARTITION CASE WHEN THEN ELSE END UNION OFFSET IS EXISTS DISTINCT FOREIGN PRAGMA";
+
 // A comment, a text, a keyword, a number or the name of a called function.
-const tokensOf = (language: Language) =>
-  new RegExp(
-    String.raw`(${language === "python" ? "#" : "//"}.*)|("[^"]*"|'[^']*'|` +
+function tokensOf(language: Language, file?: string) {
+  const isQuery = file?.endsWith(".sql");
+  if (file?.endsWith(".html")) return /(<!--.*?-->)|("[^"]*")|(<!doctype)|\b(\d+)\b(?![^<]*>)|(?<![<\w])([a-z-]+)(?==")|((?<=<\/?)[a-z][\w-]*)/gi;
+  if (file?.endsWith(".css")) return /(\/\*.*?\*\/)|("[^"]*")|(@[a-z-]+)|(?<![\w#-])(\d+(?:\.\d+)?(?:px|rem|ms|s|%)?)|([a-z-]+)(?=:\s)|(^[.#]?[a-z][\w-]*(?= ?[{,]))/gi;
+  const words = isQuery ? queryWords : file ? `${keywords.javascript} ${moduleWords}` : keywords[language];
+  const comment = isQuery ? "--" : language === "python" || file?.endsWith(".sh") || file?.startsWith(".env") ? "#" : file ? String.raw`(?<!:)//` : "//";
+  return new RegExp(
+    String.raw`(${comment}.*)|("[^"]*"|'[^']*'|` +
       "`[^`]*`" +
-      String.raw`)|\b(${keywords[language].replaceAll(" ", "|")})\b|\b(\d+)\b|([A-Za-z_$][\w$]*)(?=\()`,
+      String.raw`)|\b(${words.replaceAll(" ", "|")})\b|\b(\d+)\b|([A-Za-z_$][\w$]*)(?=\()` +
+      (file ? String.raw`|((?<=<\/?)[A-Za-z][\w.]*)` : ""),
     "g",
   );
-const colours = ["text-stage-muted", "text-done", "text-pointer", "text-active", "text-[#f2c4b4]"];
+}
+const colours = ["text-stage-muted", "text-done", "text-pointer", "text-active", "text-[#f2c4b4]", "text-active"];
 
 function highlight(line: string, tokens: RegExp) {
   const parts = [];
@@ -53,11 +69,12 @@ function highlight(line: string, tokens: RegExp) {
   return [...parts, line.slice(end)];
 }
 
-export function CodePanel({ lines: javascript, section, activeLine, variables = {}, allVariables = [variables], output, shownOutput }: CodePanelProps) {
+export function CodePanel({ lines: javascript, section, activeLine: activeLines, files, variables = {}, allVariables = [variables], output, shownOutput }: CodePanelProps) {
   const { language, program, hasChoice } = useProgram(section);
+  const [activeLine, lastLine] = [activeLines ?? []].flat();
   const lines = program?.lines ?? javascript;
-  const active = activeLine ? (program ? program.marks[activeLine] : [activeLine, activeLine]) : undefined;
-  const tokens = tokensOf(language);
+  const active = activeLine ? (program ? program.marks[activeLine] : [activeLine, lastLine ?? activeLine]) : undefined;
+  const tokens = tokensOf(language, files?.names[files.current]);
   const note = languages.find(({ id }) => id === language);
   const rename = (name: string) => (program ? nameIn(language, program, name) : name);
   const size = (some: Variables) => Object.entries(some).join("").length;
@@ -65,9 +82,10 @@ export function CodePanel({ lines: javascript, section, activeLine, variables = 
   return (
     <section aria-label="Code" className="flex min-w-0 flex-col bg-stage-deep text-stage-ink">
       {hasChoice && <LanguageSwitch language={language} />}
+      {files && <FileNames {...files} />}
       {/* The output comes right after the last line, even when the panel is much taller than the code. */}
-      <pre className={`overflow-x-auto py-5 font-mono text-sm leading-7 ${output ? "" : "flex-1"}`}>
-        <code className="relative block w-max min-w-full">
+      <pre className={`overflow-x-auto py-5 font-mono leading-7 ${files ? "text-[0.8125rem]" : "text-sm"} ${output ? "" : "flex-1"}`}>
+        <code className="relative block w-max min-w-full" style={{ minHeight: files?.room && `${files.room * 1.75}rem` }}>
           {active ? (
             <span
               aria-hidden="true"
@@ -108,6 +126,18 @@ export function CodePanel({ lines: javascript, section, activeLine, variables = 
         </div>
       )}
     </section>
+  );
+}
+
+function FileNames({ names, current }: Files) {
+  return (
+    <ul className="flex flex-wrap gap-x-1 border-b-2 border-stage px-3 font-mono text-[0.8125rem]">
+      {names.map((name, i) => (
+        <li key={name} aria-current={(names.length > 1 && i === current) || undefined} className={`border-b-2 px-2 leading-10 ${i === current ? "text-stage-ink" : "text-stage-muted"} ${names.length > 1 && i === current ? "border-active" : "border-transparent"}`}>
+          {name}
+        </li>
+      ))}
+    </ul>
   );
 }
 

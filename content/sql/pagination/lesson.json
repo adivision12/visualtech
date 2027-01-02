@@ -1,0 +1,44 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "posts": { "kind": "table", "title": "posts", "columns": ["id", "title"], "start": [["1", "Hello"], ["2", "Tips"], ["3", "News"], ["4", "Photo"]] },
+    "result": { "kind": "table", "title": "On the screen", "beside": true, "columns": ["id", "title"] },
+    "read": { "kind": "lists", "lists": { "offset": "OFFSET reads", "cursor": "Cursor reads" }, "rows": [["offset", "cursor"]] }
+  },
+  "ideas": [
+    "OFFSET 2 reads two rows and throws them away. OFFSET 20,000 does it with 20,000 rows.",
+    "New rows move all pages, so OFFSET can show a row twice or leave one out.",
+    "A cursor is the id of the last row that you have seen. The next page starts right after it.",
+    "With an index on that column, the database jumps there."
+  ],
+  "uses": [
+    ["Where you see it", "Endless lists in apps, and most large APIs. They send a value such as next_cursor with each page, and you send it back for the next one."],
+    ["Common mistake", "A cursor on a date alone. Two posts can have the same time, and then one is lost between two pages. Sort by the date and the id, and use both in the cursor."],
+    ["When OFFSET is fine", "For a short list with page numbers, such as an admin page with 200 rows. It is easy to write, and nobody waits for 200 rows."]
+  ],
+  "interview": [
+    ["Why is a large OFFSET slow?", "The database cannot know where row 20,001 is, because rows come and go. So it works out all the rows before it and throws them away. The later the page, the more work."],
+    ["How does pagination with a cursor work?", "The server sends the id of the last row with each page. For the next page, the query asks for WHERE id < that id, in the same order, with a LIMIT. An index jumps to this place, and new rows do not move the pages."],
+    ["What do you lose with a cursor?", "You can only go to the next page, or to the one before with a second query. You cannot jump to page 50. And the sorting needs a fixed order without equal rows, so you often add the id as a second column."]
+  ],
+  "intro": [
+    ["A long list is shown page by page", "Nobody reads 10,000 posts at once. The app loads two, and two more when somebody scrolls down.", { "line": [1, 2], "posts": { "on": [2, 3] } }],
+    ["Two ways to find page 2", "Skip the posts of page 1, or go on after the last post that you have seen. We try both.", { "line": [9, 16], "posts": { "on": [0, 1], "off": [2, 3] } }]
+  ],
+  "running": [
+    ["Page 1: the two newest posts", "ORDER BY id DESC puts the newest post at the top, and LIMIT takes two.", { "line": [1, 2], "query": 1, "link": ["posts", "result", "page 1"], "posts": { "rows": [["4", "Photo"], ["3", "News"], ["2", "Tips"], ["1", "Hello"]], "on": [0, 1] }, "result": { "rows": [["4", "Photo"], ["3", "News"]], "on": [0, 1] } }],
+    ["Page 2: OFFSET 2 skips two posts", "You scroll down and get the posts 2 and 1. This is right. But how did the database find them?", { "line": [4, 5], "query": 2, "link": ["posts", "result", "page 2"], "posts": { "on": [2, 3], "off": [0, 1] }, "result": { "rows": [["2", "Tips"], ["1", "Hello"]], "on": [0, 1] } }],
+    ["It reads 4 posts to show 2", "It cannot know where the third post is. So it starts at the top again, and throws the first two away.", { "line": 5, "posts": { "rows": [["!4", "Photo"], ["!3", "News"], ["+2", "Tips"], ["+1", "Hello"]], "off": [0, 1] }, "read": { "offset": ["!o4|4 thrown away", "!o3|3 thrown away", "+o2|2 shown", "+o1|1 shown"], "on": ["offset"] }, "ask": { "text": "Page 2 shows two posts. How many does the database read?", "options": ["2", "4"], "answer": "4" } }],
+    ["Page 1,000 is much worse", "With 20 posts on a page, it reads 20,000 posts and throws 19,980 away. Each page is slower than the one before.", { "line": 5, "posts": { "rows": [["4", "Photo"], ["3", "News"], ["2", "Tips"], ["1", "Hello"]], "off": [0, 1] }, "read": { "on": ["offset"], "offset": ["!o4|4 thrown away", "!o3|3 thrown away"] } }],
+    ["Now somebody writes a new post", "You are still on page 1 and see the posts 4 and 3. But in the table, post 5 is at the top now.", { "line": 7, "posts": { "rows": [["*5", "Party"], ["4", "Photo"], ["3", "News"], ["2", "Tips"], ["1", "Hello"]], "on": [0] }, "result": { "rows": [["4", "Photo"], ["3", "News"]] }, "read": { "offset": [] } }],
+    ["You get 3 and 2, so post 3 comes twice", "All posts have moved down by one place. OFFSET only counts, and does not know what you have seen.", { "line": [10, 11], "query": 4, "link": ["posts", "result", "page 2"], "posts": { "rows": [["5", "Party"], ["4", "Photo"], ["3", "News"], ["2", "Tips"], ["1", "Hello"]], "on": [2, 3], "off": [0, 1] }, "result": { "rows": [["!3", "News"], ["2", "Tips"]] }, "read": { "offset": ["!o5|5 thrown away", "!o4|4 thrown away", "!o3|3 shown again", "+o2|2 shown"], "on": ["offset"] }, "ask": { "text": "You scroll down now. Which posts does OFFSET 2 give?", "options": ["3 and 2", "2 and 1"], "answer": "3 and 2" } }],
+    ["A cursor is the last id that you have seen", "Page 1 ended with post 3. So we do not count any more. We ask for the posts after it: id < 3.", { "line": 15, "posts": { "rows": [["5", "Party"], ["4", "Photo"], ["*3", "News"], ["2", "Tips"], ["1", "Hello"]], "on": [2] }, "result": { "rows": [["4", "Photo"], ["*3", "News"]] } }],
+    ["The database jumps right behind post 3", "The id has an index, so it finds this place at once. Every post that it reads is shown.", { "line": [14, 16], "query": 5, "link": ["posts", "result", "page 2"], "posts": { "rows": [["5", "Party"], ["4", "Photo"], ["3", "News"], ["2", "Tips"], ["1", "Hello"]], "on": [3, 4], "off": [0, 1, 2] }, "result": { "rows": [["2", "Tips"], ["1", "Hello"]], "on": [0, 1] }, "read": { "cursor": ["+c2|2 shown", "+c1|1 shown"], "on": ["cursor"] } }],
+    ["Yes, you still get 2 and 1", "A new post has a higher id, and the cursor only looks below 3. No post comes twice, and none is missing.", { "line": 15, "posts": { "rows": [["~5", "Party"], ["~4", "Photo"], ["3", "News"], ["+2", "Tips"], ["+1", "Hello"]], "off": [0, 1, 2] }, "result": { "rows": [["2", "Tips"], ["1", "Hello"]], "done": [0, 1] }, "read": { "on": ["cursor"] }, "ask": { "text": "Ten more new posts. Does id < 3 still give 2 and 1?", "options": ["yes", "no"], "answer": "yes" } }]
+  ],
+  "ending": [
+    ["A cursor cannot jump to page 50", "It only knows where you are now, and goes on from there. For a short list with page numbers, OFFSET is fine.", { "line": 15, "posts": { "rows": [["5", "Party"], ["4", "Photo"], ["*3", "News"], ["2", "Tips"], ["1", "Hello"]] }, "read": { "on": ["offset", "cursor"] } }],
+    ["The app keeps the cursor for you", "The server sends the last id with each page. The app sends it back, and it goes into WHERE id < ?.", { "line": [14, 16], "posts": { "rows": [["5", "Party"], ["4", "Photo"], ["3", "News"], ["2", "Tips"], ["1", "Hello"]], "done": [3, 4] }, "result": { "rows": [["2", "Tips"], ["*1", "Hello"]] } }]
+  ]
+}

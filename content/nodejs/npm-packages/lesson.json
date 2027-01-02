@@ -1,0 +1,54 @@
+{
+  "files": ["main.js", "package.json", "package-lock.json"],
+  "run": "node",
+  "panels": {
+    "versions": {
+      "kind": "table",
+      "columns": ["version", "^1.2.3", "~1.2.3"],
+      "start": [["1.2.2", "", ""], ["1.2.3", "", ""], ["1.2.9", "", ""], ["1.5.0", "", ""], ["2.0.0", "", ""]]
+    },
+    "project": {
+      "kind": "files",
+      "title": "Your project",
+      "files": ["package.json"],
+      "labels": { "package.json": "^1.2.3" },
+      "beside": true
+    }
+  },
+  "ideas": [
+    "package.json says which packages you want, and which versions are fine for you.",
+    "^1.2.3 takes every newer 1.x.x. ~1.2.3 only takes a newer 1.2.x.",
+    "package-lock.json remembers the exact version that npm took.",
+    "With the lock file, everybody gets the same code. So put it into git."
+  ],
+  "uses": [
+    ["Where you see it", "npm install writes ^ in front of a new package by itself. npm ci installs exactly what the lock file says, and is made for servers and tests."],
+    ["Common mistake", "Deleting package-lock.json to fix a problem. Then all packages can change at once, and nobody knows which one broke the app."],
+    ["Versions below 1", "^0.2.3 only takes 0.2.x. Before 1.0.0, a new second number may already break something."]
+  ],
+  "interview": [
+    ["What is the difference between ^ and ~?", "^1.2.3 allows everything below 2.0.0, so new features and repairs. ~1.2.3 allows everything below 1.3.0, so only repairs. Neither of them goes below 1.2.3."],
+    ["Why do we need package-lock.json?", "package.json only has ranges. Two installs on two days can give different versions. The lock file has the exact version of every package, also of the packages that your packages use. So every install gives the same result."],
+    ["What is the difference between npm install and npm ci?", "npm install can change the lock file. npm ci never does. It deletes node_modules, installs exactly what the lock file says, and fails when the lock file and package.json do not agree."]
+  ],
+  "intro": [
+    ["A package is code that others wrote", "npm downloads it into the folder node_modules. In package.json you write down what you need.", { "project": { "on": ["package.json"] } }],
+    ["A version has three numbers", "major.minor.patch. Patch is a repair, minor is something new, and major can break your code.", { "versions": { "on": [1] } }]
+  ],
+  "running": [
+    ["Five versions are on npm", "pricetag is a small package in our example. Which of its versions may go into your project?", { "line": [3, 5], "versions": { "on": [0, 1, 2, 3, 4] } }],
+    ["1.2.2 is too old", "A range always has a lower end. You asked for 1.2.3, so nothing below it will do.", { "line": 13, "versions": { "rows": [["1.2.2", "!no", ""], ["1.2.3", "", ""], ["1.2.9", "", ""], ["1.5.0", "", ""], ["2.0.0", "", ""]], "on": [0] } }],
+    ["1.2.3 and 1.2.9 fit", "Only the last number is higher. 1.2.9 has the same functions with fewer mistakes.", { "line": 13, "versions": { "rows": [["1.2.2", "!no", ""], ["1.2.3", "+yes", ""], ["1.2.9", "+yes", ""], ["1.5.0", "", ""], ["2.0.0", "", ""]], "on": [1, 2] } }],
+    ["Yes, ^ takes 1.5.0", "A new second number means: something new, and the old things still work. So ^ allows it.", { "line": 14, "versions": { "rows": [["1.2.2", "!no", ""], ["1.2.3", "+yes", ""], ["1.2.9", "+yes", ""], ["1.5.0", "+yes", ""], ["2.0.0", "", ""]], "on": [3] }, "ask": { "text": "Does ^1.2.3 also take version 1.5.0?", "options": ["yes, it takes it", "no, it is too new"], "answer": "yes, it takes it" } }],
+    ["2.0.0 is not allowed", "A new first number means that your code may break. You should decide that yourself, and not npm.", { "line": 12, "print": "^ takes 1.2.3 1.2.9 1.5.0", "versions": { "rows": [["1.2.2", "!no", ""], ["1.2.3", "+yes", ""], ["1.2.9", "+yes", ""], ["1.5.0", "+yes", ""], ["2.0.0", "!no", ""]], "on": [4] } }],
+    ["With ~, 1.5.0 drops out", "~ is more careful. It only takes repairs, so the second number has to stay 2.", { "line": 14, "print": "~ takes 1.2.3 1.2.9", "versions": { "rows": [["1.2.2", "!no", "!no"], ["1.2.3", "+yes", "+yes"], ["1.2.9", "+yes", "+yes"], ["1.5.0", "+yes", "!no"], ["2.0.0", "!no", "!no"]], "on": [3] }, "ask": { "text": "~1.2.3 is stricter than ^1.2.3. Which one drops out?", "options": ["1.2.3", "1.2.9", "1.5.0"], "answer": "1.5.0" } }],
+    ["Your project asks for ^1.2.3", "This is a wish, and three versions fit. Which one do you really get?", { "file": "package.json", "line": [4, 6], "project": { "on": ["package.json"] }, "versions": { "done": [1, 2, 3] } }],
+    ["Without a lock file, npm takes 1.5.0", "It is the newest one that fits. Last month you got 1.2.9. So now your friend has other code than you.", { "file": "main.js", "line": [24, 25], "print": "no lock: 1.5.0", "versions": { "done": [3] }, "project": { "add": ["node_modules/pricetag/"], "on": ["node_modules/pricetag/"], "labels": { "node_modules/pricetag/": "1.5.0" } }, "ask": { "text": "A friend runs npm install. Which version is taken?", "options": ["1.2.3", "1.5.0", "2.0.0"], "answer": "1.5.0" } }],
+    ["But npm has written down what you got", "When you installed last month, npm made package-lock.json. It has the exact version, 1.2.9, and not a range.", { "file": "package-lock.json", "line": [8, 10], "project": { "add": ["package-lock.json"], "on": ["package-lock.json"], "labels": { "package-lock.json": "1.2.9" } } }],
+    ["With the lock file, all get 1.2.9", "npm reads the lock file first, and does not look for something newer. It is the code that you have tested.", { "file": "main.js", "line": [27, 29], "print": "lock: 1.2.9", "versions": { "done": [2] }, "project": { "on": ["package-lock.json", "node_modules/pricetag/"], "labels": { "node_modules/pricetag/": "1.2.9" } } }]
+  ],
+  "ending": [
+    ["A wish and a result", "package.json is what you want. package-lock.json is what you got. Both belong into git.", { "file": "package.json", "line": [4, 6], "project": { "on": ["package.json", "package-lock.json"] } }],
+    ["node_modules can always be made again", "It is big, and npm builds it from the two files. So it does not belong into git.", { "file": "package-lock.json", "line": [8, 10], "project": { "on": ["node_modules/"], "labels": { "node_modules/": "not in git" } } }]
+  ]
+}

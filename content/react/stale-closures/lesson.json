@@ -1,0 +1,43 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "renders": { "kind": "tree", "title": "Each render has its own values", "nodes": { "first": { "label": "Render 1", "has": ["stuck: 0", "fresh: 0"] } } },
+    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+  },
+  "ideas": [
+    "A function remembers the variables of the render in which it was made. This is a closure.",
+    "With an empty array the effect runs once, so its timer sees the values of the first render forever.",
+    "An updater function, such as (now) => now + 1, always gets the newest value from React.",
+    "Or put the value in the array. Then each change makes a new timer that sees the new value."
+  ],
+  "uses": [
+    ["Where you see it", "Timers, event listeners on the window, and messages from a chat. They all call a function that was made earlier."],
+    ["Common mistake", "Leaving a value out of the array because the effect should run only once. It then works with an old value."],
+    ["Which fix to take", "To calculate the next state from the one before, use the updater function. In all other cases, put the value in the array."]
+  ],
+  "interview": [
+    ["What is a stale closure?", "A function that still uses an old value, because it was made in an earlier render. In React you often see it in a timer or a listener that an effect with an empty array has started."],
+    ["Why does setCount(count + 1) in an interval stop at 1?", "The interval was made in the first render, where count is 0. So it always calculates 0 + 1. With setCount((now) => now + 1) React gives it the newest value."],
+    ["What happens when you add count to the array?", "The effect runs again after each change. The cleanup stops the old interval, and a new one starts that sees the new count. It works, but the timer starts again each time."]
+  ],
+  "intro": [
+    ["A render has its own values", "Each time App runs, stuck and fresh are new constants. Inside one render they never change.", { "line": [4, 5], "renders": { "on": ["first"] } }],
+    ["A function remembers where it was made", "It keeps the variables around it. This is called a closure, and most of the time it helps you.", { "line": [8, 12], "renders": { "on": ["first"], "notes": { "first": "remembers these" } } }]
+  ],
+  "running": [
+    ["App renders for the first time", "Both counters start at 0, and the page shows them.", { "line": [4, 5], "link": ["renders", "screen", "0 and 0"], "renders": { "on": ["first"] }, "screen": ["# Two counters", "Stuck: 0", "Fresh: 0"] }],
+    ["The effect starts a timer", "Its array is empty, so this happens only once. The timer is made in render 1 and belongs to it.", { "line": [7, 14], "renders": { "add": { "timer": { "in": "first" } }, "on": ["timer"] } }],
+    ["After 2 seconds the timer fires", "It reads stuck and finds 0. That is still right.", { "line": 9, "wait": 2000, "print": "timer sees 0", "renders": { "on": ["timer"], "send": [["first", "timer", "stuck = 0"]] } }],
+    ["Both counters change to 1", "For stuck the timer calculates 0 + 1. For fresh it gives React a function. App renders with the new values.", { "line": [10, 11], "link": ["renders", "screen", "1 and 1"], "renders": { "add": { "last": { "label": "Render 2", "has": ["stuck: 1", "fresh: 1"] } }, "on": ["last"] }, "screen": ["# Two counters", "Stuck: 1", "Fresh: 1"] }],
+    ["Render 2 starts no timer", "The array is empty, so React skips the effect this time. The timer from before goes on.", { "line": 14, "renders": { "done": ["timer"], "skip": ["last"], "notes": { "last": "no timer here" } } }],
+    ["The timer fires again, and it sees 0", "It cannot look into render 2. Its stuck is the constant of render 1, and that one is 0 forever.", { "line": 9, "wait": 2000, "print": "timer sees 0", "renders": { "bad": ["timer"], "set": { "timer": ["stuck: 0"] }, "send": [["first", "timer", "stuck = 0"]] }, "ask": { "text": "The page says stuck is 1. Which number does the timer see now?", "options": ["0", "1", "2"], "answer": "0" } }],
+    ["stuck stays 1, fresh becomes 2", "The timer sets stuck to 0 + 1 again, and that changes nothing. Only fresh moves on.", { "line": [10, 11], "link": ["renders", "screen", "1 and 2"], "renders": { "add": { "last": { "label": "Render 3", "has": ["stuck: 1", "fresh: 2"] } }, "on": ["last"], "bad": ["timer"] }, "screen": ["# Two counters", "Stuck: 1", "Fresh: 2"], "ask": { "text": "What does the page show after that?", "options": ["stuck 2, fresh 2", "stuck 1, fresh 2", "stuck 1, fresh 1"], "answer": "stuck 1, fresh 2" } }],
+    ["Why fresh is right", "now does not come from render 1. React calls this small function with the newest value it has stored.", { "line": 11, "renders": { "done": ["last"], "skip": ["first", "timer"], "notes": { "last": "React reads this" } } }]
+  ],
+  "ending": [
+    ["Fix 1: let React give you the value", "setStuck((now) => now + 1) does not read stuck at all. So it does not matter how old the timer is.", { "line": 11, "renders": { "done": ["last"], "notes": { "last": "now = the newest" } } }],
+    ["Fix 2: put the value in the array", "With [stuck], each change stops the old timer and starts a new one in the newest render.", { "line": [13, 14], "renders": { "remove": ["timer"], "add": { "next": { "in": "last", "label": "new timer", "has": ["stuck: 1"] } }, "send": [["last", "next", "stuck = 1"]], "on": ["next"] } }],
+    ["Your editor can find this bug", "The lint rule exhaustive-deps says: stuck is missing in the array. Do not turn this rule off.", { "line": 14, "renders": { "done": ["next"] } }]
+  ]
+}

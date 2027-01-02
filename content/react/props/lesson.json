@@ -1,0 +1,44 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "tree": { "kind": "tree", "title": "Components", "nodes": { "App": {}, "Plate": { "in": "App", "label": "Item" }, "Glass": { "in": "App", "label": "Item" } } },
+    "screen": { "kind": "screen", "beside": true }
+  },
+  "ideas": [
+    "Props are the values that a parent gives to a child. The child gets them as one object.",
+    "The same component can be used many times, each time with other props.",
+    "A child reads its props. When it changes one, React does not notice it.",
+    "When the parent renders with new values, the child renders again and gets them."
+  ],
+  "uses": [
+    ["Where you see it", "A button with its text, a card with its product, a picture with its size. Every component you reuse needs props."],
+    ["Common mistake", "Copying a prop into state with useState(amount). The state keeps the first value and misses all later ones."],
+    ["children is a prop too", "What stands between <Card> and </Card> arrives in Card as the prop children."]
+  ],
+  "interview": [
+    ["What is the difference between props and state?", "Props come from the parent, and the component can only read them. State belongs to the component itself, and it can change it with the setter. A change of either one shows on the page after a render."],
+    ["What happens when a component changes its props?", "React treats props as read only. In development the props object is frozen, so props.amount = 1 throws an error. A variable you took out of it can change, but that starts no render, and the next render brings the value of the parent back."],
+    ["How can a child send something to its parent?", "The parent passes a function as a prop. The child calls it, for example on a click. Then the parent changes its own state, and new props go down."]
+  ],
+  "intro": [
+    ["A component can take values", "Item is a function, so it can get something from outside. In React this is called props.", { "line": 16, "tree": { "on": ["Plate", "Glass"] } }],
+    ["You write them like attributes", "A text stands in quotes. Everything else stands in braces, such as a number or a variable.", { "line": [7, 8], "tree": { "on": ["App"] } }],
+    ["The child takes them out", "All props arrive in one object. { name, amount } takes the two values out of it.", { "line": 16, "tree": { "notes": { "Plate": "needs values", "Glass": "needs values" } } }]
+  ],
+  "running": [
+    ["App renders first", "Its state says 2 guests. From this one number it works out what each Item needs.", { "line": 4, "tree": { "on": ["App"], "set": { "App": ["guests: 2"] } } }],
+    ["The first Item gets its props", "React calls the function Item with the name plate and the amount 2.", { "line": 7, "print": "plate 2", "tree": { "set": { "Plate": ["name: plate", "amount: 2"] }, "on": ["Plate"], "send": [["App", "Plate", "amount: 2"]] } }],
+    ["The same function, other props", "React calls Item again for the second tag. This time it gets glass and 2 * 2.", { "line": 8, "print": "glass 4", "tree": { "set": { "Glass": ["name: glass", "amount: 4"] }, "on": ["Glass"], "send": [["App", "Glass", "amount: 4"]] } }],
+    ["Two rows from one component", "Item is written once. Its props make the difference between the rows.", { "line": [22, 27], "link": ["tree", "screen", "commit"], "tree": { "done": ["App", "Plate", "Glass"] }, "screen": [["plate: 2", "[Break a plate]"], ["glass: 4", "[Break a glass]"], "[Add a guest]"] }],
+    ["The child changes its own variable", "Inside this call of Item, amount is 1 now. The console shows it.", { "line": [19, 20], "click": "Break a plate", "print": "plate 1", "tree": { "bad": ["Plate"], "set": { "Plate": ["name: plate", "amount: 1"] }, "notes": { "Plate": "only in here" } } }],
+    ["The page still shows plate: 2", "React does not know about this change. No state was set, so nothing renders.", { "line": 24, "tree": { "bad": ["Plate"], "notes": { "Plate": "no render" } }, "ask": { "text": "The child says 1 now. What does the page show?", "options": ["plate: 1", "plate: 2"], "answer": "plate: 2" } }],
+    ["The parent changes its state", "guests belongs to App, so App can set it. Now React has a reason to render.", { "line": 9, "click": "Add a guest", "tree": { "on": ["App"], "set": { "App": ["guests: 3"] } } }],
+    ["New props go down: 3 and 6", "App gives every Item a new value, and Item starts again with it. The 1 of the child is gone.", { "line": [7, 8], "print": ["plate 3", "glass 6"], "tree": { "on": ["Plate", "Glass"], "set": { "Plate": ["name: plate", "amount: 3"], "Glass": ["name: glass", "amount: 6"] }, "send": [["App", "Plate", "amount: 3"], ["App", "Glass", "amount: 6"]] }, "ask": { "text": "App has 3 guests. The plate said 1. What does it get now?", "options": ["amount: 2", "amount: 3"], "answer": "amount: 3" } }],
+    ["Both rows are right", "Both numbers come from one place. So they always fit together.", { "line": 24, "link": ["tree", "screen", "3 and 6"], "tree": { "done": ["App", "Plate", "Glass"] }, "screen": [["plate: 3", "[Break a plate]"], ["glass: 6", "[Break a glass]"], "[Add a guest]"] }]
+  ],
+  "ending": [
+    ["Values go down, never up", "When a number is wrong, look at the child first, and then go up to the parent that sent it.", { "line": [7, 8], "tree": { "on": ["App"], "send": [["App", "Plate", "amount"], ["App", "Glass", "amount"]] } }],
+    ["Only the owner changes a value", "guests lives in App. A child that wants a change has to ask App for it.", { "line": 4, "tree": { "on": ["App"], "notes": { "Plate": "reads", "Glass": "reads" } } }]
+  ]
+}

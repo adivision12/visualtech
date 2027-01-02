@@ -1,0 +1,45 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "parts": { "kind": "lists", "lists": { "text": "Typed by a person", "sql": "The query" }, "rows": [["text"], ["sql"]] },
+    "orders": { "kind": "table", "title": "orders", "columns": ["code", "name", "city"], "start": [["A7", "Asha", "Pune"], ["K2", "Ben", "Bonn"], ["X9", "Chen", "Taipei"]] }
+  },
+  "ideas": [
+    "A query is a text. If you put the text of a person into it, this person writes a part of your query.",
+    "With a ? in the query, the value goes to the database on its own way. It is never read as SQL.",
+    "Use a ? for every value, no matter where the value comes from."
+  ],
+  "uses": [
+    ["Where you see it", "Every place where a program builds SQL: search fields, filters, logins and imports."],
+    ["Common mistake", "A ? cannot stand for the name of a column, as in ORDER BY. People then use ${…} again. Compare such a name with a fixed list first."],
+    ["Not only attackers", "A customer called O'Hara breaks the unsafe query too. The quote in the name ends the value, and you get a syntax error."]
+  ],
+  "interview": [
+    ["What is SQL injection?", "Text from outside becomes a part of the SQL, so it can change what the query does. An attacker can then read, change or delete data that should be out of reach."],
+    ["How do you prevent it?", "With prepared statements. The query has placeholders, and the values are sent apart from it, so they are never read as SQL. An ORM does this for you, as long as you do not put text into its raw queries."],
+    ["Is it enough to check the input?", "No. Checking is good, but it is easy to forget one place or one character. Placeholders protect every value. As a second wall, give the database user of the app only the rights that it needs."]
+  ],
+  "intro": [
+    ["A shop finds orders by their code", "You type the code from your email, and you see your order. Only you know this code, so nobody else can see it.", { "line": [5, 7], "orders": { "on": [0] } }],
+    ["A query is a text", "Your program writes it, and the database does what it says. So it matters who writes this text.", { "line": 11, "parts": { "sql": ["s|SELECT * FROM orders", "w|WHERE code = '…'"], "on": ["sql"] } }]
+  ],
+  "running": [
+    ["The table has three orders", "SQLite is a small real database, and it is a part of Node.js. Nobody should ever see more than one of these rows.", { "line": [3, 8], "parts": { "sql": [] }, "orders": { "on": [0, 1, 2] } }],
+    ["Asha types the code A7", "It comes to the server as a text. It is only a value that says which order is the right one.", { "line": 21, "parts": { "text": ["*a|A7"], "on": ["text"] } }],
+    ["The code becomes a part of the query", "${code} puts it between the two quotes. Now it is one text, and nobody can see who wrote which part.", { "line": 11, "parts": { "text": [], "sql": ["s|SELECT * FROM orders", "w|WHERE code = '", "*a|A7", "q|'"] } }],
+    ["One order comes back", "The database compares every code with A7, and only the first row has it. All is well so far.", { "line": [12, 21], "print": "A7: 1", "parts": { "on": ["sql"] }, "orders": { "done": [0], "off": [1, 2] } }],
+    ["An attacker types something else", "This is not a code. It begins with a quote, and a piece of SQL comes after it.", { "line": 20, "parts": { "text": ["!x|' OR '1'='1"], "sql": [], "on": ["text"] } }],
+    ["It goes into the query as well", "The function works as before. It puts the text between the quotes and never looks at it.", { "line": 11, "parts": { "text": [], "sql": ["s|SELECT * FROM orders", "w|WHERE code = '", "!x|' OR '1'='1", "q|'"] } }],
+    ["The quote ends the value too early", "The database now reads an empty value, and after it a new condition. A stranger has written a part of your query.", { "line": 12, "parts": { "sql": ["s|SELECT * FROM orders", "w|WHERE code = ''", "!x|OR '1'='1'"], "on": ["sql"] } }],
+    ["All three orders go out", "1 is always 1, so the condition is true for every row. The attacker can read all names and cities.", { "line": 22, "print": "attack: 3", "orders": { "rows": [["!A7", "!Asha", "!Pune"], ["!K2", "!Ben", "!Bonn"], ["!X9", "!Chen", "!Taipei"]] }, "ask": { "text": "How many orders does the attacker get?", "options": ["none", "one", "all three"], "answer": "all three" } }],
+    ["The repair: a ? in the query", "The ? keeps a place for the value. prepare gives only this text to the database, and the database reads it now.", { "line": [16, 17], "parts": { "sql": ["s|SELECT * FROM orders", "*p|WHERE code = ?"], "on": ["sql"] }, "orders": { "rows": [["A7", "Asha", "Pune"], ["K2", "Ben", "Bonn"], ["X9", "Chen", "Taipei"]] } }],
+    ["The same attack, but it stays outside", "all(code) hands over the value, apart from the query. The SQL is already read, so the value cannot change it.", { "line": 17, "parts": { "text": ["!x|' OR '1'='1"], "on": ["text"] } }],
+    ["No order has this strange code", "The database looks for a code that is exactly this text, with all its quotes. There is none, so nothing comes back.", { "line": 23, "print": "attack with ?: 0", "parts": { "text": ["~x|' OR '1'='1"] }, "orders": { "off": [0, 1, 2] }, "ask": { "text": "The attack meets a query with a ?. What comes back?", "options": ["all three orders", "no order", "an error"], "answer": "no order" } }],
+    ["A real code works as before", "Asha gets the order. For honest people, the ? changes nothing.", { "line": 24, "print": "A7 with ?: 1", "parts": { "text": ["+a|A7"] }, "orders": { "done": [0], "off": [1, 2] } }]
+  ],
+  "ending": [
+    ["The query and the value stay apart", "This is the whole protection. You do not need to look for dangerous letters, because a value is never read as SQL.", { "line": [16, 17], "parts": { "on": ["text", "sql"] } }],
+    ["One ? for every value", "Also for numbers and cookies. Other databases work the same way. Only the sign can differ: PostgreSQL writes $1.", { "line": 16, "parts": { "sql": ["s|SELECT * FROM orders", "*p|WHERE code = ?"], "on": ["sql"] } }]
+  ]
+}

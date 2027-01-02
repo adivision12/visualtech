@@ -1,0 +1,41 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "book": { "kind": "table", "title": "The index, sorted", "columns": ["last", "first", "row"], "start": [["Khan", "Asha", "4"], ["Khan", "Ben", "1"], ["Mehta", "Chen", "5"], ["Rao", "Ben", "2"], ["Shah", "Asha", "3"]] },
+    "result": { "kind": "table", "title": "Result", "beside": true, "columns": ["phone"] }
+  },
+  "ideas": [
+    "An index on two columns is sorted by the first one, and then by the second one.",
+    "It helps for the first column alone, and for both together.",
+    "For the second column alone, there is no place to jump to.",
+    "So the order of the columns in the index matters. Choose it by your queries."
+  ],
+  "uses": [
+    ["Where you see it", "The orders of one customer, newest first: an index on (customer_id, created_at) finds them and has them in order already."],
+    ["Common mistake", "Making one index on last and another one on first. For a table in a query, SQLite normally uses only one of them. One index on both columns does more."],
+    ["Other databases", "PostgreSQL 18 and MySQL 8 can sometimes use an index without its first column. They jump from value to value, which is called a skip scan. It only pays off when the first column has few different values."]
+  ],
+  "interview": [
+    ["What is the leftmost prefix rule?", "An index on (a, b, c) is sorted by a, then b, then c. So it helps for a, for a and b, and for all three. If a is missing in the WHERE, the database cannot jump to the right place, and normally reads everything."],
+    ["In which order do you put the columns into an index?", "First the columns that are compared with =, and after them one column for a range such as price > 100, or for ORDER BY. After a range, the next columns cannot be used for jumping. And I look at the queries that the app really has."],
+    ["What is a covering index?", "An index that has every column the query needs. Then the database answers from the index alone, and does not read the table. In SQLite, the plan says USING COVERING INDEX."]
+  ],
+  "intro": [
+    ["A phone book is sorted by two names", "First by the last name. Only when two last names are the same, the first name decides: Asha before Ben.", { "line": 2, "book": { "rows": [["Khan", "*Asha", "4"], ["Khan", "*Ben", "1"], ["Mehta", "Chen", "5"], ["Rao", "Ben", "2"], ["Shah", "Asha", "3"]], "on": [0, 1] } }],
+    ["An index on (last, first) is such a book", "It is a sorted list next to the table. row is the number of the row in people, where the phone number is.", { "file": "setup.sql", "line": 12, "book": { "rows": [["Khan", "Asha", "*4"], ["Khan", "Ben", "*1"], ["Mehta", "Chen", "*5"], ["Rao", "Ben", "*2"], ["Shah", "Asha", "*3"]] } }]
+  ],
+  "running": [
+    ["Only the last name: the plan says SEARCH", "The book is sorted by last name first. So the database can jump right to the first Khan.", { "file": "query.sql", "line": [1, 2], "query": 1, "print": "SEARCH people USING INDEX by_name (last=?)", "book": { "rows": [["*Khan", "Asha", "4"], ["Khan", "Ben", "1"], ["Mehta", "Chen", "5"], ["Rao", "Ben", "2"], ["Shah", "Asha", "3"]], "on": [0] } }],
+    ["All Khans stand together", "It reads on until another last name comes. Two entries, two rows in the table, two phone numbers.", { "line": 3, "query": 2, "link": ["book", "result", "4 and 1"], "book": { "rows": [["+Khan", "Asha", "4"], ["+Khan", "Ben", "1"], ["!Mehta", "Chen", "5"], ["Rao", "Ben", "2"], ["Shah", "Asha", "3"]], "done": [0, 1], "off": [3, 4] }, "result": { "columns": ["phone"], "rows": [["504"], ["501"]], "on": [0, 1] } }],
+    ["Both names: both are used", "The brackets now have last=? AND first=?. The more columns it can use for the jump, the less it has to read.", { "line": [5, 7], "query": 3, "print": "SEARCH people USING INDEX by_name (last=? AND first=?)", "book": { "rows": [["Khan", "Asha", "4"], ["*Khan", "*Ben", "1"], ["Mehta", "Chen", "5"], ["Rao", "Ben", "2"], ["Shah", "Asha", "3"]] }, "result": { "rows": [] } }],
+    ["One jump, one entry", "Among the Khans, the first names are sorted too. So it finds Khan, Ben at once, and reads nothing else.", { "line": [8, 9], "query": 4, "link": ["book", "result", "1"], "book": { "rows": [["Khan", "Asha", "4"], ["+Khan", "+Ben", "1"], ["Mehta", "Chen", "5"], ["Rao", "Ben", "2"], ["Shah", "Asha", "3"]], "done": [1], "off": [0, 2, 3, 4] }, "result": { "columns": ["phone"], "rows": [["501"]], "on": [0] } }],
+    ["Only the first name: the plan is a SCAN", "first is in the index, and still it does not help. Nobody can open a phone book at Ben.", { "line": [11, 12], "query": 5, "print": "SCAN people", "book": { "rows": [["Khan", "*Asha", "4"], ["Khan", "*Ben", "1"], ["Mehta", "*Chen", "5"], ["Rao", "*Ben", "2"], ["Shah", "*Asha", "3"]] }, "result": { "rows": [] }, "ask": { "text": "Now we only know the first name, Ben. What is the plan?", "options": ["a SEARCH again", "a SCAN"], "answer": "a SCAN" } }],
+    ["The Bens are not together", "One is a Khan, and one is a Rao. More could be anywhere, so the database reads all five people.", { "line": 13, "query": 6, "book": { "rows": [["Khan", "!Asha", "4"], ["Khan", "+Ben", "1"], ["Mehta", "!Chen", "5"], ["Rao", "+Ben", "2"], ["Shah", "!Asha", "3"]], "on": [0, 1, 2, 3, 4] }, "result": { "columns": ["phone"], "rows": [["501"], ["502"]], "on": [0, 1] } }],
+    ["With (first, last), the last name gets slow", "Now all Bens are together, but the Khans are not. One list can only have one order.", { "file": "setup.sql", "line": 12, "book": { "columns": ["first", "last", "row"], "rows": [["Asha", "!Khan", "4"], ["Asha", "Shah", "3"], ["+Ben", "!Khan", "1"], ["+Ben", "Rao", "2"], ["Chen", "Mehta", "5"]] }, "result": { "rows": [] }, "ask": { "text": "We turn it around: (first, last). Which search gets slow?", "options": ["the last name alone", "the first name alone"], "answer": "the last name alone" } }]
+  ],
+  "ending": [
+    ["From left to right, and no gap", "An index on (a, b, c) helps for a, for a and b, and for all three. Without a, there is no place to start.", { "line": 12, "book": { "columns": ["last", "first", "row"], "rows": [["+Khan", "*Asha", "4"], ["+Khan", "*Ben", "1"], ["+Mehta", "*Chen", "5"], ["+Rao", "*Ben", "2"], ["+Shah", "*Asha", "3"]] } }],
+    ["One index can answer two questions", "With (last, first), you need no extra index on last. For first alone, add a second index, if you search for it often.", { "file": "query.sql", "line": [1, 7], "book": { "rows": [["Khan", "Asha", "4"], ["Khan", "Ben", "1"], ["Mehta", "Chen", "5"], ["Rao", "Ben", "2"], ["Shah", "Asha", "3"]], "done": [0, 1] } }]
+  ]
+}

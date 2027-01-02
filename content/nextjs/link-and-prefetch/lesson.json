@@ -1,0 +1,52 @@
+{
+  "files": ["layout.tsx"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "browser": { "label": "Browser", "at": [0, 0] },
+        "memory": { "label": "Page cache", "at": [0, 1] },
+        "server": { "label": "Server", "at": [1, 0.5] }
+      },
+      "links": [["browser", "server"], ["server", "memory"], ["memory", "browser"]],
+      "start": { "memory": { "rows": [] } }
+    },
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com", "beside": true }
+  },
+  "ideas": [
+    "In production, Next.js loads the page behind a <Link> as soon as the link is on the screen.",
+    "The loaded page waits in the memory of the browser. After a click it is there at once.",
+    "Only the part that changes is replaced. Layouts, their state and the running JavaScript stay.",
+    "A plain <a> loads a whole new document, and everything starts again."
+  ],
+  "uses": [
+    ["Common mistake", "Looking for this in next dev. Pages are only loaded in advance after next build and next start."],
+    ["Pages made for each visit", "For these, <Link> loads nothing in advance, or only the part up to loading.tsx. The rest comes after the click."],
+    ["Where a plain <a> is right", "For other websites, files to download, and addresses that are not a page of your app."]
+  ],
+  "interview": [
+    ["What does <Link> do that <a> does not?", "It loads the page in advance, and after the click it changes only the part that is different. An <a> asks for a new document, so the state is lost and all JavaScript starts again. Both are an <a> in the HTML, so search engines can follow them."],
+    ["When does Next.js load a page in advance?", "In production, when its <Link> comes into view. A static page is loaded completely. A dynamic page is loaded up to its loading.tsx, or not at all when there is none."],
+    ["How can you stop it for a long list of links?", "With prefetch={false} on the <Link>. Then the page is only loaded after the click, and the click still does not load a whole new document."]
+  ],
+  "intro": [
+    ["A normal link starts from zero", "The browser throws away the page and asks for a new one. You wait, and everything starts again.", { "line": 13, "web": { "send": [["browser", "server", "GET /bags"], ["server", "browser", "all of it"]] }, "screen": ["(Search)", ["@ Shoes", "@ Bags"], "# Welcome"] }],
+    ["But only a small part is new", "The search and the links are the same on every page. Only the children are different.", { "line": 14, "web": { "on": ["browser"] }, "screen": ["(Search)", ["@ Shoes", "@ Bags"], "{children}"] }]
+  ],
+  "running": [
+    ["The first visit loads everything", "The browser needs the HTML and the JavaScript once. There is no way around this.", { "line": [9, 16], "web": { "send": [["browser", "server", "GET /"], ["server", "browser", "HTML + JS"]] }, "screen": ["(Search)", ["@ Shoes", "@ Bags"], "# Welcome"] }],
+    ["Next.js loads the shoes in advance", "Nobody has clicked. But this <Link> is on the screen, so a click is likely. The page comes in the background.", { "line": 12, "web": { "send": [["browser", "server", "/shoes, please"], ["server", "memory", "shoes page"]], "state": { "memory": { "rows": ["/shoes"] } }, "notes": { "memory": "in the browser" } }, "ask": { "text": "The page is there, and nobody clicks. What happens next?", "options": ["nothing", "it loads the shoes", "it loads all pages"], "answer": "it loads the shoes" } }],
+    ["Nothing is loaded for the bags", "This link is a plain <a>. Next.js does not see it, so /bags is not in the cache.", { "line": 13, "web": { "on": ["memory"], "notes": { "memory": "no /bags" } } }],
+    ["You type red into the search", "Now this page has something to lose. We will see which click keeps the text.", { "line": 11, "type": ["Search", "red"], "web": { "on": ["browser"] }, "screen": ["(red)", ["@ Shoes", "@ Bags"], "# Welcome"] }],
+    ["You click on Shoes", "<Link> stops the browser from loading a new document. Next.js looks into its cache first.", { "line": 12, "click": "Shoes", "web": { "send": [["browser", "memory", "/shoes?"]] } }],
+    ["The server is not asked at all", "None: the page was loaded before the click. So it is there at once, even on a slow network.", { "line": 12, "web": { "send": [["memory", "browser", "shoes page"]], "off": ["server"] }, "ask": { "text": "How many requests go to the server after this click?", "options": ["none", "one", "many"], "answer": "none" } }],
+    ["Only the children are replaced", "The search still says red. The layout was not touched, and the JavaScript never stopped.", { "line": 14, "link": ["web", "screen", "shoes"], "web": { "on": ["browser"] }, "screen": { "url": "shop.com/shoes", "lines": ["(red)", ["@ Shoes", "@ Bags"], "# Shoes"] } }],
+    ["Now you click on Bags, the plain <a>", "The browser does what it always does with a link: it asks for a whole new document.", { "line": 13, "click": "Bags", "web": { "send": [["browser", "server", "GET /bags"], ["server", "browser", "HTML"]] } }],
+    ["The search is empty", "Nothing of the old page is left: the text is gone, and the loaded pages in the cache too.", { "line": 11, "web": { "on": ["browser"], "state": { "memory": { "rows": [] } } }, "screen": { "url": "shop.com/bags", "lines": ["(Search)", ["@ Shoes", "@ Bags"], "# Bags"] }, "ask": { "text": "The bags page is open. What is in the search field?", "options": ["red", "nothing"], "answer": "nothing" } }],
+    ["All the work is done again", "The JavaScript starts once more. Then it sees the <Link>, and loads the shoes for a second time.", { "line": 12, "web": { "send": [["browser", "server", "/shoes, please"], ["server", "memory", "shoes page"]], "state": { "memory": { "rows": ["/shoes"] } } } }]
+  ],
+  "ending": [
+    ["Load early, change little", "These two ideas make a site feel fast. <Link> does both for you.", { "line": 12, "web": { "send": [["memory", "browser", "shoes page"]] } }],
+    ["Only links that you can see", "A <Link> further down is loaded when you scroll to it. So a long page does not load a hundred others.", { "line": 12, "web": { "on": ["memory"] } }]
+  ]
+}

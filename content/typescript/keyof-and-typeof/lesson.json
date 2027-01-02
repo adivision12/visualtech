@@ -1,0 +1,43 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "object": { "kind": "lists", "lists": { "value": "The object", "type": "typeof: type", "keys": "keyof: names" }, "rows": [["value", "type"], ["keys"]], "later": ["type", "keys"] }
+  },
+  "ideas": [
+    "typeof in a type takes a variable and gives you its type. You write nothing twice.",
+    "keyof takes the type of an object and gives its names as a list of allowed words.",
+    "T[K] is the type behind one name. So get(user, “age”) is a number, and get(user, “name”) a string.",
+    "The object stays the only source. When it changes, all these types change with it."
+  ],
+  "uses": [
+    ["Where you see it", "Lists of colors, texts in several languages, routes, settings: one object, and types that are made from it."],
+    ["Common mistake", "Writing keyof prices. keyof needs a type, and prices is a value. It has to be keyof typeof prices."],
+    ["Exact values too", "With as const behind the object, (typeof prices)[keyof typeof prices] gives 3 | 4 | 6 and not only number."]
+  ],
+  "interview": [
+    ["What does keyof do?", "It takes an object type and gives a union of its property names. For { name: string; age: number } that is “name” | “age”. You use it for parameters that should be the name of a property."],
+    ["What is the difference between the two kinds of typeof?", "In normal code, typeof runs and gives a text such as “string”. In a type, it takes a variable and gives its TypeScript type. This second one is removed with all other types."],
+    ["How do you type a function that reads any property of an object?", "function get<T, K extends keyof T>(obj: T, key: K): T[K]. K can only be a name that the object has. T[K] is the type of this property, so the result is exact."]
+  ],
+  "intro": [
+    ["The names are there already", "This object has three products. Writing the same three names again in a type would be double work.", { "file": "wrong.ts", "line": 1, "object": { "value": ["*v1|tea: 3", "*v2|coffee: 4", "*v3|cake: 6"] } }],
+    ["Any text is too much", "item could also be “pizza”, and for that there is no price. So TypeScript does not accept a plain string.", { "line": [3, 5], "error": "Element implicitly has an 'any' type because expression of type 'string' can't be used to index type…", "hover": { "item": "string" }, "object": { "on": ["value"] } }]
+  ],
+  "running": [
+    ["typeof makes a type from a value", "TypeScript knows the type of the object already. typeof takes it, and now it has a name: Prices.", { "file": "main.ts", "line": 3, "hover": { "Prices": "{ tea: number; coffee: number; cake: number; }" }, "object": { "type": ["*t1|tea: number", "*t2|coffee: number", "*t3|cake: number"] } }],
+    ["keyof takes the names only", "The result is a list of allowed words: tea, coffee or cake. The prices do not matter here.", { "line": 4, "hover": { "Item": "\"tea\" | \"coffee\" | \"cake\"" }, "object": { "keys": ["*k1|tea", "*k2|coffee", "*k3|cake"] }, "ask": { "text": "What does keyof Prices give?", "options": ["3, 4 or 6", "tea, coffee or cake"], "answer": "tea, coffee or cake" } }],
+    ["priceOf takes an Item", "Every Item has a price in the object. So prices[item] can never be empty, and the result is a number.", { "line": [6, 8], "hover": { "priceOf": "(item: \"tea\" | \"coffee\" | \"cake\") => number" }, "object": { "on": ["keys"] } }],
+    ["coffee costs 4", "The name is on the list. Your editor even suggests the three words while you type.", { "line": 9, "print": "4", "object": { "keys": ["k1|tea", "+k2|coffee", "k3|cake"], "value": ["v1|tea: 3", "+v2|coffee: 4", "v3|cake: 6"] } }],
+    ["One letter is missing", "“coffe” is not a name in the object. You did not write this list, but TypeScript checks it.", { "file": "wrong.ts", "line": 10, "error": "Argument of type '\"coffe\"' is not assignable to parameter of type '\"tea\" | \"coffee\" | \"cake\"'.", "object": { "value": ["v1|tea: 3", "v2|coffee: 4", "v3|cake: 6"], "keys": ["k1|tea", "k2|coffee", "k3|cake", "!x|coffe"] } }],
+    ["Now a get for every object", "T is the object. K has to be one of its names. And T[K] is the type behind this name.", { "file": "main.ts", "line": [11, 16], "hover": { "get": "<T, K extends keyof T>(obj: T, key: K) => T[K]" }, "object": { "value": ["u1|name: \"Asha\"", "u2|age: 20"], "type": ["*s1|name: string", "*s2|age: number"], "keys": ["*n1|name", "*n2|age"] } }],
+    ["“name” gives a string", "K is “name” in this call. So T[K] is the type of user.name.", { "line": 19, "hover": { "name": "string" }, "object": { "type": ["+s1|name: string", "s2|age: number"], "keys": ["+n1|name", "n2|age"] } }],
+    ["“age” gives a number", "The same function gives another type now. It is not “string or number”, because K is exactly “age”.", { "line": 20, "hover": { "age": "number" }, "object": { "type": ["s1|name: string", "+s2|age: number"], "keys": ["n1|name", "+n2|age"] }, "ask": { "text": "Now get(user, “age”). What type comes back?", "options": ["string", "number", "string or number"], "answer": "number" } }],
+    ["Both results can be used at once", "name has toUpperCase, and age can be counted. No check and no “as” was needed.", { "line": 21, "print": "ASHA 21", "object": { "type": ["+s1|name: string", "+s2|age: number"], "keys": ["n1|name", "n2|age"] } }],
+    ["user has no city", "keyof only allows names that are there. In plain JavaScript, you would get undefined and no error.", { "file": "wrong.ts", "line": 16, "error": "Argument of type '\"city\"' is not assignable to parameter of type '\"name\" | \"age\"'.", "object": { "type": ["s1|name: string", "s2|age: number"], "keys": ["n1|name", "n2|age", "!c|city"] } }]
+  ],
+  "ending": [
+    ["Change the object, and the types follow", "Add juice to the object, and “juice” is allowed everywhere. There is no second list that you can forget.", { "file": "main.ts", "line": [1, 4], "object": { "value": ["v1|tea: 3", "v2|coffee: 4", "v3|cake: 6", "+v4|juice: 5"], "type": ["t1|tea: number", "t2|coffee: number", "t3|cake: number", "+t4|juice: number"], "keys": ["k1|tea", "k2|coffee", "k3|cake", "+k4|juice"] } }],
+    ["From value to type to names", "typeof goes from a value to its type. keyof goes from this type to its names.", { "line": [3, 4], "object": { "on": ["type", "keys"] } }]
+  ]
+}

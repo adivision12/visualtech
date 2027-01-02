@@ -1,0 +1,44 @@
+{
+  "files": ["main.ts", "main.js", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "parts": { "kind": "lists", "lists": { "ts": "You write", "js": "Node runs", "gone": "Removed" }, "rows": [["ts", "js"], ["gone"]], "start": { "ts": ["interface", ": User", ": number", "nextAge()"] } },
+    "value": { "kind": "table", "title": "A user", "columns": ["field", "type says", "really is"], "start": [["name", "string", ""], ["age", "number", ""]], "beside": true }
+  },
+  "ideas": [
+    "TypeScript checks your code before it runs. Then all types are removed, and plain JavaScript is left.",
+    "At runtime no type is there. So nothing compares a real value with its type.",
+    "Data from outside can be different from its type, and no error tells you.",
+    "You cannot use instanceof with an interface. You can use it with a class, because a class is JavaScript."
+  ],
+  "uses": [
+    ["Where you see it", "Node.js 24 runs a .ts file directly. It removes the types and does not check them. Vite does the same. The command tsc --noEmit does the check."],
+    ["Common mistake", "Thinking that “: User” protects you from wrong data. It only protects you from mistakes in your own code."],
+    ["What stays", "Classes, typeof, instanceof and “in” are JavaScript, so they also work while the program runs."]
+  ],
+  "interview": [
+    ["Does TypeScript check types at runtime?", "No. The compiler checks them before the program runs and then removes them. The result is plain JavaScript. If you need a check at runtime, you write it yourself, for example with typeof."],
+    ["Why does value instanceof User fail for an interface?", "An interface is only a type, so it is gone when the program runs. instanceof needs something real on the right side, such as a class. For an interface, check the fields of the value."],
+    ["Does TypeScript make a program faster or slower?", "Neither. The types are removed, so the same JavaScript runs. TypeScript helps while you write the code, not while it runs."]
+  ],
+  "intro": [
+    ["Types are notes about values", "This interface says what a user looks like. The compiler and your editor read it.", { "file": "main.ts", "line": [1, 4], "value": { "on": [0, 1] } }],
+    ["First, the compiler compares", "nextAge wants a User, and asha has both fields with the right types. So there is no error.", { "line": [6, 11], "hover": { "asha": "User", "nextAge": "(user: User) => number" }, "parts": { "on": ["ts"] }, "value": { "rows": [["name", "string", "+\"Asha\""], ["age", "number", "+20"]] } }]
+  ],
+  "running": [
+    ["The interface is removed", "Node runs JavaScript, and JavaScript has no interface. So this part cannot stay.", { "line": [1, 4], "parts": { "ts": [": User", ": number", "nextAge()"], "gone": ["*interface"] } }],
+    ["The notes after the names go too", "“: User” and “: number” were only for the compiler. This is what line 6 looks like without them.", { "file": "main.js", "line": 1, "parts": { "ts": ["nextAge()"], "gone": ["interface", "*: User", "*: number"] } }],
+    ["Everything else stays the same", "No value is changed, and no check is added. What is left is plain JavaScript.", { "line": [1, 11], "parts": { "ts": [], "js": ["*nextAge()"] } }],
+    ["Asha will be 21", "The age is a real number, so 20 + 1 is 21. All is fine, because you wrote this user yourself.", { "line": [5, 6], "print": "21", "value": { "on": [1] } }],
+    ["Ben comes from a server", "JSON.parse reads a text while the program runs. The compiler cannot look inside, so it believes your note “: User”.", { "file": "main.ts", "line": [13, 14], "hover": { "ben": "User" }, "value": { "rows": [["name", "string", "*?"], ["age", "number", "*?"]] } }],
+    ["The age of Ben is a text", "The server sent “30” in quotes. The type says number, but the type is gone, so nobody compares them.", { "file": "main.js", "line": [8, 9], "value": { "rows": [["name", "string", "+\"Ben\""], ["age", "number", "!\"30\""]] } }],
+    ["nextAge gives 301", "With a text, + puts both parts together: “30” and 1 become “301”. There is no error, only a wrong number.", { "line": [2, 10], "print": "301", "value": { "on": [1] }, "ask": { "text": "The age is the text \"30\". What does nextAge(ben) print?", "options": ["31", "301", "an error"], "answer": "301" } }],
+    ["typeof looks at the real value", "typeof is JavaScript, so it is still there. It says string, no matter what the type said.", { "line": 11, "print": "string", "value": { "rows": [["name", "string", "+\"Ben\""], ["age", "!number", "+\"30\""]] } }],
+    ["User is gone when instanceof runs", "instanceof is JavaScript and needs something real on its right side. An interface leaves nothing behind.", { "file": "wrong.ts", "line": 11, "error": "'User' only refers to a type, but is being used as a value here.", "parts": { "gone": ["!interface", ": User", ": number"] }, "ask": { "text": "Can you ask “value instanceof User” for an interface?", "options": ["yes, User is a type", "no, User is gone"], "answer": "no, User is gone" } }],
+    ["A class is not removed", "A class is real JavaScript. It is still there when the program runs, so you can ask for it.", { "line": [5, 10], "hover": { "Cart": "typeof Cart" }, "parts": { "js": ["nextAge()", "*class Cart"] } }]
+  ],
+  "ending": [
+    ["Two moments", "While you write, the types count. While the program runs, only the real values count.", { "file": "main.ts", "line": 14, "parts": { "on": ["js"] }, "value": { "rows": [["name", "string", "+\"Ben\""], ["age", "number", "!\"30\""]] } }],
+    ["Check data from outside yourself", "An answer of a server, a file or a form can be anything. Test it with JavaScript before you use it.", { "line": [13, 16], "value": { "on": [0, 1] } }]
+  ]
+}

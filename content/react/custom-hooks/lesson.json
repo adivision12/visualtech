@@ -1,0 +1,44 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "tree": { "kind": "tree", "title": "Who calls whom", "nodes": { "App": {}, "Menu": { "in": "App" }, "Lamp": { "in": "App" } } },
+    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+  },
+  "ideas": [
+    "A custom hook is a function that calls other hooks. Its name starts with use.",
+    "It shares the code, not the state. Every component that calls it gets a state of its own.",
+    "The state belongs to the component that renders, not to the hook.",
+    "When the state changes, React renders the component, and the hook runs again with it."
+  ],
+  "uses": [
+    ["Where you see it", "useToggle, useDebounce, useOnlineStatus, useLocalStorage, and the hooks of most libraries."],
+    ["Common mistake", "Calling the same hook in two components and expecting that they see the same value. Each call has its own."],
+    ["When to write one", "When an effect or some lines of state appear again, or when a good name makes the component easier to read."]
+  ],
+  "interview": [
+    ["Do two components that use the same custom hook share state?", "No. Each call is independent and has its own state. To share the state itself, move it up to the parent or put it in a context."],
+    ["What makes a function a custom hook?", "It calls other hooks, and its name starts with use and a capital letter. With this name React tools can check the rules of hooks. A function that calls no hook should not have such a name."],
+    ["When does the code of a custom hook run?", "In every render of the component that calls it. You can think of it as a part of the body of that component. So it has to be pure, and it always gets the newest props and state."]
+  ],
+  "intro": [
+    ["Two components need the same logic", "A menu is open or closed. A lamp is on or off. You could write the same lines in both of them.", { "line": [9, 21], "tree": { "on": ["Menu", "Lamp"] } }],
+    ["Move the lines into a function", "A function that calls hooks is a custom hook. It starts with use, so everyone can see what it is.", { "line": [3, 7], "tree": { "notes": { "Menu": "calls it", "Lamp": "calls it" } } }]
+  ],
+  "running": [
+    ["Menu renders and calls useToggle", "It is a normal function call. React does not know that you wrote this hook yourself.", { "line": 10, "tree": { "done": ["App"], "on": ["Menu"], "add": { "hookA": { "in": "Menu", "label": "useToggle" } }, "send": [["Menu", "hookA", "call"]] } }],
+    ["useState makes a state for Menu", "The line is in useToggle, but Menu is the component that renders now. So the state belongs to Menu.", { "line": 4, "tree": { "on": ["hookA"], "set": { "hookA": ["isOn: false"] } } }],
+    ["The hook gives back two things", "Menu gets the value and the function toggle. It gives the value a name of its own: isOpen.", { "line": [10, 11], "print": "Menu: false", "tree": { "on": ["Menu"], "send": [["hookA", "Menu", "false, toggle"]] } }],
+    ["Lamp calls it, and now there are two states", "The code is the same, but another component renders. So useState makes a second state, only for Lamp.", { "line": [17, 18], "print": "Lamp: false", "tree": { "on": ["Lamp"], "done": ["Menu"], "add": { "hookB": { "in": "Lamp", "label": "useToggle", "has": ["isOn: false"] } }, "send": [["Lamp", "hookB", "call"]] }, "ask": { "text": "Lamp calls useToggle, too. How many isOn states are there then?", "options": ["still one", "two"], "answer": "two" } }],
+    ["The page is ready", "Each button has the toggle function of its own component.", { "line": 24, "link": ["tree", "screen", "commit"], "tree": { "done": ["App", "Menu", "Lamp"] }, "screen": ["[Open menu]", "[Light on]"] }],
+    ["A click on Open menu", "toggle sets the state from false to true. It knows only the state of Menu.", { "line": 5, "click": "Open menu", "tree": { "on": ["hookA"], "set": { "hookA": ["isOn: true"] } } }],
+    ["Only Menu renders again", "The state that has changed belongs to Menu. useToggle runs again with it, like a part of its body.", { "line": [10, 11], "print": "Menu: true", "tree": { "on": ["Menu"], "send": [["hookA", "Menu", "true, toggle"]], "skip": ["App", "Lamp", "hookB"] }, "ask": { "text": "Both components use useToggle. Which one renders now?", "options": ["Menu", "Lamp", "both"], "answer": "Menu" } }],
+    ["The menu opens, the lamp stays off", "The two have the same hook, but nothing connects them.", { "line": 13, "link": ["tree", "screen", "Close menu"], "tree": { "done": ["Menu"] }, "screen": ["[Close menu]", "[Light on]"] }],
+    ["A click on Light on", "Now the second state changes, and only Lamp renders.", { "line": 5, "click": "Light on", "print": "Lamp: true", "tree": { "on": ["Lamp", "hookB"], "set": { "hookB": ["isOn: true"] }, "skip": ["App", "Menu", "hookA"] } }],
+    ["Each one has its own switch", "You wrote the logic once, and React keeps one state for each component that uses it.", { "line": 20, "link": ["tree", "screen", "Light off"], "tree": { "done": ["Lamp"] }, "screen": ["[Close menu]", "[Light off]"] }]
+  ],
+  "ending": [
+    ["The code is shared, the state is not", "useToggle is only code. The values live in React, one for each component that calls it.", { "line": [3, 7], "tree": { "done": ["hookA", "hookB"] } }],
+    ["To share the state, move it up", "When two components need the same value, keep it in their parent and hand it down.", { "line": [23, 25], "tree": { "on": ["App"], "notes": { "App": "one state for both" } } }]
+  ]
+}

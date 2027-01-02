@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: "VisualTech: see how code thinks", template: "%s | VisualTech" },
-  description: "Free visual lessons for algorithms, JavaScript and system design. Watch each step, predict the next one, and understand why.",
+  description: "Free visual lessons for algorithms, JavaScript, React, Next.js, Node.js and system design. Watch each step, predict the next one, and understand why.",
 };
 
 export const viewport: Viewport = { colorScheme: "light dark" };

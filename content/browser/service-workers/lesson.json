@@ -1,0 +1,58 @@
+{
+  "files": ["page.js", "sw.js"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "page": { "label": "Browser tab", "at": [0, 0] },
+        "sw": { "label": "Service worker", "at": [1, 0] },
+        "server": { "label": "Server", "at": [2, 0] },
+        "cache": { "label": "Cache", "at": [1, 1] }
+      },
+      "links": [["page", "sw"], ["sw", "server"], ["sw", "cache"]],
+      "start": { "cache": { "rows": [] } }
+    },
+    "versions": {
+      "kind": "lists",
+      "lists": { "next": "Next", "active": "Active", "see": "You see" },
+      "rows": [["next", "active", "see"]]
+    }
+  },
+  "ideas": [
+    "A service worker is a script of yours between the page and the network.",
+    "install saves the files, activate cleans up, and fetch answers the requests.",
+    "With saved files, the page also opens without internet.",
+    "A new version waits until no tab uses the old one. A reload is not enough."
+  ],
+  "uses": [
+    ["Where you see it", "Apps that open in a train without internet, websites that you can install on a phone, and push messages."],
+    ["Common mistake", "Answering with the saved page first, and then wondering why people still see the old version after an update."],
+    ["No waiting", "self.skipWaiting() in install lets a new version take over at once. But an open page can then get files that are too new for it."]
+  ],
+  "interview": [
+    ["What is a service worker?", "A script that the browser runs beside the page, without access to the document. It gets an event for each request of your site, and it can answer from a cache or from the network. It makes offline pages and push messages possible. It needs https, and localhost is allowed for tests."],
+    ["Why do people still see the old version after an update?", "The new service worker is installed, but it waits as long as a tab uses the old one. A reload does not change that, and the old one still answers from its cache. When all tabs are closed, the new one becomes active. skipWaiting skips the waiting."],
+    ["What is the difference between a web worker and a service worker?", "A web worker belongs to one page and does heavy calculations for it. A service worker belongs to the whole site, answers requests for all its tabs, and can start when no page is open. Neither of them can touch the document."]
+  ],
+  "intro": [
+    ["Without internet, a page is an error", "The browser asks the server for every file. In a tunnel, there is no answer, and so there is no page.", { "web": { "down": ["server"] }, "versions": { "see": ["!error"] } }],
+    ["A script can stand in between", "A service worker is a file of yours. It sees each request of the page and decides where the answer comes from.", { "web": { "send": [["page", "sw", "GET /"], ["sw", "server", "GET /"]] }, "versions": { "see": [] } }]
+  ],
+  "running": [
+    ["The first page asks for a worker", "This visit came from the server, as always. Now the browser loads sw.js and starts it.", { "file": "page.js", "line": 3, "web": { "send": [["server", "sw", "sw.js"]] }, "versions": { "next": ["*sw v1"], "see": ["Shop v1"] } }],
+    ["install saves three files", "waitUntil says: not ready yet. When one file fails, the browser throws this version away.", { "file": "sw.js", "line": [4, 11], "print": "install v1", "web": { "send": [["sw", "server", "3 files?"], ["server", "sw", "3 files"], ["sw", "cache", "save"]], "state": { "cache": { "rows": ["v1"] } } } }],
+    ["activate puts v1 in charge", "There is no older version in use, so v1 does not have to wait.", { "line": [13, 21], "print": "activate v1", "web": { "on": ["sw"] }, "versions": { "next": [], "active": ["*sw v1"] } }],
+    ["Not this page, it started without one", "A page that began without a worker stays without one. At the next visit, the worker is there from the start.", { "file": "page.js", "line": 6, "print": "worker: false", "web": { "on": ["page"] }, "ask": { "text": "v1 is active. Does it answer the requests of this open page?", "options": ["yes, from now on", "no, not this page"], "answer": "no, not this page" } }],
+    ["At the next visit, the cache answers", "The worker gets a fetch event for each request. It finds the file in the cache, so the server is not asked.", { "file": "sw.js", "line": [23, 28], "print": "worker: true", "web": { "send": [["page", "sw", "GET /"], ["sw", "cache", "GET /"], ["cache", "sw", "saved page"], ["sw", "page", "Shop v1"]] } }],
+    ["The prices are not in the cache", "match finds nothing. So the worker asks the server, like a page without a worker does.", { "line": [25, 26], "web": { "send": [["page", "sw", "/prices"], ["sw", "cache", "/prices"], ["cache", "sw", "nothing"], ["sw", "server", "/prices"], ["server", "sw", "12 euros"], ["sw", "page", "12 euros"]] } }],
+    ["Without internet, the shop still opens", "The page, its script and the logo are saved. Only the prices fail, because nobody has put them into the cache.", { "line": 25, "web": { "down": ["server"], "send": [["page", "sw", "GET /"], ["sw", "cache", "GET /"], ["cache", "sw", "saved page"], ["sw", "page", "Shop v1"]] }, "versions": { "see": ["+Shop v1"] }, "ask": { "text": "The internet is gone. What do you see when you open the shop?", "options": ["an error", "the shop"], "answer": "the shop" } }],
+    ["You put version 2 online", "At a visit, the browser looks if sw.js has changed. VERSION is v2 now, and that is enough. v2 installs beside v1.", { "line": [1, 11], "print": "install v2", "web": { "send": [["server", "sw", "new sw.js"], ["sw", "cache", "save"]], "state": { "cache": { "rows": ["v1", "v2"] } } }, "versions": { "next": ["*sw v2"], "see": ["see|Shop v1"] } }],
+    ["After a reload, it is still version 1", "v2 waits until no tab uses v1. In a reload, the old page stays until the new one comes, so v1 never gets free.", { "line": [23, 28], "web": { "send": [["page", "sw", "GET /"], ["sw", "cache", "GET /"], ["cache", "sw", "v1"], ["sw", "page", "Shop v1"]] }, "versions": { "next": ["~sw v2"], "see": ["!see|Shop v1"] }, "ask": { "text": "You reload the page. Which version do you see?", "options": ["version 1", "version 2"], "answer": "version 1" } }],
+    ["All tabs are closed, and v2 takes over", "Now activate deletes the old cache. It could not do that before, because v1 still needed it.", { "line": [13, 21], "print": "activate v2", "web": { "state": { "cache": { "rows": [{ "old": "v1" }, "v2"] } }, "on": ["sw"], "off": ["page"] }, "versions": { "next": [], "active": ["*sw v2"], "see": [] } }],
+    ["The next visit shows version 2", "So with this worker, people see a new version one visit later than you may think.", { "line": [23, 28], "web": { "state": { "cache": { "rows": ["v2"] } }, "send": [["page", "sw", "GET /"], ["sw", "cache", "GET /"], ["cache", "sw", "v2"], ["sw", "page", "Shop v2"]] }, "versions": { "see": ["+see|Shop v2"] } }]
+  ],
+  "ending": [
+    ["You choose for each request", "Cache first is fast, but the answer can be old. Network first is fresh, but slower. Many apps use both.", { "line": [23, 28], "web": { "send": [["sw", "cache", "fast"], ["sw", "server", "fresh"]] } }],
+    ["It only works with https", "It can change every answer of your site, so nobody on the way may swap the file. localhost is allowed for tests.", { "file": "page.js", "line": 3, "web": { "on": ["sw"] } }]
+  ]
+}

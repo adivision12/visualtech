@@ -1,0 +1,44 @@
+{
+  "files": ["shop.html"],
+  "panels": {
+    "loads": { "kind": "time", "title": "The downloads, the same for all", "lanes": ["map.js (big)", "nav.js (small)"], "end": 1300 },
+    "pages": { "kind": "time", "title": "What each page does", "lanes": ["1 normal", "2 async", "3 defer", "4 module"], "end": 1300 }
+  },
+  "ideas": [
+    "A normal script stops the page. The browser reads no more HTML until the script is here and has run.",
+    "async loads beside the page and runs as soon as it is here, in any order.",
+    "defer loads beside the page and runs when all the HTML is read, in the order of the page.",
+    "A script with type=\"module\" waits like defer, without the word."
+  ],
+  "uses": [
+    ["Where you see it", "Every website with JavaScript. Build tools such as Vite write a module script into the head for you."],
+    ["Common mistake", "A normal script in the head that looks for a button. The button is not read yet, so querySelector gives null."],
+    ["The ready event", "DOMContentLoaded waits for defer and module scripts. It does not wait for async scripts."]
+  ],
+  "interview": [
+    ["What is the difference between async and defer?", "Both load beside the HTML. An async script runs as soon as it is here, so the order is not sure, and it can interrupt the reading. A defer script runs after all the HTML is read, in the order of the page."],
+    ["Why did people put scripts at the end of the body?", "So that the text is read and shown before a script can stop it. With defer in the head you get the same, and the download starts earlier."],
+    ["Do you need defer on a module script?", "No. Module scripts wait until the document is read, and defer has no effect on them. But async does: then the module runs as soon as it and its imports are here."]
+  ],
+  "intro": [
+    ["The browser reads HTML line by line", "It starts while the rest is still on its way. In our test, the last piece of HTML comes after 1000 ms.", { "line": [20, 22], "pages": { "now": 0, "marks": [[1000, "HTML complete"]] } }],
+    ["Two scripts are in the head", "map.js is big and needs 600 ms to arrive. nav.js is small and needs 200 ms.", { "line": [5, 6], "loads": { "bars": [["map.js (big)", 0, 600, "on the way"], ["nav.js (small)", 0, 200]] } }],
+    ["We open four pages together", "They have the same scripts and the same text. Only the script tags are written in another way.", { "line": [4, 18] }]
+  ],
+  "running": [
+    ["All four pages ask for both files", "The browser looks ahead for files that it will need. So both downloads start at once, also on page 1.", { "line": [4, 18], "loads": { "now": 50 } }],
+    ["Page 1 stops at the first script", "A normal script could change the page. So the browser reads no line below it before the script has run.", { "line": 5, "pages": { "now": 50, "bars": [["1 normal", 0, 600, "waits, white", "bad"]] } }],
+    ["Pages 2, 3 and 4 go on reading", "async, defer and module all say: load this file beside the HTML. The text is on the screen already.", { "line": [8, 18], "loads": { "now": 130 }, "pages": { "now": 130, "bars": [["2 async", 0, 200, "read"], ["3 defer", 0, 1000, "reads the HTML"], ["4 module", 0, 1000, "reads the HTML"]] } }],
+    ["nav.js is here, and async runs it", "async means: run as soon as you are here. It does not matter that map.js stands first.", { "line": 10, "loads": { "now": 290 }, "pages": { "now": 290, "bars": [["2 async", 200, 350, "nav"]] }, "ask": { "text": "nav.js is here first. Which page runs it at once?", "options": ["1 normal", "2 async", "3 defer"], "answer": "2 async" } }],
+    ["Then page 2 reads on", "A running script and the reading of HTML share one thread. So the script stops page 2 too, but only for a moment.", { "line": [20, 22], "loads": { "now": 450 }, "pages": { "now": 450, "bars": [["2 async", 350, 600, "read"]] } }],
+    ["map.js is here at last", "Pages 1 and 2 run it. On page 2 the order was nav, then map. With another network it can be map, then nav.", { "line": [5, 9], "loads": { "now": 700 }, "pages": { "now": 700, "bars": [["1 normal", 600, 750, "map"], ["2 async", 600, 750, "map"]] } }],
+    ["Page 1 runs nav.js, then shows text", "Both scripts ran before the h1 was read. If they look for it, they find nothing.", { "line": 6, "loads": { "now": 940 }, "pages": { "now": 940, "bars": [["1 normal", 750, 900, "nav"], ["1 normal", 900, 1000], ["2 async", 750, 1000, "read"]] } }],
+    ["defer waited for the last line of HTML", "Now all the HTML is read, and map.js may run. It finds every element of the page.", { "line": 13, "loads": { "now": 1070 }, "pages": { "now": 1070, "bars": [["3 defer", 1000, 1150, "map"]] }, "ask": { "text": "Both files are here. When does page 3 run them?", "options": ["right now", "after the last line"], "answer": "after the last line" } }],
+    ["A module waits in the same way", "You do not have to write defer. It is how all scripts with type=\"module\" work.", { "line": [16, 18], "loads": { "now": 1150 }, "pages": { "now": 1150, "bars": [["4 module", 1000, 1150, "map"]] } }],
+    ["map first, then nav", "nav.js was here long before. But defer and module keep the order of the page, so nav can use what map made.", { "line": [12, 18], "loads": { "now": 1300 }, "pages": { "now": 1300, "bars": [["3 defer", 1150, 1300, "nav"], ["4 module", 1150, 1300, "nav"]] } }]
+  ],
+  "ending": [
+    ["Only page 1 was white for so long", "The scripts did not come sooner on pages 3 and 4. But the person could read the text while they came.", { "line": [12, 14] }],
+    ["Use defer or a module for your own code", "The order is sure, and the page is complete. async is for a script that needs nobody, such as a visitor counter.", { "line": [12, 18], "ask": { "text": "Your script needs the whole page and a fixed order. What do you write?", "options": ["nothing", "async", "defer"], "answer": "defer" } }]
+  ]
+}

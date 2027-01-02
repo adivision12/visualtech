@@ -1,0 +1,56 @@
+{
+  "files": ["page.js", "api.js", "api-fixed.js"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "page": { "label": "page.js", "at": [0, 0] },
+        "browser": { "label": "Browser", "at": [1, 0] },
+        "api": { "label": "api.com", "at": [2, 0] },
+        "terminal": { "label": "Terminal", "at": [1, 1] }
+      },
+      "links": [["page", "browser"], ["browser", "api"], ["terminal", "api"]]
+    },
+    "headers": { "kind": "table", "columns": ["header", "value"] }
+  },
+  "ideas": [
+    "An origin is the protocol, the name and the port together. A page may only read from its own.",
+    "The request to another origin goes out, but the browser hides the answer from the page.",
+    "The other server opens the door with the header Access-Control-Allow-Origin.",
+    "For a PUT, a DELETE or JSON, the browser asks first with an OPTIONS request."
+  ],
+  "uses": [
+    ["Where you see it", "A page and its API on two addresses. localhost:3000 and localhost:4000 are enough, because the port counts too."],
+    ["Common mistake", "Writing mode: \"no-cors\" to make the error go away. The error is gone, but the answer is empty, and your code can never read it."],
+    ["Know the words", "Chrome says Failed to fetch, Firefox says NetworkError, and Safari says Load failed. It can be CORS, but also a dead network."]
+  ],
+  "interview": [
+    ["What is CORS?", "Cross-Origin Resource Sharing. By default, a page cannot read answers from another origin. With CORS headers, the other server tells the browser which origins may read them. So it makes the strict rule of the browser a little more open."],
+    ["When does the browser send a preflight?", "When the request is more than an old HTML form could send: a PUT, PATCH or DELETE, a header of your own, or a JSON body. A normal GET has no preflight. With Access-Control-Max-Age, the browser can remember the answer for a while."],
+    ["Does CORS protect the API?", "No. It protects the people who use a browser, so that other websites cannot read their data. curl or another server ignores it. The API still has to check who is asking, and what this person may do."]
+  ],
+  "intro": [
+    ["In the terminal, it works", "curl is a small program that sends requests. It asks api.com for a price, and it gets the price.", { "web": { "send": [["terminal", "api", "GET /price"], ["api", "terminal", "12 euros"]], "notes": { "terminal": "12 euros" } } }],
+    ["Now a page of shop.com wants the same", "These are two origins. An origin is the protocol, the name and the port, for example https://shop.com.", { "web": { "on": ["page", "api"] } }],
+    ["The browser is careful here", "You are logged in to your mail. Without a rule, any website you open could ask for your mails and read them.", { "web": { "send": [["page", "browser", "your mails?"]], "notes": { "browser": "no" } } }]
+  ],
+  "running": [
+    ["The page asks for a price", "fetch gives the request to the browser. The browser is always in between, also when you do not see it.", { "file": "page.js", "line": 5, "web": { "send": [["page", "browser", "GET /price"]] } }],
+    ["The browser says who is asking", "It sends the request and adds the header Origin. A page cannot change this header.", { "line": 5, "web": { "send": [["browser", "api", "GET /price"]] }, "headers": { "rows": [["Origin", "shop.com"]], "on": [0] } }],
+    ["The API answers as always", "Its code runs, and the price comes back with status 200. Nothing has stopped this request.", { "file": "api.js", "line": [4, 5], "print": "api GET", "web": { "send": [["api", "browser", "200"]], "notes": { "browser": "12 euros" } }, "headers": { "rows": [["status", "200"]] } }],
+    ["The page gets an error, not the price", "The browser has the answer and keeps it back. The API did not say that shop.com may read it.", { "file": "page.js", "line": 5, "print": "!TypeError: Failed to fetch", "web": { "send": [["browser", "page", "TypeError", "bad"]], "notes": { "browser": "12 euros" } }, "headers": { "rows": [["status", "200"], ["…Allow-Origin", "!missing"]], "on": [1] }, "ask": { "text": "The answer is back in the browser. What does the page get?", "options": ["the price", "an error"], "answer": "an error" } }],
+    ["The API says who may read", "The full name is Access-Control-Allow-Origin. The repair belongs on the server, and not in the page.", { "file": "api-fixed.js", "line": 7, "web": { "on": ["api"] }, "headers": { "rows": [["status", "200"], ["…Allow-Origin", "+shop.com"]], "on": [1] } }],
+    ["Now the page can read the price", "The browser compares the header with the origin of the page. They are the same, so it opens the answer.", { "file": "page.js", "line": [5, 6], "print": ["api GET", "12 euros"], "web": { "send": [["api", "browser", "200"], ["browser", "page", "12 euros"]] }, "headers": { "done": [1] } }],
+    ["Next, the page changes the cart", "This is a PUT with JSON. An old HTML form could never send that, so many servers do not expect it.", { "line": [10, 14], "web": { "send": [["page", "browser", "PUT /cart"]] }, "headers": { "rows": [] } }],
+    ["First comes an OPTIONS request", "The browser only asks: may shop.com send a PUT with JSON? This question is called a preflight.", { "file": "api-fixed.js", "line": [6, 9], "print": "api OPTIONS", "web": { "send": [["browser", "api", "OPTIONS"]] }, "headers": { "rows": [["Origin", "shop.com"], ["…Request-Method", "PUT"]], "on": [1] }, "ask": { "text": "What does the browser send to the API first?", "options": ["the PUT", "an OPTIONS request", "nothing"], "answer": "an OPTIONS request" } }],
+    ["The API says yes to both", "PUT is allowed, and so is the header Content-Type, which says that the body is JSON.", { "line": [10, 15], "web": { "send": [["api", "browser", "204"]] }, "headers": { "rows": [["…Allow-Methods", "PUT"], ["…Allow-Headers", "Content-Type"]], "done": [0, 1] } }],
+    ["Now the real PUT goes out", "This one changes the cart. So for one fetch in your code, the API gets two requests.", { "line": 17, "print": "api PUT", "web": { "send": [["browser", "api", "PUT /cart"], ["api", "browser", "200"], ["browser", "page", "saved"]] }, "headers": { "done": [0, 1] } }],
+    ["Without a yes, the PUT never leaves", "Our first api.js has no such headers. A PUT can change data, so the browser checks before and not after.", { "file": "api.js", "line": [3, 7], "web": { "send": [["browser", "api", "OPTIONS"], ["api", "browser", "no headers", "bad"]] }, "headers": { "rows": [["…Allow-Origin", "!missing"]], "on": [0] }, "ask": { "text": "What if the API does not say yes? Does the PUT arrive?", "options": ["yes, it arrives", "no, it never leaves"], "answer": "no, it never leaves" } }],
+    ["A star does not work with cookies", "* lets every website read. When the page sends cookies, the answer is personal, and the browser says no.", { "file": "api-fixed.js", "line": 7, "web": { "send": [["page", "browser", "with cookies"], ["browser", "api", "GET + cookie"], ["api", "browser", "*"], ["browser", "page", "TypeError", "bad"]] }, "headers": { "rows": [["…Allow-Origin", "!*"]], "on": [0] } }],
+    ["So why did it work in the terminal?", "curl is no browser, so nobody holds the answer back. CORS protects people, and not your API.", { "web": { "send": [["terminal", "api", "GET /price"], ["api", "terminal", "12 euros"]], "off": ["browser", "page"], "notes": { "terminal": "12 euros" } }, "headers": { "rows": [] } }]
+  ],
+  "ending": [
+    ["The other server opens the door", "No code in the page can do that. If the API is not yours, ask it from your own server instead.", { "line": 7, "web": { "send": [["api", "browser", "shop.com: yes"]] }, "headers": { "rows": [["…Allow-Origin", "+shop.com"]], "on": [0] } }],
+    ["Read the console of the browser", "Your code only learns that fetch failed. The console says which header is missing or wrong.", { "file": "page.js", "line": 5, "web": { "on": ["browser"] } }]
+  ]
+}

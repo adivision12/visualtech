@@ -1,0 +1,55 @@
+{
+  "files": ["main.js", "visit.js"],
+  "run": "node",
+  "panels": {
+    "walk": {
+      "kind": "flow",
+      "parts": {
+        "browser": { "label": "Browser", "at": [0, 1] },
+        "logger": { "label": "Logger", "at": [1, 0] },
+        "guard": { "label": "Table guard", "at": [2, 1] },
+        "route": { "label": "Menu route", "at": [1, 2] }
+      },
+      "links": [["browser", "logger"], ["logger", "guard"], ["guard", "route"], ["route", "browser"]]
+    }
+  },
+  "ideas": [
+    "Middleware is a function with req, res and next. It stands between a request and its answer.",
+    "Express calls your functions in the order in which you added them.",
+    "Each one either answers or calls next(). If it does neither, the request waits.",
+    "All of them get the same req, so an early one can prepare something for a later one."
+  ],
+  "uses": [
+    ["Where you see it", "Log lines, reading JSON with express.json(), login checks, and limits for too many requests."],
+    ["Common mistake", "A return inside an if, without an answer. The function ends, but the browser still waits."],
+    ["Only for some paths", "app.use(\"/admin\", check) runs only for paths that start with /admin. A single route can have one too: app.get(path, check, handler)."]
+  ],
+  "interview": [
+    ["What is middleware in Express?", "A function that gets req, res and next, and runs between the request and the answer. It can read or change req, send an answer, or call next() to go on. Express calls them in the order in which they were added."],
+    ["What happens when a middleware does not call next()?", "If it has sent an answer, all is well, and the later functions do not run. If it has not, the request stays open, and the browser waits until it gives up."],
+    ["How does a login check give the user to the route?", "It reads the cookie or the token, puts the user on req, for example as req.user, and calls next(). If the check fails, it answers with 401 and does not call next(), so the route never runs."]
+  ],
+  "intro": [
+    ["Every request needs the same small jobs", "Write a log line, check the address, find out who asks. You do not want to copy this into every route.", { "walk": { "on": ["logger", "guard"] } }],
+    ["Middleware does these jobs", "It is a function that stands between the request and your route. It gets req, res and next.", { "line": [6, 9], "walk": { "on": ["logger"], "notes": { "logger": "req, res, next" } } }]
+  ],
+  "running": [
+    ["Express keeps your functions in a list", "app.use and app.get add to its end. So the order in your file is the order for every request.", { "line": [6, 23], "walk": { "on": ["logger", "guard", "route"], "notes": { "logger": "1", "guard": "2", "route": "3" } } }],
+    ["Table 4 asks for the menu", "Here the program sends the request itself. A browser would do the same.", { "line": 26, "walk": { "send": [["browser", "logger", "/menu?table=4"]] } }],
+    ["The logger runs first", "It has no path, so it runs for every request. It writes a line and gives no answer.", { "line": 7, "print": "log: /menu?table=4", "walk": { "on": ["logger"] } }],
+    ["next() calls the next function", "Express does not go on by itself. It waits until the logger says so.", { "line": 8, "walk": { "send": [["logger", "guard", "next()"]] } }],
+    ["The guard writes the table on req", "All functions get the same req object. So the route can read later what the guard found out.", { "line": [12, 17], "walk": { "on": ["guard"], "notes": { "guard": "table = 4" } } }],
+    ["The route is a function in the list, too", "It comes last, and it has a method and a path. So it runs only for GET and /menu.", { "line": [18, 21], "walk": { "send": [["guard", "route", "next()"]], "notes": { "route": "table = 4" } } }],
+    ["send() gives the answer", "It goes straight back to the browser. Nobody calls next() now, so the walk is over.", { "line": 22, "print": "200 Menu for table 4", "walk": { "send": [["route", "browser", "200"]] } }],
+    ["Now someone asks for table 99", "There are only 20 tables. But this request starts at the top of the list, like every other one.", { "line": 27, "print": "log: /menu?table=99", "walk": { "send": [["browser", "logger", "/menu?table=99"], ["logger", "guard", "next()"]] } }],
+    ["The guard answers, and the route never runs", "It sends 404 and does not call next(). A login check stops people in the same way.", { "line": [14, 16], "print": "404 No such table", "walk": { "send": [["guard", "browser", "404"]], "off": ["route"] }, "ask": { "text": "Which function answers for table 99?", "options": ["the guard", "the logger", "the route"], "answer": "the guard" } }],
+    ["Now the address has no table at all", "Number(undefined) is NaN, which means not a number. So the guard leaves at line 13.", { "line": [12, 13], "print": "log: /menu", "walk": { "send": [["browser", "logger", "/menu"], ["logger", "guard", "next()"]] } }],
+    ["Nobody answers, so the browser waits", "return ends only the function, not the request. There was no answer and no next().", { "line": 13, "walk": { "hot": ["guard"], "off": ["route"], "notes": { "browser": "still waiting" } }, "ask": { "text": "The guard returned early. What does the browser get?", "options": ["an empty page", "nothing, it waits", "an error 500"], "answer": "nothing, it waits" } }],
+    ["After one second we give up", "A real browser waits much longer. The person sees a page that loads and loads, and no error.", { "file": "visit.js", "line": [4, 9], "print": "!TimeoutError", "walk": { "cut": ["browser", "logger"], "off": ["guard", "route"], "notes": { "browser": "gives up" } } }],
+    ["Every way through needs an ending", "Line 13 has to answer as well, for example with 400. Then the browser always hears something.", { "file": "main.js", "line": 13, "walk": { "send": [["guard", "browser", "400"]], "off": ["route"] } }]
+  ],
+  "ending": [
+    ["Answer, or call next()", "Each function does one of the two, and never both. A second answer to the same request throws an error.", { "line": [11, 19], "walk": { "send": [["guard", "route", "next()"]] } }],
+    ["The order is part of your program", "Put the logger below the menu route, and it never hears of a menu that was sent.", { "line": [6, 23], "walk": { "on": ["logger", "guard", "route"], "notes": { "logger": "1", "guard": "2", "route": "3" } } }]
+  ]
+}

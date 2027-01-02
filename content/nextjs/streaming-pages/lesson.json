@@ -1,0 +1,44 @@
+{
+  "files": ["without.tsx", "with.tsx", "parts.tsx"],
+  "panels": {
+    "time": { "kind": "time", "title": "What has the server sent? (ms)", "lanes": ["Without Suspense", "With Suspense"], "end": 2400 },
+    "before": { "kind": "screen", "title": "Without Suspense", "sketch": true },
+    "after": { "kind": "screen", "title": "With Suspense", "sketch": true, "beside": true }
+  },
+  "ideas": [
+    "Without Suspense, the whole page waits for its slowest part.",
+    "With Suspense, the server sends the frame at once, and a loading text where a part is missing.",
+    "Each slow part follows in the same answer, as soon as it is ready.",
+    "Streaming makes nothing faster. It only stops fast parts from waiting for slow ones."
+  ],
+  "uses": [
+    ["Where you see it", "A shop page with slow reviews, a dashboard with many numbers, the answer of an AI that grows word by word."],
+    ["Common mistake", "Putting Suspense inside the slow component, below its await. It has to be outside, around the component that waits."],
+    ["Two parts in one Suspense", "They appear together, when the slower one is ready. Take one Suspense for each part that can stand alone."]
+  ],
+  "interview": [
+    ["What is streaming in Next.js?", "The server sends the HTML of a page in pieces and not all at once. First the frame with loading texts, then each slow part when its data is there. All pieces come in one response, and a small script puts each one in its place."],
+    ["What does Suspense do for a slow component?", "It is a border with a fallback. While something inside is waiting, React shows the fallback, and the rest of the page does not have to wait. On the server, the finished part is sent later in the same response."],
+    ["Does streaming make the page faster?", "The last part comes at the same time as before. But the first byte and the first thing to see come much earlier, because they no longer depend on the slowest query. The browser can also load the JavaScript earlier."]
+  ],
+  "intro": [
+    ["Two parts of this page are slow", "The title is known at once. Similar shoes need one second from the database, and the reviews need two.", { "file": "parts.tsx", "line": [5, 15] }],
+    ["Two people open the page", "They come at the same moment, but they get different versions. One has Suspense around each slow part.", { "file": "with.tsx", "line": [9, 14], "time": { "now": 0 } }]
+  ],
+  "running": [
+    ["The server starts on both pages", "In both versions, Reviews and Similar ask the database at the same time. Now the server has to wait.", { "file": "parts.tsx", "line": [7, 13], "time": { "now": 3, "bars": [["Without Suspense", 0, 2040, "nothing", "bad"]] } }],
+    ["With Suspense: title and price are there", "React sends everything that is ready. Where a part is missing, it puts your loading text.", { "file": "with.tsx", "line": [8, 14], "link": ["time", "after", "first piece"], "time": { "now": 60, "marks": [[6, "6 ms"]], "bars": [["With Suspense", 6, 1006, "frame"]] }, "after": ["# Red shoes, 60 €", "~ Loading reviews…", "~ Loading shoes…"], "ask": { "text": "The database still works. What does the person with Suspense see?", "options": ["nothing yet", "title and price"], "answer": "title and price" } }],
+    ["The browser can start to work as well", "This first piece also names the JavaScript files. The browser loads them while the server waits.", { "line": 8, "time": { "now": 300 } }],
+    ["Without Suspense, nothing is sent", "React cannot leave a hole in the page, because nobody said what to show there. So all of it waits.", { "file": "without.tsx", "line": [8, 10], "time": { "now": 700 } }],
+    ["Similar comes first", "It needs one second, so it is ready first. React sends each part when it is done. The order in your code does not matter.", { "file": "with.tsx", "line": [12, 14], "link": ["time", "after", "Blue boots"], "time": { "now": 1030, "marks": [[1006, "1006"]], "bars": [["With Suspense", 1006, 2007, "+ shoes"]] }, "ask": { "text": "In the code, Reviews is above Similar. Which one is sent first?", "options": ["Reviews", "Similar", "both together"], "answer": "Similar" } }],
+    ["It moves to its place", "The piece comes at the end of the HTML, and it is hidden. A small script beside it puts it where the loading text was.", { "line": 13, "time": { "now": 1100 }, "after": ["# Red shoes, 60 €", "~ Loading reviews…", "Also: Blue boots"] }],
+    ["The other person still sees nothing", "The similar shoes are ready here too. But the server keeps everything back until the last part is there.", { "file": "without.tsx", "line": [9, 10], "time": { "now": 1600 } }],
+    ["The reviews arrive as the last piece", "Now the page is complete. The server closes the answer, which was open all the time.", { "file": "with.tsx", "line": [9, 11], "link": ["time", "after", "3 reviews"], "time": { "now": 2020, "marks": [[2007, "2007"]], "bars": [["With Suspense", 2007, 2400, "all"]] }, "after": ["# Red shoes, 60 €", "3 reviews", "Also: Blue boots"] }],
+    ["Without Suspense, all comes at the end", "The title was known after a few ms, and it is on the screen after two seconds. The slowest part decides.", { "file": "without.tsx", "line": [7, 11], "link": ["time", "before", "whole page"], "time": { "now": 2200, "bars": [["Without Suspense", 2040, 2400, "all"]] }, "before": ["# Red shoes, 60 €", "3 reviews", "Also: Blue boots"] }],
+    ["One request, three pieces", "The browser has asked only once. An HTTP answer may come in chunks, and the browser shows each one when it arrives.", { "file": "with.tsx", "line": [7, 15], "time": { "now": 2300 }, "ask": { "text": "With Suspense, how often did the browser ask for the page?", "options": ["one request", "three requests"], "answer": "one request" } }]
+  ],
+  "ending": [
+    ["The slow part is not faster", "The reviews need two seconds in both versions. With Suspense, the person can read the rest in this time.", { "time": { "now": 2400 } }],
+    ["Put the border close to the slow part", "Everything outside is sent at once. The smaller the part inside Suspense, the more the person sees.", { "line": [9, 11] }]
+  ]
+}

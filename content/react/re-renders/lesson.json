@@ -1,0 +1,48 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "tree": {
+      "kind": "tree",
+      "nodes": { "App": { "has": ["likes: 0"] }, "Title": { "in": "App", "has": ["text: Beach"] }, "Comments": { "in": "App", "has": ["open: false"] } }
+    },
+    "screen": { "kind": "screen", "beside": true }
+  },
+  "ideas": [
+    "A component renders again when its state changes, or when its parent renders.",
+    "New props are not the reason. A child renders with its parent, also when its props are the same.",
+    "To render is to call the functions. The page changes only where the result is different.",
+    "A render starts at the component with the new state and goes down. It never goes up."
+  ],
+  "uses": [
+    ["Where you see it", "You type in a field at the top of the app, and every part of the page renders with each key."],
+    ["Common mistake", "Trying to stop every render. Most of them are so fast that nobody notices. First measure, then change something."],
+    ["How to have fewer", "Put the state close to where it is used. memo or the React Compiler can also skip a child whose props are the same."]
+  ],
+  "interview": [
+    ["When does a React component render again?", "When its own state changes, when its parent renders, or when a context that it reads has a new value. Changed props are not a reason of their own. They come from a parent that renders."],
+    ["Does a child render when its props are the same?", "Yes, normally it does. When the parent renders, React calls its children too. With memo around the child, React compares the props first and skips it when they are the same."],
+    ["Is a render without a change on the page a problem?", "Usually not. Only functions run, and the DOM stays as it is. It is a problem when a component does slow work, or when very many render at once. The Profiler of the React DevTools shows you that."]
+  ],
+  "intro": [
+    ["To render is to call a function", "React calls a component to find out what should be on the page.", { "line": [3, 15], "tree": { "on": ["App"] } }],
+    ["When does it happen again?", "Many people say: when the props change. Title always gets the same text, so let us look at it.", { "line": 9, "tree": { "on": ["Title"] } }]
+  ],
+  "running": [
+    ["App runs first", "It has a Title and a Comments inside.", { "line": [4, 13], "print": "App", "tree": { "on": ["App"] } }],
+    ["Then the two inside it", "React calls them one after the other, in the order in which they stand in App.", { "line": [18, 24], "print": ["Title", "Comments"], "tree": { "done": ["App"], "on": ["Title", "Comments"], "send": [["App", "Title", "render"], ["App", "Comments", "render"]] } }],
+    ["The page is there", "With 0 likes, the photo is New.", { "line": 10, "link": ["tree", "screen", "commit"], "tree": { "done": ["App", "Title", "Comments"] }, "screen": ["# Beach", "New", "[Like]", "[Show all]"] }],
+    ["A click on Like", "likes is in App, so App has to render. Title and Comments do not use this number.", { "line": 6, "click": "Like", "tree": { "on": ["App"], "set": { "App": ["likes: 1"] } } }],
+    ["All three run again", "React does not ask if the props are new. When a parent renders, it calls everything inside it too.", { "line": [9, 12], "print": ["App", "Title", "Comments"], "tree": { "on": ["App", "Title", "Comments"], "send": [["App", "Title", "render"], ["App", "Comments", "render"]] }, "ask": { "text": "Title gets the same text as before. Which functions run now?", "options": ["only App", "App and Title", "all three"], "answer": "all three" } }],
+    ["And nothing changes on the page", "With 1 like, the word is still New. Every result is the same, so React leaves the page alone.", { "line": 10, "link": ["tree", "screen", "no change"], "tree": { "skip": ["App", "Title", "Comments"] }, "ask": { "text": "likes is 1, and all three have run. What changes on the page?", "options": ["nothing", "the word New", "the whole page"], "answer": "nothing" } }],
+    ["One more like", "It is the same again: three functions run, because the state at the top has changed.", { "line": 6, "click": "Like", "print": ["App", "Title", "Comments"], "tree": { "on": ["App", "Title", "Comments"], "set": { "App": ["likes: 2"] }, "send": [["App", "Title", "render"], ["App", "Comments", "render"]] } }],
+    ["This time one word is different", "2 is more than 1, so the photo is Popular. Three functions ran, and one word changed.", { "line": 10, "link": ["tree", "screen", "Popular"], "tree": { "done": ["App"], "skip": ["Title", "Comments"] }, "screen": ["# Beach", "Popular", "[Like]", "[Show all]"] }],
+    ["Now a click on Show all", "This button changes open, and open is in Comments.", { "line": 25, "click": "Show all", "tree": { "on": ["Comments"], "set": { "Comments": ["open: true"] } } }],
+    ["Only Comments runs", "A render starts where the state is, and goes down from there. App is above, and Title is beside it.", { "line": [23, 24], "print": "Comments", "tree": { "on": ["Comments"], "skip": ["App", "Title"] }, "ask": { "text": "The state of Comments has changed. Which functions run?", "options": ["all three", "App and Comments", "only Comments"], "answer": "only Comments" } }],
+    ["The button has a new text", "One function ran, and one text changed.", { "line": 26, "link": ["tree", "screen", "Hide"], "tree": { "done": ["Comments"] }, "screen": ["# Beach", "Popular", "[Like]", "[Hide all]"] }]
+  ],
+  "ending": [
+    ["Rendering is not changing the page", "Render calls functions. What they return decides if the page changes at all.", { "line": 10, "tree": { "on": ["App", "Title", "Comments"] } }],
+    ["Keep the state low", "State high up makes everything below render. State close to its button makes only a small part render.", { "line": [4, 23], "tree": { "on": ["Comments"], "skip": ["App", "Title"] } }]
+  ]
+}

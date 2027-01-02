@@ -1,0 +1,52 @@
+{
+  "files": ["proxy.ts", "page.tsx"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "browser": { "label": "Browser", "at": [0, 1] },
+        "proxy": { "label": "proxy.ts", "at": [1, 0] },
+        "pages": { "label": "Your app", "at": [2, 1] }
+      },
+      "links": [["browser", "pages"], ["browser", "proxy"], ["proxy", "pages"]]
+    },
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com", "start": ["# Shop"], "beside": true }
+  },
+  "ideas": [
+    "proxy.ts runs before the page. It sees the address, the cookies and the headers of a request.",
+    "A redirect sends the browser to another address. A rewrite shows another page at the same address.",
+    "The matcher says which requests go through the proxy. Without it, all of them do.",
+    "It is good for quick decisions. The real permission check belongs to the data."
+  ],
+  "uses": [
+    ["Where you see it", "Sending people to the login, showing a new page to a few of them, choosing a language, setting headers for many pages."],
+    ["Common mistake", "Asking a database or a slow API in the proxy. Every request that matches has to wait for it, also when a link is only loaded in advance."],
+    ["Maybe you need none", "For a fixed rule such as /old to /new, the redirects in next.config.ts are enough."]
+  ],
+  "interview": [
+    ["What is proxy.ts, and where is middleware.ts?", "It is the same idea with a new name. Since Next.js 16, the file is called proxy.ts and the function is called proxy. It runs on the server before a page or a route handler, and can redirect, rewrite, set headers or answer itself."],
+    ["What is the difference between a redirect and a rewrite?", "A redirect is an answer to the browser: go to this other address. So there is a second request, and the address bar changes. A rewrite happens on the server. The person sees another page, but the address stays the same."],
+    ["Why is a check in the proxy not enough?", "It should be quick, so it mostly looks only at the cookie. And a wrong matcher can leave out an address, or a Server Action on that page. So the check has to be done again close to the data, where nobody can go around it."]
+  ],
+  "intro": [
+    ["Many pages start with the same question", "Is this person logged in? Should they see the new page? You do not want to ask that in every file.", { "web": { "send": [["browser", "pages", "GET /account"], ["browser", "pages", "GET /shoes"]] } }],
+    ["proxy.ts sees the request first", "It is one function beside your folder app. It can let a request go on, or send it somewhere else.", { "line": 4, "web": { "add": ["proxy"], "send": [["browser", "proxy", "request"], ["proxy", "pages", "go on"]] } }]
+  ],
+  "running": [
+    ["You open /account", "The request stops at the proxy. No page has run yet.", { "line": [4, 5], "web": { "send": [["browser", "proxy", "GET /account"]] }, "screen": { "url": "shop.com/account", "lines": ["~ Loading…"] } }],
+    ["The proxy looks for a cookie", "Cookies come along with the request. So it can see one at once, without a database.", { "line": [8, 9], "web": { "on": ["proxy"], "notes": { "proxy": "no session" } } }],
+    ["Redirect: the browser goes to /login", "The answer is only a new address, with the status 307. So the browser sends a second request.", { "line": 10, "web": { "send": [["proxy", "browser", "307: /login"], ["browser", "pages", "GET /login"], ["pages", "browser", "HTML"]] }, "screen": { "url": "shop.com/login", "lines": ["# Log in"] } }],
+    ["Later you come back with a cookie", "Now NextResponse.next() runs. It means: go on to the page.", { "line": 16, "web": { "send": [["browser", "proxy", "GET /account"], ["proxy", "pages", "go on"], ["pages", "browser", "HTML"]] }, "screen": { "url": "shop.com/account", "lines": ["# Hello, Asha"] } }],
+    ["On its way, the answer gets a header", "X-Frame-Options says: no other website may show this page inside its own. You write that once for many pages.", { "line": 17, "web": { "send": [["proxy", "browser", "header"]], "notes": { "browser": "X-Frame-Options" } } }],
+    ["The shop tests a new page for shoes", "Some people got the cookie beta. They should see the new page when they open /shoes.", { "line": 13, "web": { "send": [["browser", "proxy", "GET /shoes"]], "notes": { "proxy": "beta: yes" } }, "screen": { "url": "shop.com/shoes", "lines": ["~ Loading…"] } }],
+    ["Rewrite: the address is still /shoes", "The proxy takes the other page on the server. The browser gets one normal answer and does not know about it.", { "line": 14, "web": { "send": [["proxy", "pages", "/shoes/new"], ["pages", "browser", "HTML"]], "notes": { "pages": "/shoes/new" } }, "screen": ["# Shoes, new page"], "ask": { "text": "The proxy rewrites to /shoes/new. What does the address bar say?", "options": ["/shoes", "/shoes/new"], "answer": "/shoes" } }],
+    ["The matcher chooses who must stop", "Only /shoes and all addresses under /account go through the proxy. A picture takes the direct way.", { "line": [21, 23], "web": { "send": [["browser", "pages", "/logo.png"], ["pages", "browser", "picture"]], "off": ["proxy"] } }],
+    ["Without a matcher, all requests stop", "Pictures, fonts and JavaScript files too. A redirect to the login could then even block your own styles.", { "line": [21, 23], "web": { "send": [["browser", "proxy", "/shoes"], ["browser", "proxy", "/logo.png"], ["browser", "proxy", "app.js"]], "hot": ["proxy"] }, "ask": { "text": "We delete the matcher. What goes through the proxy now?", "options": ["nothing", "only pages", "all requests"], "answer": "all requests" } }],
+    ["The fake cookie goes through", "The proxy only asks if there is a cookie. To know if it is real, it would have to ask the database each time.", { "line": 9, "web": { "send": [["browser", "proxy", "session=fake", "bad"], ["proxy", "pages", "go on", "bad"]], "notes": { "proxy": "session: yes" } }, "screen": { "url": "shop.com/account", "lines": ["~ Loading…"] }, "ask": { "text": "Somebody writes the cookie session=fake by hand. What does the proxy do?", "options": ["it stops the request", "it goes through"], "answer": "it goes through" } }],
+    ["So the page checks for real", "getUser asks the database, and there is no such session. The page sends the person away before it shows anything.", { "file": "page.tsx", "line": [6, 7], "web": { "send": [["pages", "browser", "307: /login"]], "on": ["pages"], "notes": { "pages": "no such user" } }, "screen": { "url": "shop.com/login", "lines": ["# Log in"] } }]
+  ],
+  "ending": [
+    ["Redirect, rewrite, or go on", "These are quick decisions, made from what is in the request. Keep the function small, because people wait for it.", { "file": "proxy.ts", "line": [8, 18], "web": { "send": [["browser", "proxy", "request"], ["proxy", "pages", "go on"]] } }],
+    ["The proxy helps, the page protects", "If the matcher forgets one address, your data must still be safe. So always check again next to the data.", { "file": "page.tsx", "line": [6, 7], "web": { "on": ["pages"], "notes": { "pages": "real check" } } }]
+  ]
+}

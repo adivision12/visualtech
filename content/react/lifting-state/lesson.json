@@ -1,0 +1,49 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "tree": {
+      "kind": "tree",
+      "title": "Components",
+      "nodes": { "App": {}, "Picker": { "in": "App", "has": ["state: 1"] }, "Price": { "in": "App", "has": ["state: 1"] } }
+    },
+    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+  },
+  "ideas": [
+    "When two components need the same value, do not give each of them a copy.",
+    "Move the state to the nearest parent that both have.",
+    "The value goes down to them as a prop.",
+    "A change goes up: the child calls a function that it got from the parent."
+  ],
+  "uses": [
+    ["Where you see it", "A filter and a list, a cart and its number in the header, tabs where only one may be open."],
+    ["Common mistake", "Keeping a copy in both and bringing them together with an effect. There is always a moment when they are different."],
+    ["How high", "Only as high as needed. When many levels are in between, look at context, in a later lesson."]
+  ],
+  "interview": [
+    ["What does lifting state up mean?", "Two components need the same value. So you take the state out of them and put it into their nearest common parent. The parent gives the value down as a prop, together with a function to change it."],
+    ["How can a child change the state of its parent?", "Not directly. The parent gives it a function as a prop, such as onPick. The child calls it with the new value, the parent sets its state, and then both render."],
+    ["What is a single source of truth?", "For each value there is exactly one component that keeps it. All others get it as a prop or work it out. So two places on the page can never show different values."]
+  ],
+  "intro": [
+    ["Two parts need one number", "Picker changes the seats, and Price needs them for the total. They stand beside each other.", { "line": [8, 9], "tree": { "on": ["Picker", "Price"] } }],
+    ["Two copies can be different", "With useState in both, a click in Picker changes only its own copy. Price would still count 1 seat.", { "tree": { "on": ["Picker"], "bad": ["Price"], "set": { "Picker": ["state: 2"] }, "notes": { "Price": "old number" } } }],
+    ["So App keeps the number", "App is the nearest parent of both. The two children have no state of their own any more.", { "line": 4, "tree": { "on": ["App"], "set": { "App": ["state: 1"], "Picker": [], "Price": [] } } }]
+  ],
+  "running": [
+    ["App renders with 1 seat", "This is the only useState in the whole program.", { "line": [4, 5], "print": "App 1", "tree": { "on": ["App"] } }],
+    ["The number goes down", "Both children get it as a prop. It is the same number from the same place.", { "line": [8, 9], "print": ["Picker 1", "Price 1"], "tree": { "done": ["App"], "on": ["Picker", "Price"], "set": { "Picker": ["prop: 1"], "Price": ["prop: 1"] }, "send": [["App", "Picker", "seats: 1"], ["App", "Price", "seats: 1"]] } }],
+    ["Both show what they got", "Picker shows the seats, and Price works out the total.", { "line": [19, 27], "link": ["tree", "screen", "commit"], "tree": { "done": ["App", "Picker", "Price"] }, "screen": [["Seats: 1", "[More]"], "Total: 8 euro"] }],
+    ["A click on More", "Picker may not change its prop. But it also got a function from App, with the name onPick.", { "line": 16, "click": "More", "tree": { "on": ["Picker"] } }],
+    ["The 2 goes up, and App keeps it", "onPick is the setSeats of App. Picker calls it, and the state changes where it lives.", { "line": [8, 16], "tree": { "on": ["App"], "set": { "App": ["state: 2"] }, "send": [["Picker", "App", "onPick(2)"]] }, "ask": { "text": "More is a button in Picker. Who keeps the new number?", "options": ["Picker", "App", "Price"], "answer": "App" } }],
+    ["App renders with 2", "The state of App has changed, so React starts here and then goes down.", { "line": [4, 5], "print": "App 2", "tree": { "on": ["App"] } }],
+    ["Both children get the 2", "Price had nothing to do with the click. It gets the number because it has the same parent.", { "line": [8, 9], "print": ["Picker 2", "Price 2"], "tree": { "done": ["App"], "on": ["Picker", "Price"], "set": { "Picker": ["prop: 2"], "Price": ["prop: 2"] }, "send": [["App", "Picker", "seats: 2"], ["App", "Price", "seats: 2"]] }, "ask": { "text": "The click was in Picker. Which children get the new number?", "options": ["only Picker", "only Price", "both"], "answer": "both" } }],
+    ["Seats and total fit together", "There is only one number, so the two can never say something different.", { "line": [19, 27], "link": ["tree", "screen", "2"], "tree": { "done": ["App", "Picker", "Price"] }, "screen": [["Seats: 2", "[More]"], "Total: 16 euro"] }],
+    ["One more click goes up", "Picker asks for 3. It does not know what App does with it, or who else needs the number.", { "line": 16, "click": "More", "print": "App 3", "tree": { "on": ["App"], "set": { "App": ["state: 3"] }, "send": [["Picker", "App", "onPick(3)"]] } }],
+    ["And the 3 comes down", "This is the round of all React apps: events go up, values come down.", { "line": [8, 9], "print": ["Picker 3", "Price 3"], "tree": { "done": ["App"], "on": ["Picker", "Price"], "set": { "Picker": ["prop: 3"], "Price": ["prop: 3"] }, "send": [["App", "Picker", "seats: 3"], ["App", "Price", "seats: 3"]] }, "screen": [["Seats: 3", "[More]"], "Total: 24 euro"] }]
+  ],
+  "ending": [
+    ["One home for each value", "Ask who needs it. Then put it into the nearest parent of all of them, and delete the copies.", { "line": 4, "tree": { "on": ["App"] } }],
+    ["Not higher than needed", "The component with the state renders with everything below it. Too high up, a small change renders a lot.", { "line": [4, 9], "tree": { "on": ["App", "Picker", "Price"] } }]
+  ]
+}

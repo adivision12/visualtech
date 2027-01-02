@@ -1,0 +1,57 @@
+{
+  "files": ["menu.ts", "actions.ts", "route.ts"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "owner": { "label": "Asha", "at": [0, 0] },
+        "guest": { "label": "Ben", "at": [0, 1] },
+        "server": { "label": "Server", "at": [1, 0.5] },
+        "cache": { "label": "Cache", "at": [2, 0] },
+        "db": { "label": "Database", "at": [2, 1] },
+        "supplier": { "label": "Supplier", "at": [1, 1.5] }
+      },
+      "links": [["owner", "server"], ["guest", "server"], ["server", "cache"], ["server", "db"], ["supplier", "server"]]
+    },
+    "price": { "kind": "table", "columns": ["where", "tea costs"], "start": [["Database", "3 €"], ["Cache", "3 €"], ["Asha sees", "3 €"], ["Ben sees", "3 €"]] }
+  },
+  "ideas": [
+    "cacheTag puts a name on stored data. With this name you can say later: this is old.",
+    "updateTag removes the old data at once. It works only in a Server Action, and the person who made the change sees it.",
+    "revalidateTag with \"max\" lets the old data be sent once more, while the new one is made behind the scenes.",
+    "revalidatePath makes one address new. A tag reaches every page that uses the data."
+  ],
+  "uses": [
+    ["Where you see it", "A shop changes a price, an editor corrects an article, a payment service reports an order to your app."],
+    ["Common mistake", "Saving to the database and forgetting the tag. Everything works, but the page shows the old data until its time is over."],
+    ["Older code", "revalidateTag(\"menu\") without a second argument is old. Write \"max\", or { expire: 0 } when a route must throw the data away at once."]
+  ],
+  "interview": [
+    ["What is the difference between updateTag and revalidateTag?", "updateTag removes the data at once, and the next reader waits for the new one. So people see their own change. revalidateTag with \"max\" marks it as old: the next visitor still gets the old data, and it is made new in the background. updateTag works only in Server Actions."],
+    ["When do you use revalidatePath and when a tag?", "revalidatePath is for one page, by its address. A tag is for data, and the same data is often on many pages. I prefer tags, because I do not have to remember every page that shows a price."],
+    ["A page shows old data. How do you find out why?", "I look at which function is cached, its cacheLife and its tags. Then I check that the code that changes the data calls updateTag or revalidateTag with exactly the same name. I test it with next build and next start."]
+  ],
+  "intro": [
+    ["The menu is stored, and prices change", "Asha has a café, and Ben is a guest. Reading the menu takes a second, so it is kept. But sometimes a price changes.", { "file": "menu.ts", "line": [6, 10], "web": { "on": ["cache"] } }],
+    ["30 days are too long to wait", "\"max\" keeps the menu for 30 days. So we need a way to say: this is old now.", { "line": 7, "web": { "on": ["cache"], "notes": { "cache": "30 days" } } }]
+  ],
+  "running": [
+    ["cacheTag puts a name on the data", "The name is \"menu\". Each page that shows this data carries the name too. We need it in a moment.", { "line": 8, "web": { "on": ["cache"], "notes": { "cache": "\"menu\"" } } }],
+    ["Ben opens the menu", "The answer comes out of the cache. Nobody has to ask the database.", { "line": 10, "web": { "send": [["guest", "server", "/menu"], ["server", "cache", "menu?"], ["cache", "server", "3 €"], ["server", "guest", "3 €"]] }, "price": { "done": [3] } }],
+    ["Asha saves a new price", "The form calls a Server Action. This is a function that runs on the server. Tea costs 4 € in the database now.", { "file": "actions.ts", "line": [7, 8], "web": { "send": [["owner", "server", "4 €"], ["server", "db", "save 4 €"]] }, "price": { "rows": [["Database", "*4 €"], ["Cache", "3 €"], ["Asha sees", "3 €"], ["Ben sees", "3 €"]] } }],
+    ["If we stop here, Ben still sees 3 €", "The cache does not know that something has changed in the database. You have to tell it.", { "line": 8, "web": { "send": [["guest", "server", "/menu"], ["server", "cache", "menu?"], ["cache", "server", "3 €", "bad"], ["server", "guest", "3 €", "bad"]] }, "price": { "rows": [["Database", "4 €"], ["Cache", "!3 €"], ["Asha sees", "!3 €"], ["Ben sees", "!3 €"]] }, "ask": { "text": "The database has 4 €. What does Ben see now?", "options": ["3 €", "4 €"], "answer": "3 €" } }],
+    ["updateTag throws the old menu away", "It removes everything with the name \"menu\" from the cache. From now on, nobody gets the old price.", { "line": 10, "web": { "send": [["server", "cache", "remove menu"]] }, "price": { "rows": [["Database", "4 €"], ["Cache", "~empty"], ["Asha sees", "!3 €"], ["Ben sees", "!3 €"]] } }],
+    ["Asha sees 4 € at once", "Next.js makes the page again and sends it back as the answer to the click. One request is enough.", { "line": [6, 11], "web": { "send": [["server", "db", "menu?"], ["db", "server", "4 €"], ["server", "cache", "store 4 €"], ["server", "owner", "new page"]] }, "price": { "rows": [["Database", "4 €"], ["Cache", "+4 €"], ["Asha sees", "+4 €"], ["Ben sees", "!3 €"]] } }],
+    ["Ben sees 4 € too", "The new menu is stored already. So Ben does not have to wait for the database.", { "file": "menu.ts", "line": [6, 8], "web": { "send": [["guest", "server", "/menu"], ["server", "cache", "menu?"], ["cache", "server", "4 €"], ["server", "guest", "4 €"]] }, "price": { "rows": [["Database", "4 €"], ["Cache", "4 €"], ["Asha sees", "4 €"], ["Ben sees", "+4 €"]] } }],
+    ["Now a program changes the price", "The computer of the supplier calls this address. Nobody waits for a new page here. A real app also checks a secret key.", { "file": "route.ts", "line": [5, 7], "web": { "send": [["supplier", "server", "POST 5 €"], ["server", "db", "save 5 €"]] }, "price": { "rows": [["Database", "*5 €"], ["Cache", "4 €"], ["Asha sees", "4 €"], ["Ben sees", "4 €"]] } }],
+    ["revalidateTag marks the menu as old", "The menu is still in the cache, but it has a note now: too old. The second argument says what may happen with it.", { "line": 9, "web": { "send": [["server", "cache", "menu is old"]] }, "price": { "rows": [["Database", "5 €"], ["Cache", "!4 €"], ["Asha sees", "4 €"], ["Ben sees", "4 €"]] } }],
+    ["Ben still gets 4 €, and at once", "\"max\" allows this: nobody has to wait, and the old page is sent once more. The visit starts the work for a new one.", { "line": 9, "web": { "send": [["guest", "server", "/menu"], ["cache", "server", "4 €", "bad"], ["server", "guest", "4 €", "bad"]] }, "price": { "rows": [["Database", "5 €"], ["Cache", "!4 €"], ["Asha sees", "4 €"], ["Ben sees", "!4 €"]] }, "ask": { "text": "The menu is marked as old. What does Ben see now?", "options": ["4 €, at once", "5 €, after waiting"], "answer": "4 €, at once" } }],
+    ["Behind the scenes, the menu is made new", "The server asks the database and stores the answer. If Ben had not come, nothing would have happened.", { "file": "menu.ts", "line": [6, 11], "web": { "send": [["server", "db", "menu?"], ["db", "server", "5 €"], ["server", "cache", "store 5 €"]], "off": ["guest"] }, "price": { "rows": [["Database", "5 €"], ["Cache", "+5 €"], ["Asha sees", "4 €"], ["Ben sees", "!4 €"]] } }],
+    ["The next time, Ben sees 5 €", "One visit with an old price, and nobody had to wait. For a menu this is fine.", { "line": 8, "web": { "send": [["guest", "server", "/menu"], ["server", "cache", "menu?"], ["cache", "server", "5 €"], ["server", "guest", "5 €"]] }, "price": { "rows": [["Database", "5 €"], ["Cache", "5 €"], ["Asha sees", "4 €"], ["Ben sees", "+5 €"]] } }],
+    ["revalidatePath makes only /menu new", "It goes by the address. The page /drinks shows the same price and stays old. A tag reaches both pages.", { "file": "route.ts", "line": 9, "web": { "on": ["cache"] }, "price": { "columns": ["page", "tea costs"], "rows": [["/menu", "+5 €"], ["/drinks", "!4 €"]] }, "ask": { "text": "We call revalidatePath(\"/menu\") instead. What about /drinks?", "options": ["it is new as well", "only /menu is new"], "answer": "only /menu is new" } }]
+  ],
+  "ending": [
+    ["Who has to see the change at once?", "The person who made it? Then updateTag. If the old data may be shown once more, take revalidateTag.", { "file": "actions.ts", "line": 10, "price": { "columns": ["show it", "take"], "rows": [["at once", "updateTag"], ["old once", "revalidateTag"], ["one page", "revalidatePath"]], "on": [0, 1] } }],
+    ["Give the data a name when you store it", "Write cacheTag next to \"use cache\". Then one line is enough wherever the data changes.", { "file": "menu.ts", "line": [6, 8], "web": { "on": ["cache"] } }]
+  ]
+}

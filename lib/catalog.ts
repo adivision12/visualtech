@@ -1,6 +1,12 @@
+import { browser } from "./catalog/browser.ts";
 import { dsa } from "./catalog/dsa.ts";
 import { javascript } from "./catalog/javascript.ts";
+import { nextjs } from "./catalog/nextjs.ts";
+import { nodejs } from "./catalog/nodejs.ts";
+import { react } from "./catalog/react.ts";
+import { sql } from "./catalog/sql.ts";
 import { systemDesign } from "./catalog/system-design.ts";
+import { typescript } from "./catalog/typescript.ts";
 
 export type ListedLesson = {
   title: string;
@@ -20,7 +26,15 @@ export type Subject = {
 };
 
 // The one list of everything on the site. Routes, menus and pages all read it.
-export const subjects: Subject[] = [dsa, javascript, systemDesign];
+export const subjects: Subject[] = [dsa, javascript, typescript, browser, react, nextjs, nodejs, sql, systemDesign];
+
+// How the menus and the home page sort them.
+const groups = [
+  { name: "Frontend", about: "Everything between an idea and the screen.", slugs: ["javascript", "typescript", "browser", "react", "nextjs"] },
+  { name: "Backend", about: "Servers, data, and many people at once.", slugs: ["nodejs", "sql"] },
+  { name: "Foundations", about: "Useful in every job, with every language.", slugs: ["dsa", "system-design", "git"] },
+];
+export const subjectGroups = groups.map(({ slugs, ...group }) => ({ ...group, subjects: slugs.flatMap((slug) => subjects.find((subject) => subject.slug === slug) ?? []) }));
 
 export const findSubject = (slug: string) => subjects.find((subject) => subject.slug === slug);
 

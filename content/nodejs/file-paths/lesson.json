@@ -1,0 +1,55 @@
+{
+  "files": ["shop/main.js"],
+  "run": "node",
+  "panels": {
+    "files": {
+      "kind": "files",
+      "title": "Where you are",
+      "files": ["project/shop/main.js", "project/shop/menu.txt"]
+    },
+    "paths": {
+      "kind": "table",
+      "title": "Found, when you are in:",
+      "columns": ["path", "project", "shop"],
+      "start": [["menu.txt", "", ""], ["shop/menu.txt", "", ""], ["safe", "", ""]],
+      "beside": true
+    }
+  },
+  "ideas": [
+    "A path such as menu.txt is relative. It needs a folder to start from.",
+    "For node:fs, this is the folder where you start the program, and not the folder of the file.",
+    "import.meta.dirname is the folder of the file itself. It is always the same.",
+    "join(import.meta.dirname, \"menu.txt\") works from everywhere."
+  ],
+  "uses": [
+    ["Where you see it", "A program works on your computer, but the server starts it from another folder. Then it cannot find its files."],
+    ["Common mistake", "Building a path with + and a slash. join puts the right slash between the parts, also on Windows."],
+    ["In CommonJS files", "There you write __dirname for the same folder. In ES modules this name does not exist, so you use import.meta.dirname."]
+  ],
+  "interview": [
+    ["What is the difference between process.cwd() and import.meta.dirname?", "cwd is the folder where the program was started. It can be another one each time. import.meta.dirname is the folder where the file is, so it only changes when you move the file."],
+    ["A file is there, but Node says ENOENT. What do you check?", "The folder. A relative path starts at process.cwd(), so I print that first. Then I build the path from import.meta.dirname, so that it does not depend on the start any more."],
+    ["What does path.join do?", "It puts parts of a path together with the right slash for the system. It also cleans up, so join(\"shop\", \"..\", \"menu.txt\") gives menu.txt. It does not look if the file exists."]
+  ],
+  "intro": [
+    ["menu.txt is right beside main.js", "Both are in the folder shop. The program only wants to read the menu.", { "files": { "on": ["project/shop/main.js", "project/shop/menu.txt"] } }],
+    ["You start it from the folder above", "Your terminal is in project, and you type: node shop/main.js. Keep this folder in mind.", { "files": { "on": ["project/"], "labels": { "project/": "you are here" } } }]
+  ],
+  "running": [
+    ["The program asks for menu.txt", "This path is relative. It does not say in which folder Node should look.", { "line": 13, "files": { "on": ["project/shop/main.js"] } }],
+    ["Error: menu.txt is not found", "Node looks in project, because you are there. ENOENT means: there is no such file.", { "line": [14, 16], "print": "!ENOENT", "files": { "bad": ["project/"] }, "ask": { "text": "menu.txt is right beside main.js. What happens?", "options": ["it is read", "it is not found"], "answer": "it is not found" } }],
+    ["A relative path starts where you are", "This folder is called the current working directory. process.cwd() tells you which one it is.", { "line": 7, "print": "false", "files": { "bad": ["project/"] }, "paths": { "rows": [["menu.txt", "!no", ""], ["shop/menu.txt", "", ""], ["safe", "", ""]], "on": [0] } }],
+    ["From project, go into shop", "This path fits the place where you started, so the file is found.", { "line": 8, "print": "true", "files": { "on": ["project/", "project/shop/", "project/shop/menu.txt"] }, "paths": { "rows": [["menu.txt", "!no", ""], ["shop/menu.txt", "+yes", ""], ["safe", "", ""]], "on": [1] } }],
+    ["Or begin at the file itself", "import.meta.dirname is the folder of this file, as a full path. join puts menu.txt behind it.", { "line": 4, "files": { "on": ["project/shop/"], "labels": { "project/shop/": "dirname" } } }],
+    ["This path is found as well", "It does not use the folder where you are. So it is called safe here.", { "line": 9, "print": "true", "files": { "on": ["project/shop/", "project/shop/menu.txt"] }, "paths": { "rows": [["menu.txt", "!no", ""], ["shop/menu.txt", "+yes", ""], ["safe", "+yes", ""]], "on": [2] } }],
+    ["Now you go into the folder shop", "chdir does the same as cd in a terminal. The files stay where they are. Only you have moved.", { "line": 19, "files": { "on": ["project/shop/"], "labels": { "project/": "", "project/shop/": "you are here" } } }],
+    ["Now menu.txt is found", "It is the same line as before. But now the file is in the folder where you are.", { "line": 7, "print": "true", "files": { "on": ["project/shop/", "project/shop/menu.txt"] }, "paths": { "rows": [["menu.txt", "!no", "+yes"], ["shop/menu.txt", "+yes", ""], ["safe", "+yes", ""]], "on": [0] } }],
+    ["shop/menu.txt is not found any more", "Node looks for a folder shop inside of shop, and there is none.", { "line": 8, "print": "false", "files": { "bad": ["project/shop/"] }, "paths": { "rows": [["menu.txt", "!no", "+yes"], ["shop/menu.txt", "+yes", "!no"], ["safe", "+yes", ""]], "on": [1] }, "ask": { "text": "shop/menu.txt worked before. And now, inside of shop?", "options": ["found", "not found"], "answer": "not found" } }],
+    ["The safe path still works", "main.js has not moved, so its folder is the same. Your place does not matter.", { "line": 9, "print": "true", "files": { "on": ["project/shop/main.js", "project/shop/menu.txt"] }, "paths": { "rows": [["menu.txt", "!no", "+yes"], ["shop/menu.txt", "+yes", "!no"], ["safe", "+yes", "+yes"]], "on": [2] }, "ask": { "text": "And the safe path, which begins at main.js?", "options": ["it still works", "it is broken too"], "answer": "it still works" } }],
+    ["So read your files this way", "The menu is there, no matter who starts the program, and from where.", { "line": 22, "print": "menu: tea", "files": { "on": ["project/shop/menu.txt"] }, "paths": { "done": [2] } }]
+  ],
+  "ending": [
+    ["Only one path works from both places", "The two relative paths depend on where you are. The path from import.meta.dirname does not.", { "line": 4, "paths": { "done": [2], "off": [0, 1] } }],
+    ["import is different", "import \"./cart.js\" always starts at the file. Only the paths for node:fs start where you are.", { "line": [1, 2], "files": { "on": ["project/shop/main.js"] } }]
+  ]
+}

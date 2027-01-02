@@ -1,0 +1,50 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "phases": {
+      "kind": "lists",
+      "lists": { "trigger": "1 Trigger", "render": "2 Render", "commit": "3 Commit", "page": "Elements of the page (DOM)" },
+      "rows": [["trigger", "render", "commit"], ["page"]]
+    },
+    "screen": { "kind": "screen", "title": "What you see", "beside": true }
+  },
+  "ideas": [
+    "Every change of the page has three steps: trigger, render and commit.",
+    "Render means that React calls your functions. The page stays as it is.",
+    "Commit means that React changes the page, and only where the result is different.",
+    "After that, the browser paints, and you see the new page."
+  ],
+  "uses": [
+    ["Where it helps", "When you ask why something is slow. Either your functions run too long, or the page gets too many changes."],
+    ["Common mistake", "Reading or changing the page while a component renders. At this moment the page is still the old one."],
+    ["Keep it clean", "React may call your functions at any time and more than once. They should only work out the result, and change nothing else."]
+  ],
+  "interview": [
+    ["What happens after you call a state setter?", "React plans a render. It calls the component and everything inside it, and compares the result with the one before. Then it commits: it changes the parts of the DOM that are different. After that, the browser paints."],
+    ["Does a render always change the DOM?", "No. Render only means that React calls the functions. When the result is the same as before, React has nothing to commit, and the page is not touched."],
+    ["What is the virtual DOM?", "It is a common name for the result of your components: plain objects that say what should be on the page. React compares the new objects with the old ones, and then makes only the needed changes in the real DOM."]
+  ],
+  "intro": [
+    ["Three steps to a new page", "Something starts it, React calls your functions, and then the page changes. Always in this order.", { "phases": { "on": ["trigger", "render", "commit"] } }],
+    ["To render is not to draw", "In React, it means to call your components. They return what should be on the page.", { "line": [3, 15], "phases": { "on": ["render"] } }]
+  ],
+  "running": [
+    ["The app starts", "This is the first trigger. The start file of the app calls root.render(<App />) once.", { "line": 3, "phases": { "trigger": ["*go|start"] } }],
+    ["React calls App", "App returns a title, a field, an Order and a button. These are only objects, nothing is drawn.", { "line": [4, 14], "print": "App 1", "phases": { "trigger": [], "render": ["*go|App()"] } }],
+    ["Then React calls Order", "App has an Order inside, so React calls this function too. The page is still empty.", { "line": [18, 21], "print": "Order 1", "phases": { "render": ["+go|App()", "*order|Order()"] } }],
+    ["Commit: React fills the page", "There was nothing before, so everything is new. React puts all the elements into the page.", { "line": [8, 13], "phases": { "render": [], "commit": ["*order|all new"], "page": ["*h1", "*input", "*p|p: Cups: 1", "*button"], "on": ["page"] } }],
+    ["The browser paints", "Only now there is something to see. This part is the work of the browser, not of React.", { "phases": { "commit": [] }, "screen": ["# Tea shop", "(Your name)", "Cups: 1", "[More]"] }],
+    ["You type your name", "The browser keeps this text. No state changes, so there is no trigger, and no function runs.", { "line": 9, "type": ["Your name", "Asha"], "phases": { "page": ["h1", "*input|input: Asha", "p|p: Cups: 1", "button"] }, "screen": ["# Tea shop", "(Asha)", "Cups: 1", "[More]"] }],
+    ["A click on More", "setCups stores a 2. A new value in the state is the second kind of trigger.", { "line": 11, "click": "More", "phases": { "trigger": ["*go|cups: 2"] } }],
+    ["Both ran, and the page still says Cups: 1", "Render only works out how the page should be. App and Order have returned, but nobody has touched the page.", { "line": [5, 19], "print": ["App 2", "Order 2"], "phases": { "trigger": [], "render": ["*go|App()", "*order|Order()"] }, "ask": { "text": "React calls both functions now. What does the page show after that?", "options": ["Cups: 1", "Cups: 2"], "answer": "Cups: 1" } }],
+    ["React finds the difference", "It puts the new result next to the last one. Only the text in p is not the same.", { "line": 20, "phases": { "render": ["+go|App()", "*order|Cups: 2"], "page": ["h1", "input|input: Asha", "*p|p: Cups: 1", "button"] } }],
+    ["Commit changes one text, and Asha stays", "h1, input and button are the same as before, so React does not touch them. The name is still in the field.", { "line": 20, "phases": { "render": [], "commit": ["*order|Cups: 2"], "page": ["h1", "input|input: Asha", "*p|p: Cups: 2", "button"], "on": ["page"] }, "ask": { "text": "Commit is next. What happens to the name in the field?", "options": ["it stays", "it is gone"], "answer": "it stays" } }],
+    ["The browser paints again", "You see 2 cups. Your name never went away, because React did not build a new field.", { "line": 20, "phases": { "commit": [] }, "screen": ["# Tea shop", "(Asha)", "Cups: 2", "[More]"] }],
+    ["One more click, the same way", "Trigger, render, commit. It takes so little time that it looks like one step.", { "line": 11, "click": "More", "print": ["App 3", "Order 3"], "phases": { "trigger": ["+cups: 3"], "render": ["+App()", "+Order()"], "commit": ["+Cups: 3"], "page": ["h1", "input|input: Asha", "*p|p: Cups: 3", "button"] }, "screen": ["# Tea shop", "(Asha)", "Cups: 3", "[More]"] }]
+  ],
+  "ending": [
+    ["First think, then touch", "Render finds out what should be there. Commit brings the page to this state, with few changes.", { "line": [4, 20], "phases": { "on": ["render", "commit"] } }],
+    ["Sometimes there is no commit", "When the result is the same as before, React changes nothing. The next lesson shows such a render.", { "phases": { "commit": [], "on": ["render"] } }]
+  ]
+}

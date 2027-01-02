@@ -1,0 +1,51 @@
+{
+  "files": ["page.js", "photos.js", "widget.js"],
+  "panels": {
+    "stores": {
+      "kind": "lists",
+      "lists": { "local": "localStorage", "session": "sessionStorage", "cookie": "Cookies", "db": "IndexedDB", "sent": "Goes to the server" },
+      "rows": [["local", "session"], ["cookie", "db"], ["sent"]],
+      "later": ["sent"]
+    }
+  },
+  "ideas": [
+    "localStorage keeps small texts for all tabs, until someone deletes them.",
+    "sessionStorage is the same for one tab only, and it ends with the tab.",
+    "A cookie is very small, and the only one that goes to the server by itself.",
+    "IndexedDB is a real database for a lot of data, and it never makes the page wait."
+  ],
+  "uses": [
+    ["Where you see it", "The theme of a page in localStorage, a half written form in sessionStorage, your login in a cookie, and mails to read offline in IndexedDB."],
+    ["Common mistake", "Forgetting JSON.stringify. localStorage then keeps the text [object Object], and your data is lost."],
+    ["It can disappear", "People can delete everything. Safari also deletes what scripts stored after seven days of use without a click on your site. Keep the real data on your server."]
+  ],
+  "interview": [
+    ["What is the difference between localStorage, sessionStorage and cookies?", "localStorage stays until it is deleted, and all tabs of the site share it. sessionStorage belongs to one tab and ends with it. Both keep about 5 MB of text and stay in the browser. A cookie has about 4 KB, can have an end date, and is sent to the server with each request."],
+    ["Why should a login token not be in localStorage?", "Every script on the page can read it. One bad script, or one hole in your page, is enough to steal the login. A cookie with HttpOnly cannot be read by any script, and the browser still sends it."],
+    ["When would you use IndexedDB?", "For a lot of data, for objects and files, and for apps that work offline. It is asynchronous, so the page does not stop while it reads or writes. localStorage only keeps text and blocks the page during each call."]
+  ],
+  "intro": [
+    ["A reload forgets every variable", "The page starts again from nothing. What should stay has to be stored somewhere.", { "line": 10 }],
+    ["The browser has four places for it", "They all stay on the computer of the person, but they follow different rules.", { "stores": { "on": ["local", "session", "cookie", "db"] } }],
+    ["They have different sizes", "5 MB is a lot of text, and 4 KB is about two pages. IndexedDB can take a good part of the disk.", { "stores": { "local": ["~a|about 5 MB"], "session": ["~b|about 5 MB"], "cookie": ["~4 KB each"], "db": ["~very much"] } }]
+  ],
+  "running": [
+    ["The theme goes into localStorage", "It should be dark in every tab, and also next week. Nothing in here ends by itself.", { "line": [3, 4], "stores": { "local": ["*theme: dark"], "session": [], "cookie": [], "db": [], "on": ["local"] } }],
+    ["The draft goes into sessionStorage", "It belongs to this one tab. It survives a reload, but not the end of the tab.", { "line": [5, 6], "stores": { "session": ["*draft: Hi Ben"], "on": ["session"] } }],
+    ["The language goes into a cookie", "Max-Age is its life in seconds, here one year. Without it, the cookie ends with the browser.", { "line": [7, 8], "stores": { "cookie": ["*lang=en"], "on": ["cookie"] } }],
+    ["The cart comes back as [object Object]", "localStorage only keeps text. It made a text from the object, and the 2 cups are lost.", { "line": [10, 12], "print": "[object Object]", "stores": { "local": ["theme: dark", "!cart|[object Object]"], "on": ["local"] }, "ask": { "text": "The cart is an object. What does getItem give back?", "options": ["the same object", "[object Object]", "an error"], "answer": "[object Object]" } }],
+    ["JSON.stringify keeps what is inside", "It writes the object as a text that you can read later. JSON.parse makes an object from it again.", { "line": [14, 16], "print": "2 cups", "stores": { "local": ["theme: dark", "*cart|{\"cups\":2}"], "on": ["local"] } }],
+    ["A photo goes into IndexedDB", "This is a real database. It takes objects and files as they are, and there is room for many.", { "file": "photos.js", "line": [7, 13], "stores": { "db": ["~beach.jpg"], "on": ["db"] } }],
+    ["The page does not wait for it", "IndexedDB works in the background. The other storages are quick, but the page stands still meanwhile.", { "file": "page.js", "line": 22, "print": "the page goes on" }],
+    ["Now the photo is saved", "oncomplete tells you when it is really on the disk. Before that, do not promise it to the person.", { "file": "photos.js", "line": 14, "print": "photo saved", "stores": { "db": ["+beach.jpg"], "on": ["db"] } }],
+    ["Only the cookie goes to the server", "The browser adds it to each request by itself. So keep cookies small, they travel every time.", { "file": "page.js", "line": 24, "stores": { "cookie": ["copy|lang=en"], "sent": ["*lang=en"], "on": ["cookie", "sent"] }, "ask": { "text": "The page asks for /orders. What travels with the request?", "options": ["the theme", "the draft", "the cookie"], "answer": "the cookie" } }],
+    ["A new tab starts without the draft", "sessionStorage is empty here, because each tab has its own. The other three are shared.", { "stores": { "sent": [], "session": [], "on": ["session"] }, "ask": { "text": "You open the shop in a second tab. What is missing there?", "options": ["the cart", "the draft", "the photo"], "answer": "the draft" } }],
+    ["Here is a mistake: a token in localStorage", "The token proves who you are. Anyone who has it can use your account, so it has to be hidden well.", { "line": [26, 27], "stores": { "local": ["theme: dark", "cart|{\"cups\":2}", "!token: a91f"], "on": ["local"] } }],
+    ["Every script of the page can read it", "This chat comes from another company. On your page it may do all that your own code may do.", { "file": "widget.js", "line": [2, 3], "print": "the chat reads a91f", "stores": { "local": ["theme: dark", "cart|{\"cups\":2}", "!token: a91f"], "on": ["local"] } }],
+    ["A cookie can be hidden from scripts", "At the login, the server sets sid with the word HttpOnly. The browser sends it, but shows it to no script.", { "line": 4, "print": "the chat reads lang=en", "stores": { "local": ["theme: dark", "cart|{\"cups\":2}"], "cookie": ["copy|lang=en", "+sid (hidden)"], "on": ["cookie"] } }]
+  ],
+  "ending": [
+    ["Each thing has its place", "Small settings, a draft in one tab, the login, and big data. Ask how long it should live and who needs it.", { "file": "page.js", "line": [3, 8], "stores": { "local": ["+settings"], "session": ["+a draft"], "cookie": ["+the login"], "db": ["+photos, mails"] } }],
+    ["Other websites cannot look inside", "news.com cannot read what shop.com stored. The person can see all of it, so it is no place for secrets.", { "stores": { "on": ["local", "session", "cookie", "db"] } }]
+  ]
+}

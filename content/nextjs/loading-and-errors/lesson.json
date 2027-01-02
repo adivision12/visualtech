@@ -1,0 +1,50 @@
+{
+  "files": ["page.tsx", "loading.tsx", "error.tsx", "not-found.tsx"],
+  "panels": {
+    "tree": { "kind": "tree", "title": "What is around the page", "nodes": {
+      "layout": { "label": "layout.tsx" },
+      "error": { "in": "layout", "label": "error.tsx" },
+      "loading": { "in": "error", "label": "loading.tsx" },
+      "missing": { "in": "loading", "label": "not-found.tsx" },
+      "page": { "in": "missing", "label": "page.tsx" }
+    } },
+    "screen": { "kind": "screen", "url": "shop.com/orders", "beside": true }
+  },
+  "ideas": [
+    "loading.tsx is shown while the page waits for its data.",
+    "error.tsx is shown when something below it throws an error. Its retry function loads the page again.",
+    "not-found.tsx is shown when the page calls notFound().",
+    "Each file replaces only what is below it. The layout above stays and still works."
+  ],
+  "uses": [
+    ["Where you see it", "Grey boxes while a list loads, a button to try again, a friendly page for a product that is sold out."],
+    ["Common mistake", "Waiting for error.tsx after a failed click. It only catches errors while rendering, so use try and catch in a click handler."],
+    ["Where is the message?", "In production, the browser gets only a number, the digest. The real message is in the log of your server."]
+  ],
+  "interview": [
+    ["How does loading.tsx work?", "Next.js puts the page into a Suspense boundary and uses loading.tsx as its fallback. The server sends the fallback at once, and the finished page follows in the same response."],
+    ["Why must error.tsx be a Client Component?", "It is a React error boundary, and it has to react in the browser: it shows the message and offers a button that calls retry. So it starts with \"use client\"."],
+    ["What is the difference between an error and not found?", "Not found is a normal answer: the thing does not exist, so you call notFound(). An error is something you did not expect, such as a broken API. You throw it, and the nearest error.tsx shows it."]
+  ],
+  "intro": [
+    ["A page is not always ready", "Its data can be slow, it can fail, or it does not exist. The person should see what is going on.", { "file": "page.tsx", "line": [9, 11], "tree": { "on": ["page"] }, "screen": [["@ Order 7", "@ Order 8", "@ Order 9"], "# My orders"] }],
+    ["One file for each case", "You only write them. Next.js puts them around your page, always in this order.", { "line": 6, "tree": { "on": ["error", "loading", "missing"] } }]
+  ],
+  "running": [
+    ["You click on Order 7", "The page asks an API for its data. This takes a second, and there is nothing to show yet.", { "line": 9, "click": "Order 7", "tree": { "on": ["page"] } }],
+    ["loading.tsx is shown at once", "It stands in for everything below it. The menu is part of the layout, so it stays and still works.", { "file": "loading.tsx", "line": 3, "link": ["tree", "screen", "loading"], "tree": { "on": ["loading"], "done": ["layout"], "skip": ["missing", "page"] }, "screen": { "url": "shop.com/orders/7", "lines": [["@ Order 7", "@ Order 8", "@ Order 9"], "~ Loading the order…"] } }],
+    ["The page takes its place", "The data has arrived. Next.js replaces the loading text, and you wrote no code for this.", { "file": "page.tsx", "line": 13, "link": ["tree", "screen", "Red shoes"], "tree": { "done": ["layout", "page"] }, "screen": [["@ Order 7", "@ Order 8", "@ Order 9"], "# Red shoes"] }],
+    ["Order 8 has a problem", "The API answers with an error, so our page throws one too.", { "line": 11, "click": "Order 8", "tree": { "bad": ["page"], "done": ["layout"] }, "screen": { "url": "shop.com/orders/8", "lines": [["@ Order 7", "@ Order 8", "@ Order 9"], "~ Loading the order…"] } }],
+    ["error.tsx catches the error", "The error moves up to the nearest error.tsx. That file replaces everything below it, and the menu stays.", { "file": "error.tsx", "line": [7, 12], "tree": { "on": ["error"], "done": ["layout"], "bad": ["page"], "send": [["page", "missing", "error"], ["missing", "loading", "error"], ["loading", "error", "error"]] }, "screen": [["@ Order 7", "@ Order 8", "@ Order 9"], "! Something went wrong", "[Try again]"], "ask": { "text": "The page has thrown an error. What does the person see?", "options": ["only a white page", "loading for ever", "error.tsx"], "answer": "error.tsx" } }],
+    ["Try again calls retry", "Next.js asks the server for this page once more. So loading.tsx is back for a moment.", { "line": 10, "click": "Try again", "link": ["tree", "screen", "loading"], "tree": { "on": ["loading"], "done": ["layout"] }, "screen": [["@ Order 7", "@ Order 8", "@ Order 9"], "~ Loading the order…"] }],
+    ["This time it works", "The API is back, and the page replaces the error. Nobody had to reload the whole site.", { "file": "page.tsx", "line": 13, "link": ["tree", "screen", "Blue bag"], "tree": { "done": ["layout", "page"] }, "screen": [["@ Order 7", "@ Order 8", "@ Order 9"], "# Blue bag"] }],
+    ["Order 9 does not exist", "The API says 404. Nothing is broken here, so the page calls notFound() and stops right there.", { "line": 10, "click": "Order 9", "tree": { "on": ["page"], "done": ["layout"] }, "screen": { "url": "shop.com/orders/9", "lines": [["@ Order 7", "@ Order 8", "@ Order 9"], "~ Loading the order…"] } }],
+    ["not-found.tsx answers", "It replaces only the page. The person reads what happened and can go on with the menu.", { "file": "not-found.tsx", "line": 3, "link": ["tree", "screen", "not found"], "tree": { "on": ["missing"], "done": ["layout"], "skip": ["page"], "send": [["page", "missing", "notFound()"]] }, "screen": [["@ Order 7", "@ Order 8", "@ Order 9"], "# No such order"] }],
+    ["The status is 200, not 404", "loading.tsx was sent first, and the status 200 went out with it. Without loading.tsx, it would be a 404.", { "file": "loading.tsx", "line": 3, "tree": { "on": ["loading"], "notes": { "loading": "status 200" } }, "ask": { "text": "Order 9 is not there. Which status does the browser get?", "options": ["200", "404", "500"], "answer": "200" } }],
+    ["error.tsx cannot catch this one", "It is below the layout, and errors only go up. The next error.tsx above gets it, or global-error.tsx at the very top.", { "file": "error.tsx", "line": 6, "tree": { "bad": ["layout"], "skip": ["error", "loading", "missing", "page"] }, "screen": ["! Something went wrong"], "ask": { "text": "Now the layout itself fails. Can this error.tsx catch it?", "options": ["yes", "no, it is below"], "answer": "no, it is below" } }]
+  ],
+  "ending": [
+    ["Each file replaces what is below it", "Put it near the page, and the menu stays. Put it into app, and it covers every page.", { "tree": { "on": ["error", "loading", "missing"], "done": ["layout"] }, "screen": { "url": "shop.com/orders", "lines": [["@ Order 7", "@ Order 8", "@ Order 9"], "# My orders"] } }],
+    ["Waiting, failed, not there", "Three small files, and nobody looks at a white page again.", { "file": "page.tsx", "line": [9, 11], "tree": { "done": ["page"] } }]
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "files": ["main.js", "phone.js"],
+  "run": "node",
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": { "phone": { "label": "Phone", "at": [0, 0] }, "server": { "label": "Node server", "at": [1, 0] } },
+      "links": [["phone", "server"]]
+    },
+    "body": {
+      "kind": "lists",
+      "lists": { "pieces": "Pieces that we keep", "size": "Size so far", "user": "The user" },
+      "rows": [["pieces"], ["size", "user"]]
+    }
+  },
+  "ideas": [
+    "Your function starts when the headers are there. The body may still be on its way.",
+    "The body comes in pieces, and a piece can end anywhere, even in the middle of a word.",
+    "Collect the pieces, join them at the end, and only then read them as JSON.",
+    "Never trust a body. Put JSON.parse in a try, and set a limit for the size."
+  ],
+  "uses": [
+    ["Where you see it", "express.json() does all of this for you. Its limit is 100 kB, if you do not choose another one."],
+    ["Common mistake", "Writing text += piece. A letter such as é has two bytes, and when it is cut in half, you get wrong signs in its place."],
+    ["A shorter way", "for await (const piece of req) gives you the same pieces in a loop. Put it inside the try, because it throws when the phone hangs up."]
+  ],
+  "interview": [
+    ["Why is there no req.body in plain Node?", "Because the body is a stream. When your function starts, only the headers have arrived. You have to collect the pieces yourself, or use a body parser such as express.json(), which adds req.body."],
+    ["Why does a server need a limit for the body?", "Without one, somebody can send a body without an end. The server keeps everything in memory until it has none left and crashes. With a limit, it stops keeping the data and answers with 413."],
+    ["Which status do you send when the JSON is broken?", "400, because the mistake is in the request. A 500 would say that the server has a problem. JSON.parse throws on broken text, so it has to be in a try, or the error can end the whole process."]
+  ],
+  "intro": [
+    ["A form is sent in the body", "The headers say who is asking and for what. The body holds what the person typed in.", { "web": { "send": [["phone", "server", "POST /"]] } }],
+    ["It does not come in one go", "A network carries small packets. On a slow phone, there can be a long time between two of them.", { "file": "phone.js", "line": [6, 11], "web": { "send": [["phone", "server", "piece 1"], ["phone", "server", "piece 2"]] } }]
+  ],
+  "running": [
+    ["Your function runs before the body is there", "Only the headers have arrived. So we need a place for the pieces, and we count the bytes.", { "file": "main.js", "line": [5, 7], "web": { "send": [["phone", "server", "POST /"]] }, "body": { "size": ["s|0 bytes"], "on": ["pieces", "size"] } }],
+    ["The first piece arrives", "Node calls your data function. The piece is a Buffer: 11 raw bytes, well below the limit of 30.", { "line": [8, 11], "web": { "send": [["phone", "server", "{\"name\":\"As"]] }, "body": { "pieces": ["*a|{\"name\":\"As"], "size": ["s|11 bytes"] } }],
+    ["JSON.parse would fail now", "The piece ends in the middle of a name. Nobody knows yet if it is Asha or Ashok. So we wait.", { "line": 17, "web": { "on": ["server"] }, "body": { "pieces": ["!a|{\"name\":\"As"] }, "ask": { "text": "We have one piece. Can we call JSON.parse now?", "options": ["yes, for this piece", "no, it would fail"], "answer": "no, it would fail" } }],
+    ["The second piece arrives", "The same function runs again. It adds the new piece behind the first one.", { "line": [8, 11], "web": { "send": [["phone", "server", "ha\"}"]] }, "body": { "pieces": ["a|{\"name\":\"As", "*b|ha\"}"], "size": ["s|15 bytes"] } }],
+    ["The end event says: that was all", "Without it, you would not know if one more piece is coming. Now it is safe to read.", { "line": [12, 13], "print": "kept: 2", "web": { "on": ["server"] }, "body": { "on": ["pieces"] } }],
+    ["The pieces become one text", "Buffer.concat joins the bytes, and toString makes letters out of them.", { "line": 16, "body": { "pieces": ["+a|{\"name\":\"Asha\"}"] } }],
+    ["Now JSON.parse works", "It makes an object from the text, and the server can say hello to Asha.", { "line": 17, "print": "200 Hello Asha", "web": { "send": [["server", "phone", "200"]] }, "body": { "user": ["*name: Asha"] } }],
+    ["Ben's app has a mistake", "It sends two pieces as well. But there should be quotes around the name.", { "line": [8, 11], "web": { "send": [["phone", "server", "{\"name\":"], ["phone", "server", "Ben}"]] }, "body": { "pieces": ["c|{\"name\":", "d|Ben}"], "size": ["s|12 bytes"], "user": [] } }],
+    ["JSON.parse throws, catch answers 400", "400 says: your request is wrong. Without the try, this one request would end the whole server.", { "line": [18, 20], "print": ["kept: 2", "400 Not JSON"], "web": { "send": [["server", "phone", "400", "bad"]] }, "body": { "pieces": ["!c|{\"name\":", "!d|Ben}"] }, "ask": { "text": "This text is not valid JSON. What should the server answer?", "options": ["200", "400", "500"], "answer": "400" } }],
+    ["Now someone sends a lot", "The first piece has 20 bytes. This is still below our limit of 30, so we keep it.", { "line": [9, 10], "web": { "send": [["phone", "server", "20 bytes"]] }, "body": { "pieces": ["e|xxxxxxxxxxxxxxxxxxxx"], "size": ["s|20 bytes"] } }],
+    ["Over the limit, we keep nothing more", "We still count the bytes, but we throw them away. So the memory of the server stays small.", { "line": 10, "web": { "send": [["phone", "server", "20 bytes"], ["phone", "server", "20 bytes"]], "hot": ["server"] }, "body": { "size": ["!s|60 bytes"], "on": ["size"] } }],
+    ["413 says: this is too big", "Only one of the three pieces was kept. A body of many gigabytes would not fill our memory either.", { "line": [13, 14], "print": ["kept: 1", "413 Too big"], "web": { "send": [["server", "phone", "413", "bad"]] }, "body": { "pieces": [] } }]
+  ],
+  "ending": [
+    ["Collect, join, read", "Every body parser does these three steps. In Express it is one line: app.use(express.json()).", { "line": [8, 17], "body": { "pieces": ["f|piece 1", "g|piece 2", "h|piece 3"], "size": [], "on": ["pieces"] } }],
+    ["Never trust what comes in", "It can be broken, or far too big. And even good JSON can have the wrong fields in it.", { "line": [14, 20], "web": { "send": [["phone", "server", "???"]] }, "body": { "pieces": [] } }]
+  ]
+}

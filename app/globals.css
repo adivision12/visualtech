@@ -165,6 +165,81 @@ dialog::backdrop {
     transition-delay: calc(var(--late, 0ms) * var(--pace, 1));
   }
 
+  /* The page of a React lesson that really runs. Its program has only plain elements. */
+  .demo {
+    line-height: 1.6;
+
+    main,
+    section,
+    form {
+      display: grid;
+      gap: 0.625rem;
+      justify-items: start;
+    }
+    h1,
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .row,
+    label,
+    li:has(button, input) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.625rem;
+    }
+    ul {
+      display: grid;
+      gap: 0.375rem;
+      padding-left: 1.25rem;
+      list-style: disc;
+    }
+    button {
+      min-height: 2.75rem;
+      border-radius: 0.5rem;
+      padding-inline: 1rem;
+      background: #2450d8;
+      color: #ffffff;
+      font-weight: 600;
+
+      &:hover {
+        background: #1a3fb4;
+      }
+      &:disabled {
+        background: #8794ad;
+      }
+    }
+    input:not([type="checkbox"]) {
+      width: 14rem;
+      max-width: 100%;
+      min-height: 2.75rem;
+      border: 2px solid #8794ad;
+      border-radius: 0.5rem;
+      padding-inline: 0.75rem;
+      background: #ffffff;
+    }
+    input[type="checkbox"] {
+      width: 1.25rem;
+      height: 1.25rem;
+      accent-color: #2450d8;
+    }
+    a {
+      color: #2450d8;
+      text-decoration: underline;
+    }
+    [role="alert"] {
+      border-radius: 0.5rem;
+      padding: 0.375rem 0.75rem;
+      background: #fde4e1;
+      color: #a1241b;
+      font-weight: 600;
+    }
+    .loading {
+      color: #52607a;
+    }
+  }
+
   .button {
     display: inline-flex;
     height: 2.75rem;
@@ -346,7 +421,8 @@ dialog::backdrop {
       transition: none;
     }
   }
-  .still .travel {
+  .still .travel,
+  .still .leave {
     display: none;
   }
   @media (prefers-reduced-motion: reduce) {

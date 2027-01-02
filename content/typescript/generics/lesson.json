@@ -1,0 +1,44 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "calls": { "kind": "tree", "title": "One function, several calls", "nodes": { "fn": { "label": "lastTwoAny", "has": ["any[] in", "any[] out"] } } }
+  },
+  "ideas": [
+    "T is a name for a type that is not known yet. The call decides what it is.",
+    "You mostly do not write it. TypeScript reads T from the values that you pass.",
+    "When T stands at the input and at the output, the result keeps its exact type.",
+    "extends limits T. Then the function can use what all allowed types have."
+  ],
+  "uses": [
+    ["Where you see it", "Array<string>, Promise<User>, Map<string, number> and useState<User>. Each one is written once and works for every type."],
+    ["Common mistake", "Adding a T that stands in only one place. It connects nothing, so a normal type is easier to read."],
+    ["When TypeScript cannot read T", "For an empty list there is no value to look at. Then write it in the call: new Set<string>() or useState<string[]>([])."]
+  ],
+  "interview": [
+    ["What are generics good for?", "You write a function or a type once, and it works for many types without losing them. lastTwo<T>(items: T[]): T[] gives numbers for numbers and texts for texts. With any, it would also run, but the type of the result would be lost."],
+    ["What does extends mean in <T extends HasLength>?", "It is a limit. Only types that have a length may be used for T. In return, the function can read value.length. Without extends, T could be anything, so nothing can be used."],
+    ["Why not use any in place of T?", "any forgets what went in. A wrong use of the result is then no error. T remembers the type, so the editor can suggest the right methods, and mistakes are found."]
+  ],
+  "intro": [
+    ["One function for every list", "lastTwoAny gives the last two items. any[] takes every list, and that looks good at first.", { "file": "wrong.ts", "line": [3, 5], "hover": { "lastTwoAny": "(items: any[]) => any[]" }, "calls": { "on": ["fn"] } }],
+    ["But any forgets what went in", "Three numbers go in, and “any” comes out. Numbers have no toUpperCase, but there is no error here.", { "line": 6, "hover": { "toUpperCase": "any" }, "calls": { "add": { "one": { "in": "fn", "label": "prices", "has": ["any[] out"] } }, "bad": ["one"], "send": [["fn", "one", "any"]] } }]
+  ],
+  "running": [
+    ["T keeps a place free for a type", "T is a type that is not known yet. What matters: the same T stands at the input and at the output.", { "file": "main.ts", "line": [1, 3], "hover": { "lastTwo": "<T>(items: T[]) => T[]" }, "calls": { "remove": ["one"], "add": { "fn": { "label": "lastTwo<T>", "has": ["T[] in", "T[] out"] } }, "on": ["fn"] } }],
+    ["The first call puts in number", "3, 5 and 9 are numbers. So T is number in this call, and you did not have to write it.", { "line": 5, "hover": { "prices": "number[]" }, "calls": { "add": { "one": { "in": "fn", "label": "prices", "has": ["T: number", "number[] out"] } }, "on": ["one"], "send": [["fn", "one", "T = number"]] } }],
+    ["The second call puts in string", "The function is the same, but T starts new with every call. So names is a string[].", { "line": 6, "hover": { "names": "string[]" }, "calls": { "add": { "two": { "in": "fn", "label": "names", "has": ["T: string", "string[] out"] } }, "on": ["two"], "send": [["fn", "two", "T = string"]] }, "ask": { "text": "The next call passes three names. What comes back?", "options": ["number[]", "string[]", "T[]"], "answer": "string[]" } }],
+    ["prices[0] is a number", "So toFixed is allowed, and your editor suggests it. With any, you would get no help.", { "line": 7, "hover": { "toFixed": "(fractionDigits?: number | undefined) => string" }, "print": "5.00", "calls": { "done": ["one"] } }],
+    ["names[0] is a text", "The same function gave this list too. But here, toUpperCase is the right method.", { "line": 8, "hover": { "toUpperCase": "() => string" }, "print": "BEN", "calls": { "done": ["two"] } }],
+    ["Now the old mistake is an error", "TypeScript remembers that numbers went in. So it knows that numbers come out.", { "file": "wrong.ts", "line": 7, "error": "Property 'toUpperCase' does not exist on type 'number'.", "calls": { "bad": ["one"], "notes": { "one": "no toUpperCase" } } }],
+    ["Inside, T could be anything", "T may be a number one day, and a number has no length. So the function may not use it.", { "line": [9, 11], "error": "Property 'length' does not exist on type 'T'.", "calls": { "remove": ["one", "two"], "add": { "fn": { "label": "noLimit<T>", "has": ["T: anything"] } }, "bad": ["fn"] }, "ask": { "text": "noLimit reads a.length, and a is a T. Is that allowed?", "options": ["yes, T has a length", "no, T can be anything"], "answer": "no, T can be anything" } }],
+    ["extends says what T must have", "Only types with a length are allowed now. In return, the function can use the length.", { "file": "main.ts", "line": [10, 13], "hover": { "orElse": "<T extends HasLength>(a: T, b: T) => T" }, "calls": { "add": { "fn": { "label": "orElse<T>", "has": ["T has length"] } }, "on": ["fn"] } }],
+    ["A text has a length", "The first text is empty, so you get the second one. And shown is a string, not “something with a length”.", { "line": [15, 18], "hover": { "shown": "string" }, "print": "no name", "calls": { "add": { "one": { "in": "fn", "label": "shown", "has": ["T: string"] } }, "done": ["one"], "send": [["fn", "one", "T = string"]] } }],
+    ["A list has one too", "T is number[] here. The list is not empty, so it comes back with its two numbers.", { "line": [17, 19], "hover": { "list": "number[]" }, "print": "2", "calls": { "add": { "two": { "in": "fn", "label": "list", "has": ["T: number[]"] } }, "done": ["two"], "send": [["fn", "two", "T = number[]"]] } }],
+    ["A number has no length", "So the call itself is an error. You see it at once, and not inside the function.", { "file": "wrong.ts", "line": 13, "error": "Argument of type 'number' is not assignable to parameter of type 'HasLength'.", "calls": { "add": { "two": { "in": "fn", "label": "0 and 5", "has": ["T: number"] } }, "bad": ["two"], "notes": { "two": "no length" } } }]
+  ],
+  "ending": [
+    ["T connects two places", "What goes in decides what comes out. If T stands in one place only, you do not need it.", { "file": "main.ts", "line": 1, "calls": { "add": { "fn": { "label": "lastTwo<T>", "has": ["T[] in", "T[] out"] }, "one": { "in": "fn", "label": "prices", "has": ["T: number", "number[] out"] }, "two": { "in": "fn", "label": "names", "has": ["T: string", "string[] out"] } }, "on": ["fn"], "done": ["one", "two"] } }],
+    ["You use generics every day", "map, filter, Promise and useState are made like this. Each call puts its own type into the free place.", { "line": [5, 6], "calls": { "done": ["one", "two"], "send": [["fn", "one", "number"], ["fn", "two", "string"]] } }]
+  ]
+}

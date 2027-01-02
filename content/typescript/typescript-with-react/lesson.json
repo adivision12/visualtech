@@ -1,0 +1,43 @@
+{
+  "files": ["app.tsx", "wrong.tsx"],
+  "run": "typescript",
+  "panels": {
+    "tree": { "kind": "tree", "nodes": { "App": {}, "Card": { "in": "App" }, "input": { "in": "App" } } },
+    "types": { "kind": "table", "title": "Who writes the type?", "columns": ["name", "type", "by you"], "beside": true }
+  },
+  "ideas": [
+    "A component is a function, and its props are its parameter. So you write a type for the props.",
+    "useState reads its type from the first value. Write the type only when this value does not show everything, such as null or [].",
+    "A function right at onChange knows its event. A function that stands alone needs a type for it.",
+    "ReactNode is the type for everything that can stand between two tags."
+  ],
+  "uses": [
+    ["Where you see it", "In every .tsx file. Your editor suggests the props of a component while you type, and shows the ones that are missing."],
+    ["Common mistake", "useState([]) without a type. TypeScript sees an empty list and gives never[], so you can add nothing. Write useState<User[]>([])."],
+    ["Refs work like this too", "useRef<HTMLInputElement>(null) says which element will be in the ref. Before the first render is on the page, it is null."]
+  ],
+  "interview": [
+    ["How do you type the props of a component?", "With a type or an interface for the object: type CardProps = { title: string; children: ReactNode }. The component takes it like every parameter: function Card({ title, children }: CardProps). React.FC is not needed."],
+    ["When do you write a type for useState?", "When the first value does not show all possible values. useState(\"\") is a string already. But useState(null) can only be null, so you write useState<User | null>(null)."],
+    ["How do you find the type of an event?", "Write the function right at the prop first. Then TypeScript knows the event, and the editor shows its type when you point at it. For an input it is ChangeEvent<HTMLInputElement>. You can copy this name into your own function."]
+  ],
+  "intro": [
+    ["Props are a parameter", "Card is a function that gets one object. So this object gets a type, as in every other function.", { "file": "app.tsx", "line": [3, 9], "hover": { "Card": "({ title, children }: CardProps) => Element" }, "tree": { "on": ["Card"], "set": { "Card": ["title: string"] } }, "types": { "rows": [["title", "string", "+yes"]] } }],
+    ["children stands between the tags", "ReactNode is the type for everything that React can show: elements, texts, numbers, lists or nothing.", { "line": 5, "hover": { "children": "ReactNode" }, "tree": { "on": ["Card"], "set": { "Card": ["title: string", "children"] } } }]
+  ],
+  "running": [
+    ["App gives a title to Card", "TypeScript compares the tag with CardProps. The title is a text, and there are children inside.", { "line": [18, 27], "tree": { "done": ["Card"], "send": [["App", "Card", "title"]] }, "types": { "done": [0] } }],
+    ["Without the title, the tag is an error", "You see it while you type, and not later as an empty heading on the page.", { "file": "wrong.tsx", "line": 23, "error": "Property 'title' is missing in type '{}' but required in type 'CardProps'.", "tree": { "bad": ["Card"], "set": { "Card": ["title: missing"] } }, "types": { "rows": [["title", "string", "+yes"]], "on": [0] } }],
+    ["useState reads the first value", "The first value is an empty text. So text is a string, and setText only takes a string.", { "file": "app.tsx", "line": 14, "hover": { "text": "string" }, "tree": { "on": ["App"], "set": { "App": ["text: string"], "Card": ["title: string", "children"] } }, "types": { "rows": [["title", "string", "yes"], ["text", "string", "+no"]], "on": [1] }, "ask": { "text": "useState(\"\") has no type in it. What is the type of text?", "options": ["any", "string", "unknown"], "answer": "string" } }],
+    ["But null says too little", "With useState(null), user can only be null, also later. So setUser does not take a real user.", { "file": "wrong.tsx", "line": [12, 22], "hover": { "user": "null" }, "error": "Argument of type 'User' is not assignable to parameter of type…", "tree": { "bad": ["App"], "set": { "App": ["text: string", "user: null"] } }, "types": { "rows": [["title", "string", "yes"], ["text", "string", "no"], ["user", "!null", "no"]], "on": [2] }, "ask": { "text": "The state starts with useState(null). What can it be later?", "options": ["only null", "any user"], "answer": "only null" } }],
+    ["Say what can come later", "Between < and > you write all that the state can be: a User, or null when nobody is chosen.", { "file": "app.tsx", "line": 15, "hover": { "user": "User | null" }, "tree": { "on": ["App"], "set": { "App": ["text: string", "user: User | null"] } }, "types": { "rows": [["title", "string", "yes"], ["text", "string", "no"], ["user", "User | null", "+yes"]], "on": [2] } }],
+    ["Now TypeScript reminds you of null", "user.name alone would be an error, because user may be null. ?. and ?? take care of this case.", { "line": 26, "hover": { "user": "User | null", "name": "string | undefined" }, "tree": { "on": ["App"] }, "types": { "rows": [["title", "string", "yes"], ["text", "string", "no"], ["user", "*User | null", "yes"]] } }],
+    ["The event is known already", "The function stands right at onChange of an input. So TypeScript knows that event.target.value is a text.", { "line": [19, 22], "hover": { "event": "ChangeEvent<HTMLInputElement, HTMLInputElement>", "value": "string" }, "tree": { "on": ["input"], "set": { "input": ["onChange"] }, "send": [["input", "App", "event"]] }, "types": { "rows": [["title", "string", "yes"], ["text", "string", "no"], ["user", "User | null", "yes"], ["event", "ChangeEvent", "+no"]], "on": [3] } }],
+    ["Alone, the function knows nothing", "change stands outside of the tag. TypeScript cannot know who will call it, so you have to write the type.", { "file": "wrong.tsx", "line": 14, "error": "Parameter 'event' implicitly has an 'any' type.", "tree": { "bad": ["input"] }, "types": { "rows": [["title", "string", "yes"], ["text", "string", "no"], ["user", "User | null", "yes"], ["event", "!any", "no"]], "on": [3] }, "ask": { "text": "You move the function out of the tag. Is event still known?", "options": ["yes, as before", "no, write the type"], "answer": "no, write the type" } }],
+    ["Then you name the event", "ChangeEvent is the event, and HTMLInputElement the element it comes from. Your editor shows you this name.", { "line": [17, 19], "hover": { "event": "ChangeEvent<HTMLInputElement, Element>", "value": "string" }, "tree": { "done": ["input"], "send": [["input", "App", "event"]] }, "types": { "rows": [["title", "string", "yes"], ["text", "string", "no"], ["user", "User | null", "yes"], ["event", "ChangeEvent", "+yes"]], "on": [3] } }]
+  ],
+  "ending": [
+    ["Three places need you", "Props, a state that starts with null or [], and an event function that stands alone.", { "file": "app.tsx", "line": [3, 15], "tree": { "on": ["App", "Card", "input"] }, "types": { "rows": [["title", "string", "+yes"], ["text", "string", "no"], ["user", "User | null", "+yes"], ["event", "ChangeEvent", "+yes"]] } }],
+    ["Let TypeScript find the rest", "What a component returns, what useState(0) is, what comes into onClick: all of this is known already.", { "line": [13, 14], "hover": { "App": "() => Element" }, "tree": { "done": ["App"] }, "types": { "on": [1] } }]
+  ]
+}

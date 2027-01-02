@@ -1,0 +1,50 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "parts": {
+      "kind": "lists",
+      "lists": { "state": "React keeps", "sent": "A click sends", "reducer": "Reducer gets" },
+      "rows": [["state"], ["sent", "reducer"]]
+    },
+    "screen": { "kind": "screen", "beside": true }
+  },
+  "ideas": [
+    "A reducer is one function: it gets the state and an action, and returns the next state.",
+    "An action is a plain object that says what happened, such as { type: \"added\" }.",
+    "dispatch sends the action. The button does not know how the state will change.",
+    "All rules are in one place, so they are easy to read and easy to test."
+  ],
+  "uses": [
+    ["Where you see it", "A cart, a form with many steps, a game, a player with play and pause. Redux works with the same idea."],
+    ["Common mistake", "Changing the old state in the reducer, as in order.cups++. React gets the same object back and does not render."],
+    ["Good names", "Say what happened: added, paid, cancelled. A name like setCups only hides a setter in an action."]
+  ],
+  "interview": [
+    ["When do you use useReducer and not useState?", "When many events change the same state, when values depend on each other, or when there are rules to follow. For one simple value, useState is shorter and easier to read."],
+    ["What is a reducer?", "A function that gets the current state and an action, and returns the next state. It must be pure: it does not change the old state, and it does not load data or start timers."],
+    ["Why are reducers easy to test?", "They are normal functions without React. You call one with a state and an action, and compare what it returns. You need no page and no click."]
+  ],
+  "intro": [
+    ["Every button with its own rule", "With useState, each button works out the next state for itself. The rules are all over the file.", { "parts": { "state": ["s1|cups", "s2|isPaid"], "sent": ["!a|setCups", "!b|setPaid"], "on": ["sent"] } }],
+    ["One function for all changes", "A reducer gets the state and an action, which says what happened. It returns the next state.", { "line": [3, 14], "parts": { "state": [], "sent": [], "reducer": ["*s1|the state", "*a|an action"], "on": ["reducer"] } }]
+  ],
+  "running": [
+    ["The order starts empty", "useReducer takes the reducer and the first state. You get back the order and dispatch.", { "line": [17, 18], "parts": { "reducer": [], "state": ["*s|0 cups, open"] }, "screen": ["# Cups: 0", "Open", "[Add]", "[Pay]"] }],
+    ["Add only says what happened", "dispatch sends an object, the action. It does not say what to do with the cups.", { "line": 19, "click": "Add", "parts": { "sent": ["*a|added"] } }],
+    ["The reducer gets both", "React calls it with the order that it keeps and with the action from the click.", { "line": [3, 4], "print": "reducer: added", "parts": { "sent": [], "state": [], "reducer": ["*s|0 cups, open", "*a|added"] } }],
+    ["It returns an order with 1 cup", "For added, the rule is one cup more. It is a new object, and the old order stays as it was.", { "line": [7, 8], "parts": { "reducer": [], "state": ["*s|1 cup, open"] } }],
+    ["The page shows 1 cup", "React has a new order, so App renders with it.", { "line": 23, "link": ["parts", "screen", "1 cup"], "parts": { "on": ["state"] }, "screen": ["# Cups: 1", "Open", "[Add]", "[Pay]"] }],
+    ["One more cup", "The same action and the same rule, but another state. So the result is another one too.", { "line": 8, "click": "Add", "print": "reducer: added", "parts": { "state": ["*s|2 cups, open"], "on": ["sent", "reducer", "state"] }, "screen": ["# Cups: 2", "Open", "[Add]", "[Pay]"] }],
+    ["A click on Pay", "Another action goes to the same reducer. There is no second function for this.", { "line": 20, "click": "Pay", "parts": { "sent": ["*p|paid"] } }],
+    ["Now paid is the action", "The switch looks at the type and finds the right rule.", { "line": [6, 9], "print": "reducer: paid", "parts": { "sent": [], "state": [], "reducer": ["*s|2 cups, open", "*p|paid"] } }],
+    ["isPaid is new, and the 2 cups stay", "...order copies all values of the old order first. Then isPaid gets its new value.", { "line": 10, "parts": { "reducer": [], "state": ["*s|2 cups, paid"] }, "screen": ["# Cups: 2", "Paid", "[Add]", "[Pay]"], "ask": { "text": "Line 10 only names isPaid. What happens to the 2 cups?", "options": ["they stay", "they are gone"], "answer": "they stay" } }],
+    ["Someone clicks on Add again", "The button knows nothing about the payment. It sends the same action as before.", { "line": 19, "click": "Add", "parts": { "sent": ["*a|added"] } }],
+    ["The reducer ignores it", "Line 5 gives the same order back. One line protects the order, whatever button is clicked.", { "line": 5, "print": "reducer: added", "parts": { "sent": [], "state": [], "reducer": ["*s|2 cups, paid", "~a|added"] }, "ask": { "text": "The order is paid already. What does the reducer do now?", "options": ["it adds a cup", "it ignores the action"], "answer": "it ignores the action" } }],
+    ["Same order, same page", "React gets the object that it had before. So nothing changes on the page.", { "line": [23, 24], "parts": { "reducer": [], "state": ["s|2 cups, paid"], "on": ["state"] } }]
+  ],
+  "ending": [
+    ["Easy to test", "It is a normal function. Call it with a state and an action, and look at what it returns.", { "line": [3, 14], "parts": { "reducer": ["*s1|1 cup, open", "*a1|added"], "on": ["reducer"] } }],
+    ["Take it when there are rules", "When many buttons change one state, or there are rules such as: no change after paying. For one value, useState is shorter.", { "line": [17, 18], "parts": { "reducer": [], "on": ["state"] } }]
+  ]
+}

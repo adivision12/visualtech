@@ -1,0 +1,45 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "types": { "kind": "table", "title": "What TypeScript knows", "columns": ["name", "type", "change"] }
+  },
+  "ideas": [
+    "TypeScript looks at a value and finds the type by itself. This is called inference.",
+    "let can change later, so it gets a wide type such as string. const cannot change, so it gets the exact text.",
+    "A property of an object can change too, even when the object is a const. as const closes it.",
+    "Parameters have no value to look at. There you write the type yourself."
+  ],
+  "uses": [
+    ["Where you see it", "In every line with const or let, in the callbacks of map and filter, and in the result of a function."],
+    ["Common mistake", "Writing const count: number = 5. The type was known already, and now there is more to read and to change."],
+    ["When to write a type anyway", "For parameters, for an empty list such as const names: string[] = [], and when a let should only take a few words."]
+  ],
+  "interview": [
+    ["What is type inference?", "TypeScript finds the type from the value, so you do not have to write it. const total = 5 is a number without any note. It also works for the result of a function and for the parameters of a callback."],
+    ["Why does const give “dark” as a type, and let gives string?", "A const can never get another value, so the exact text is always right. A let can be changed later. So TypeScript takes the wider type string, and a new text is allowed."],
+    ["What does as const do?", "It makes all properties readonly and keeps their exact values as types. So { theme: \"dark\" } as const has the type “dark” for theme, not string. It only works for the compiler. At runtime nothing is locked."]
+  ],
+  "intro": [
+    ["You write a value, and no type", "TypeScript looks at the value. It is a text, so theme is a string. This is called inference.", { "file": "main.ts", "line": 1, "hover": { "theme": "string" }, "types": { "rows": [["theme", "*string", ""]] } }],
+    ["Your editor shows the type", "Hold the mouse over a name, and you see what TypeScript has found. You wrote nothing for it.", { "line": 1, "types": { "rows": [["theme", "string", ""]], "on": [0] } }]
+  ],
+  "running": [
+    ["A let can change later", "Line 7 gives theme another text. So the type must leave room for it: any string is fine.", { "line": [1, 7], "types": { "rows": [["theme", "string", "*yes"]] } }],
+    ["A const gets the exact text", "start can never become something else. So TypeScript knows more than string: it is “dark”, and nothing else.", { "line": 2, "hover": { "start": "\"dark\"" }, "types": { "rows": [["theme", "string", "yes"], ["start", "*\"dark\"", "*no"]] }, "ask": { "text": "start is a const. What is its type?", "options": ["string", "\"dark\""], "answer": "\"dark\"" } }],
+    ["Inside an object, it is string again", "page is a const, but its property is not. page.theme = “blue” is allowed, so the type is string.", { "line": [4, 8], "hover": { "page": "{ theme: string; }" }, "types": { "rows": [["theme", "string", "yes"], ["start", "\"dark\"", "no"], ["page.theme", "*string", "*yes"]] }, "ask": { "text": "page is a const too. What is the type of page.theme?", "options": ["string", "\"dark\""], "answer": "string" } }],
+    ["as const closes the object", "Now every property is readonly. Nothing in it can change, so the exact text stays as the type.", { "line": 5, "hover": { "safe": "{ readonly theme: \"dark\"; }" }, "types": { "rows": [["theme", "string", "yes"], ["start", "\"dark\"", "no"], ["page.theme", "string", "yes"], ["safe.theme", "*\"dark\"", "*no"]] } }],
+    ["The two open ones change", "Both have the type string, so “blue” is as good as “dark”.", { "line": [7, 9], "print": "blue blue", "types": { "on": [0, 2] } }],
+    ["The two closed ones stay", "TypeScript lets nobody write another text into them. That is why their type can be so exact.", { "line": 10, "print": "dark dark", "types": { "on": [1, 3] } }],
+    ["One type leads to the next", "A list of numbers gives a size that is a number. And from that comes a new list of numbers.", { "line": [12, 14], "print": "24 32", "hover": { "sizes": "number[]", "size": "number", "bigger": "number[]" }, "types": { "columns": ["name", "type", "from"], "rows": [["sizes", "number[]", "12, 16"], ["size", "number", "sizes"], ["bigger", "number[]", "size"]] } }],
+    ["This function takes two words only", "A type can be a list of exact texts. Now it matters how exact the other types are.", { "file": "wrong.ts", "line": 1, "hover": { "theme": "\"dark\" | \"light\"" }, "types": { "columns": ["name", "type", "show()"], "rows": [["theme", "string", ""], ["start", "\"dark\"", ""], ["page.theme", "string", ""], ["safe.theme", "\"dark\"", ""]] } }],
+    ["start goes in", "Its type is “dark”, and that is one of the two words.", { "line": 10, "types": { "rows": [["theme", "string", ""], ["start", "\"dark\"", "+ok"], ["page.theme", "string", ""], ["safe.theme", "\"dark\"", ""]], "on": [1] } }],
+    ["theme does not go in", "Now it is “dark”, but its type is string. It could be “blue” one day, so this is an error.", { "line": 11, "error": "Argument of type 'string' is not assignable to parameter of type '\"dark\" | \"light\"'.", "types": { "rows": [["theme", "string", "!error"], ["start", "\"dark\"", "+ok"], ["page.theme", "string", ""], ["safe.theme", "\"dark\"", ""]], "on": [0] }, "ask": { "text": "theme holds “dark” as well. What is show(theme)?", "options": ["fine, it is dark", "an error"], "answer": "an error" } }],
+    ["The object has the same problem", "page.theme is a string and fails. safe.theme works, because as const kept the exact text.", { "line": [12, 13], "error": "Argument of type 'string' is not assignable to parameter of type '\"dark\" | \"light\"'.", "types": { "rows": [["theme", "string", "!error"], ["start", "\"dark\"", "+ok"], ["page.theme", "string", "!error"], ["safe.theme", "\"dark\"", "+ok"]], "on": [2, 3] } }],
+    ["A parameter needs your help", "Everybody can call double, with any value. There is nothing to look at, so you have to write size: number.", { "line": 15, "error": "Parameter 'size' implicitly has an 'any' type.", "types": { "columns": ["name", "type", "from"], "rows": [["size", "!any", "?"]] } }]
+  ],
+  "ending": [
+    ["Can it change? Then the type is wide", "let and properties get string. const and as const keep the exact text.", { "file": "main.ts", "line": [1, 5], "types": { "columns": ["name", "type", "change"], "rows": [["theme", "string", "yes"], ["start", "+\"dark\"", "no"], ["page.theme", "string", "yes"], ["safe.theme", "+\"dark\"", "no"]] } }],
+    ["Write types for parameters first", "TypeScript finds most of the others. Less to write, and a type that was found is never out of date.", { "line": 13, "types": { "on": [0, 1, 2, 3] } }]
+  ]
+}

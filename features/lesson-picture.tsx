@@ -11,12 +11,16 @@ import { trackBlocks } from "./stage/track";
 import { sortAlgorithms, type SortSlug } from "./sorting/algorithms";
 import { loadSortContent } from "./sorting/content";
 import { toScenes as toSortScenes } from "./sorting/scenes";
+import { createTourLayout } from "./tour/layout";
+import { isTour, loadTour } from "./tour/lessons";
+import { TourPicture } from "./tour/tour-picture";
 import { exampleOf, trace } from "./trace/lesson";
 import { findTraceLesson, isTraceLesson } from "./trace/find-lesson";
 
 const WIDTH = 300;
 const SYSTEM_WIDTH = 400;
 const JS_WIDTH = 460;
+const TOUR_WIDTH = 340;
 const CARD_SHAPE = 1.9; // width by height
 const HEIGHT = 162;
 
@@ -62,6 +66,16 @@ export function LessonPicture({ slug }: { slug: string }) {
     // Tall ones spread out, to fill the card.
     const width = Math.max(SYSTEM_WIDTH, height * CARD_SHAPE);
     picture = <SystemPicture {...system} width={width} displays={displays} step={step} />;
+  } else if (isTour(slug)) {
+    const { story, panels } = loadTour(slug);
+    const index = Math.floor(story.chapters[1].start + (story.chapters[2].start - story.chapters[1].start) * 0.6);
+    // Only the first picture, and no console, which would be too small to read.
+    const [[name, config]] = Object.entries(panels);
+    const first = { [name]: { ...config, title: undefined } };
+    const steps = story.steps.map((step) => ({ ...step, prints: [], link: undefined }));
+    const width = config.kind === "flow" ? SYSTEM_WIDTH : TOUR_WIDTH;
+    height = createTourLayout(first, steps, width).height;
+    picture = <TourPicture panels={first} steps={steps} index={index} width={width} />;
   } else if (isJsLesson(slug)) {
     const { steps, chapters } = loadJsLesson(slug).story;
     const index = Math.floor(chapters[1].start + (chapters[2].start - chapters[1].start) * 0.5);
@@ -81,7 +95,7 @@ export function LessonPicture({ slug }: { slug: string }) {
     );
   }
 
-  const largest = system ? 0.75 : isJsLesson(slug) ? 0.62 : 1; // so the sides are not cut
+  const largest = system ? 0.7 : isJsLesson(slug) ? 0.6 : isTour(slug) ? 0.8 : 0.93; // so the sides are not cut in a card of 290 px
   const scale = Math.min(largest, HEIGHT / height);
   return (
     <div aria-hidden="true" className="stage-floor still flex h-44 items-center justify-center overflow-clip">

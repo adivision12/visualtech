@@ -1,0 +1,44 @@
+{
+  "files": ["one-by-one.tsx", "both-at-once.tsx", "passed-down.tsx"],
+  "panels": {
+    "time": { "kind": "time", "title": "When does each query run?", "lanes": ["Shoe", "Reviews", "The person sees"], "end": 2000, "unit": "steps" },
+    "ways": { "kind": "table", "title": "On the screen after … ms", "columns": ["way", "title", "reviews"], "start": [["1 one by one", "?", "?"], ["2 at once", "?", "?"], ["3 passed down", "?", "?"]] }
+  },
+  "ideas": [
+    "Two awaits below each other run one after the other, and their times add up. This is a waterfall.",
+    "Promise.all starts both at once, so only the slower one counts.",
+    "A query starts when you call the function, and not when you await it.",
+    "Start a slow query early and pass its promise down. The fast part does not have to wait for it."
+  ],
+  "uses": [
+    ["Where you see it", "Every page that needs more than one answer: a product and its reviews, a user and the orders, numbers on a dashboard."],
+    ["Common mistake", "Writing await in front of each call out of habit. Look at each one: does it need a result from the line above?"],
+    ["When one of them fails", "Promise.all fails as soon as one query fails. Promise.allSettled gives you the good results and tells you which ones failed."]
+  ],
+  "interview": [
+    ["What is a request waterfall?", "Requests that run after each other although they do not depend on each other. Two awaits in a row are enough. Their times add up, and the page is slow without a reason. You fix it by starting them together."],
+    ["Why load data on the server and not in the browser?", "The server is close to the database, so each trip is short. The browser does not have to load JavaScript first and then ask. And passwords and queries stay on the server."],
+    ["How do you show one part while another is loading?", "I start both queries, and await only the fast one. The other promise goes as a prop to a small component inside Suspense, and this component awaits it. The page shows a loading text there until the data comes."]
+  ],
+  "intro": [
+    ["A component can ask the database itself", "On the server, it needs no API and no useEffect. This one needs two answers: the shoe and its reviews.", { "file": "one-by-one.tsx", "line": [5, 6] }],
+    ["Each answer takes time", "In our test, the shoe needs 300 ms and the reviews need 500 ms. What matters is when each query starts.", { "line": [5, 6], "time": { "now": 0 } }]
+  ],
+  "running": [
+    ["Way 1: ask for the shoe first", "await stops this function until the answer is there. The person sees nothing of it yet.", { "line": 5, "time": { "now": 150, "marks": [[0, "1"]], "bars": [["Shoe", 0, 300, "300"], ["The person sees", 0, 810, "nothing", "bad"]] } }],
+    ["The reviews start after the shoe", "This line has nothing to do with the shoe. But it is below an await, so it had to wait as well.", { "line": 6, "time": { "now": 360, "bars": [["Reviews", 308, 808, "500 ms"]] }, "ask": { "text": "When does the query for the reviews start?", "options": ["at the same time", "after the shoe"], "answer": "after the shoe" } }],
+    ["The times add up to 810 ms", "300 and then 500. This is called a waterfall. Each await below another one makes it longer.", { "line": [8, 13], "time": { "now": 850, "bars": [["The person sees", 810, 870, "", "done"]] }, "ways": { "rows": [["1 one by one", "!810", "!810"], ["2 at once", "?", "?"], ["3 passed down", "?", "?"]] } }],
+    ["Way 2: Promise.all starts both", "Both functions are called, and both queries are running, before anybody waits.", { "file": "both-at-once.tsx", "line": [5, 8], "time": { "now": 950, "marks": [[890, "2"]], "bars": [["Shoe", 890, 1190, "300"], ["Reviews", 890, 1390, "500 ms"], ["The person sees", 890, 1399, "nothing", "bad"]] } }],
+    ["Now it takes only 509 ms", "The queries run at the same time. So only the slower one counts, and the other one costs nothing extra.", { "line": [10, 15], "time": { "now": 1430, "bars": [["The person sees", 1399, 1460, "", "done"]] }, "ways": { "rows": [["1 one by one", "!810", "!810"], ["2 at once", "509", "+509"], ["3 passed down", "?", "?"]] }, "ask": { "text": "Shoe 300 ms, reviews 500 ms, both at once. How long is it?", "options": ["about 300 ms", "about 500 ms", "about 800 ms"], "answer": "about 500 ms" } }],
+    ["But the title waits for the reviews", "The shoe was there after 300 ms. Promise.all goes on only when all of them are done.", { "line": 12, "ways": { "rows": [["1 one by one", "!810", "!810"], ["2 at once", "!509", "+509"], ["3 passed down", "?", "?"]], "on": [1] } }],
+    ["Way 3: without await, it starts at once", "The call starts the query. You get a promise, which means: the answer will come later. We keep it for now.", { "file": "passed-down.tsx", "line": 6, "time": { "now": 1500, "marks": [[1480, "3"]], "bars": [["Reviews", 1480, 1980, "500 ms"]] }, "ask": { "text": "getReviews() has no await now. When does this query start?", "options": ["at once", "when we await it"], "answer": "at once" } }],
+    ["Now we wait for the shoe only", "It is the short one, and the title needs it. The reviews are on their way meanwhile.", { "line": 7, "time": { "now": 1650, "bars": [["Shoe", 1480, 1780, "300"], ["The person sees", 1480, 1789, "", "bad"]] } }],
+    ["The title is there after 309 ms", "The function can return. Suspense shows a loading text where the reviews will be.", { "line": [11, 14], "time": { "now": 1810, "bars": [["The person sees", 1789, 2000, "", "done"]] }, "ways": { "rows": [["1 one by one", "!810", "!810"], ["2 at once", "!509", "+509"], ["3 passed down", "+309", "?"]] } }],
+    ["Reviews waits for the promise it got", "The query was started long ago. So the reviews are complete after 505 ms, as fast as before.", { "line": [19, 21], "time": { "now": 1990 }, "ways": { "rows": [["1 one by one", "!810", "!810"], ["2 at once", "!509", "+509"], ["3 passed down", "+309", "+505"]] } }],
+    ["If Reviews asks itself, it is too late", "React runs Reviews only after Product has returned. Its query would start after the shoe, and end at 812 ms.", { "line": [12, 13], "ways": { "rows": [["1 one by one", "!810", "!810"], ["2 at once", "!509", "+509"], ["3 passed down", "+309", "!812"]], "on": [2] }, "ask": { "text": "What if Reviews calls getReviews() itself, and gets no promise?", "options": ["no difference", "it is too late"], "answer": "it is too late" } }]
+  ],
+  "ending": [
+    ["Does this line need the one above?", "getReviews(shoe.id) needs the shoe first, and waiting is right. If not, start both at the same time.", { "file": "one-by-one.tsx", "line": [5, 6], "ways": { "rows": [["1 one by one", "!810", "!810"], ["2 at once", "!509", "+509"], ["3 passed down", "+309", "+505"]] } }],
+    ["Start early, wait late", "Calling the function starts the work. await is only the moment when you need the answer.", { "file": "passed-down.tsx", "line": [6, 7], "time": { "now": 2000 }, "ways": { "done": [2] } }]
+  ]
+}

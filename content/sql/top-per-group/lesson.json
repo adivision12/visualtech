@@ -1,0 +1,43 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "staff": { "kind": "table", "title": "staff", "columns": ["name", "team", "salary"], "start": [["Asha", "web", "90"], ["Ben", "web", "90"], ["Chen", "web", "70"], ["Dana", "app", "80"], ["Emil", "app", "60"]] },
+    "result": { "kind": "table", "title": "Result", "beside": true, "columns": ["name", "salary"] }
+  },
+  "ideas": [
+    "OFFSET skips rows, not values. With equal salaries, it gives the wrong answer.",
+    "row_number counts the rows: 1, 2, 3. Equal values get different numbers.",
+    "rank gives equal values the same place, and then leaves a gap: 1, 1, 3.",
+    "dense_rank leaves no gap: 1, 1, 2. So place 2 is the second highest value."
+  ],
+  "uses": [
+    ["Where you see it", "The best seller of each month, the newest message of each chat, the three cheapest products of each shop."],
+    ["Common mistake", "Taking row_number for a prize. When two people are equal, only one of them gets it, and nobody decided which one."],
+    ["Other databases", "These functions are the same in SQLite, PostgreSQL and MySQL 8. But rank is a reserved word in MySQL, so the column here is called rnk."]
+  ],
+  "interview": [
+    ["How do you find the second highest salary?", "Number the salaries with dense_rank, from high to low, and take the rows with place 2. Another way is the highest salary below the highest one: SELECT max(salary) FROM staff WHERE salary < (SELECT max(salary) FROM staff). It gives NULL when there is no second one."],
+    ["What is the difference between row_number, rank and dense_rank?", "Take the salaries 90, 90 and 80. row_number gives 1, 2, 3. rank gives 1, 1, 3, because two people are before the third. dense_rank gives 1, 1, 2, because 80 is the second value."],
+    ["How do you get the newest order of each customer?", "With row_number, PARTITION BY customer_id and ORDER BY created_at DESC, in a WITH. Then keep the rows with number 1. Here row_number is right, because you want exactly one order for each customer. PostgreSQL also has DISTINCT ON for this."]
+  ],
+  "intro": [
+    ["Who has the second highest salary?", "This is a famous interview question. It looks easy, until two people earn the same.", { "line": [1, 3], "staff": { "rows": [["Asha", "web", "*90"], ["Ben", "web", "*90"], ["Chen", "web", "70"], ["Dana", "app", "80"], ["Emil", "app", "60"]] } }],
+    ["The first idea: sort, skip one, take one", "OFFSET 1 skips the first row, and LIMIT 1 takes the next one. Is this the second highest salary?", { "line": [2, 3], "staff": { "rows": [["Asha", "web", "90"], ["Ben", "web", "90"], ["Chen", "web", "70"], ["Dana", "app", "80"], ["Emil", "app", "60"]] } }]
+  ],
+  "running": [
+    ["Sorted by salary, from high to low", "Asha and Ben share the top with 90. Which of them stands first is not fixed.", { "line": 2, "link": ["staff", "result", "sort"], "result": { "rows": [["Asha", "90"], ["Ben", "90"], ["Dana", "80"], ["Chen", "70"], ["Emil", "60"]], "on": [0, 1] } }],
+    ["It is 90 again, the highest one", "OFFSET skips one row, and not one salary. Ben earns as much as Asha. The right answer would be 80.", { "line": 3, "query": 1, "result": { "rows": [["Ben", "!90"]] }, "ask": { "text": "Skip one row, take one. Which salary comes out?", "options": ["90", "80", "70"], "answer": "90" } }],
+    ["Each row needs a place", "Three window functions can give places. They are only different when two values are equal.", { "line": [5, 8], "result": { "columns": ["name", "salary", "nr", "rnk", "dense"], "rows": [["Asha", "90", "?", "?", "?"], ["Ben", "90", "?", "?", "?"], ["Dana", "80", "?", "?", "?"], ["Chen", "70", "?", "?", "?"], ["Emil", "60", "?", "?", "?"]], "on": [0, 1] } }],
+    ["row_number only counts the rows", "Asha gets 1 and Ben gets 2, but they earn the same. It could also be the other way round.", { "line": 6, "result": { "rows": [["Asha", "90", "*1", "?", "?"], ["Ben", "90", "*2", "?", "?"], ["Dana", "80", "*3", "?", "?"], ["Chen", "70", "*4", "?", "?"], ["Emil", "60", "*5", "?", "?"]] } }],
+    ["rank gives Dana the 3", "Asha and Ben share place 1. Two people are before Dana, so place 2 is left out, as in sports.", { "line": 7, "result": { "rows": [["Asha", "90", "1", "*1", "?"], ["Ben", "90", "2", "*1", "?"], ["Dana", "80", "3", "*3", "?"], ["Chen", "70", "4", "*4", "?"], ["Emil", "60", "5", "*5", "?"]], "on": [2] }, "ask": { "text": "Asha and Ben share place 1. What does rank give Dana?", "options": ["2", "3"], "answer": "3" } }],
+    ["dense_rank gives Dana the 2", "It counts the different salaries, and not the people. 90 is place 1, and 80 is place 2.", { "line": 8, "query": 2, "result": { "rows": [["Asha", "90", "1", "1", "*1"], ["Ben", "90", "2", "1", "*1"], ["Dana", "80", "3", "3", "+2"], ["Chen", "70", "4", "4", "*3"], ["Emil", "60", "5", "5", "*4"]], "done": [2] } }],
+    ["Now we want the best of each team", "PARTITION BY team gives each team its own places. web starts with 1, and app starts with 1 too.", { "line": [14, 16], "staff": { "columns": ["name", "team", "salary", "place"], "rows": [["Asha", "web", "90", "*1"], ["Ben", "web", "90", "*1"], ["Chen", "web", "70", "*2"], ["Dana", "app", "80", "*1"], ["Emil", "app", "60", "*2"]] }, "result": { "columns": ["team", "name"], "rows": [] } }],
+    ["WITH makes place a normal column", "WHERE runs before the window functions, so it cannot see place. In the query after the WITH, place is there.", { "line": [13, 18], "staff": { "rows": [["Asha", "web", "90", "1"], ["Ben", "web", "90", "1"], ["Chen", "web", "70", "2"], ["Dana", "app", "80", "1"], ["Emil", "app", "60", "2"]], "on": [0, 1, 2, 3, 4] } }],
+    ["Asha and Ben are both the best", "They earn the same, so both have place 1. With row_number, one of them would be missing.", { "line": [19, 21], "query": 3, "link": ["staff", "result", "place 1"], "staff": { "rows": [["Asha", "web", "90", "+1"], ["Ben", "web", "90", "+1"], ["Chen", "web", "70", "~2"], ["Dana", "app", "80", "+1"], ["Emil", "app", "60", "~2"]], "done": [0, 1, 3], "off": [2, 4] }, "result": { "rows": [["app", "Dana"], ["web", "Asha"], ["web", "Ben"]], "on": [0, 1, 2] }, "ask": { "text": "We keep place = 1. Who comes out for the team web?", "options": ["only Asha", "Asha and Ben"], "answer": "Asha and Ben" } }]
+  ],
+  "ending": [
+    ["First ask: what should happen with equal values?", "All of the best: rank or dense_rank. Exactly one row for each group: row_number. Say this in an interview.", { "line": [6, 8], "staff": { "columns": ["name", "team", "salary"], "rows": [["Asha", "web", "90"], ["Ben", "web", "90"], ["Chen", "web", "70"], ["Dana", "app", "80"], ["Emil", "app", "60"]] }, "result": { "columns": ["name", "salary", "nr", "rnk", "dense"], "rows": [["Asha", "90", "*1", "*1", "*1"], ["Ben", "90", "*2", "*1", "*1"], ["Dana", "80", "*3", "*3", "*2"], ["Chen", "70", "4", "4", "3"], ["Emil", "60", "5", "5", "4"]] } }],
+    ["The top three work in the same way", "Write place <= 3. And place = 2 gives you the second highest salary of each team.", { "line": 20, "staff": { "columns": ["name", "team", "salary", "place"], "rows": [["Asha", "web", "90", "1"], ["Ben", "web", "90", "1"], ["Chen", "web", "70", "+2"], ["Dana", "app", "80", "1"], ["Emil", "app", "60", "+2"]], "done": [2, 4] }, "result": { "columns": ["team", "name"], "rows": [["app", "Emil"], ["web", "Chen"]], "on": [0, 1] } }]
+  ]
+}

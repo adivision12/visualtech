@@ -1,0 +1,46 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "tree": { "kind": "tree", "title": "Who listens to the shop", "nodes": { "shop": {} } },
+    "stack": { "kind": "lists", "lists": { "now": "Running now, one inside the other" }, "rows": [["now"]] }
+  },
+  "ideas": [
+    "An EventEmitter keeps a list of functions for each event name. emit calls all of them.",
+    "emit is a normal function call. The listeners run at once, one after the other, and the next line waits for them.",
+    "once adds a listener that is removed when it is called for the first time.",
+    "An \"error\" event is special. When nobody listens to it, the program ends."
+  ],
+  "uses": [
+    ["Where you see it", "Servers, requests, streams and the process itself are all emitters. That is why they have an on method."],
+    ["Common mistake", "Adding a listener inside a request handler. Each request adds one more, and the list grows forever."],
+    ["Good habit", "Add an error listener as soon as you create a stream or a socket. Use on for it, not once."]
+  ],
+  "interview": [
+    ["Is emit synchronous or asynchronous?", "It is synchronous. emit calls each listener in the order in which they were added, and comes back when the last one has returned. An async listener only runs up to its first await before the next one starts."],
+    ["What happens when an error event has no listener?", "emit throws the error. If nothing catches it, Node prints it and ends the process with exit code 1. So everything that can emit an error needs a listener for it."],
+    ["How can an EventEmitter cause a memory leak?", "When listeners are added again and again but never removed with off. The emitter keeps them all, and everything they use. Node prints a warning when one event has more than 10 listeners."]
+  ],
+  "intro": [
+    ["A shop has sold a book", "Now an email has to go out, and the stock has to change. Should the shop know about all of this?", { "tree": { "on": ["shop"], "notes": { "shop": "a new order" } } }],
+    ["It only says that something happened", "Others tell the shop: call me when an order comes in. This is what an EventEmitter does.", { "line": 3, "tree": { "on": ["shop"], "notes": { "shop": "nobody listens yet" } } }]
+  ],
+  "running": [
+    ["email wants to hear about orders", "on does not run the function. The shop only keeps it, under the name order.", { "line": [5, 7], "tree": { "add": { "email": { "in": "shop", "has": ["order"] } }, "on": ["email"] }, "stack": { "now": ["*main"] } }],
+    ["stock listens to the same event", "Such a function is called a listener. An event can have many, and they keep their order.", { "line": [8, 10], "tree": { "add": { "stock": { "in": "shop", "has": ["order"] } }, "on": ["stock"] } }],
+    ["gift listens only once", "Only the first order gets a gift. After that, this listener is removed.", { "line": [11, 13], "tree": { "add": { "third": { "in": "shop", "label": "gift", "tag": "once", "has": ["order"] } }, "on": ["third"] } }],
+    ["emit calls the first listener", "It hands over the word book. The next line of the program has to wait.", { "line": [5, 7], "print": "email: book", "tree": { "on": ["email"], "send": [["shop", "email", "book"]] }, "stack": { "now": ["main", "emit", "*email"], "on": ["now"] }, "ask": { "text": "Line 15 calls emit. What is printed first?", "options": ["email: book", "after emit"], "answer": "email: book" } }],
+    ["Then it calls the second one", "email is done, so stock is next. Two listeners never run at the same time.", { "line": [8, 10], "print": "stock: book", "tree": { "on": ["stock"], "done": ["email"], "send": [["shop", "stock", "book"]] }, "stack": { "now": ["main", "emit", "*stock"] } }],
+    ["gift has its only turn", "Node takes it off the list first, and then calls it.", { "line": [11, 13], "print": "gift: book", "tree": { "on": ["third"], "done": ["email", "stock"], "send": [["shop", "third", "book"]] }, "stack": { "now": ["main", "emit", "*gift"] } }],
+    ["Now emit is finished", "All listeners have returned, so the program goes on. A slow listener would have kept it waiting.", { "line": 16, "print": "after emit", "tree": { "remove": ["third"] }, "stack": { "now": ["*main"] } }],
+    ["Only two hear about the pen", "email and stock are still on the list. gift was there for one order.", { "line": 18, "print": ["email: pen", "stock: pen"], "tree": { "on": ["email", "stock"], "send": [["shop", "email", "pen"], ["shop", "stock", "pen"]] }, "stack": { "now": ["main", "*emit"] }, "ask": { "text": "A second order comes in. How many listeners hear it?", "options": ["none", "two", "three"], "answer": "two" } }],
+    ["Nobody listens to refund", "So nothing runs, and emit gives back false. For most events this is fine.", { "line": 19, "print": "heard: false", "tree": { "on": ["shop"], "skip": ["email", "stock"], "notes": { "shop": "refund: no listener" } }, "stack": { "now": ["*main"] } }],
+    ["log listens to errors, but only once", "The printer has no ink. log hears about it, and the program goes on.", { "line": [21, 24], "print": "log: no ink", "tree": { "add": { "third": { "in": "shop", "label": "log", "tag": "once", "has": ["error"] } }, "on": ["third"], "send": [["shop", "third", "error"]] }, "stack": { "now": ["main", "emit", "*log"] } }],
+    ["The second error ends the program", "log is gone, so nobody listens now. An error is not like a refund: emit throws it.", { "line": 25, "print": "!Error: no ink", "tree": { "remove": ["third"], "bad": ["shop"], "skip": ["email", "stock"], "notes": { "shop": "error: no listener" } }, "stack": { "now": ["!main", "!emit"] }, "ask": { "text": "The same error comes again. What happens now?", "options": ["nothing", "log prints again", "the program ends"], "answer": "the program ends" } }],
+    ["The last line never runs", "A server would be gone now, for everyone who uses it. One missing listener was enough.", { "line": 26, "tree": { "skip": ["shop", "email", "stock"], "notes": { "shop": "exit code 1" } }, "stack": { "now": [] } }]
+  ],
+  "ending": [
+    ["Use on for errors, not once", "With on, the listener stays, and it hears every error. Do this for each stream and socket.", { "line": [21, 23], "tree": { "add": { "third": { "in": "shop", "label": "log", "tag": "on", "has": ["error"] } }, "done": ["third"], "send": [["shop", "third", "error"]] } }],
+    ["emit is a call, not a message in a queue", "It runs each listener now, in order, and waits for all of them. So keep listeners short.", { "line": 15, "tree": { "on": ["email", "stock"], "send": [["shop", "email", "order"], ["shop", "stock", "order"]] }, "stack": { "now": ["main", "emit", "*email"] } }]
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "customers": { "kind": "table", "title": "customers", "columns": ["id", "name"], "start": [["1", "Asha"], ["2", "Ben"]] },
+    "orders": { "kind": "table", "title": "orders", "beside": true, "columns": ["id", "customer_id", "item"], "start": [["10", "1", "Lamp"], ["11", "2", "Desk"]] }
+  },
+  "ideas": [
+    "A primary key is the number of a row. No two rows have the same one.",
+    "A foreign key is the primary key of a row in another table.",
+    "The database refuses a foreign key that points to nothing, in an INSERT and in a DELETE.",
+    "ON DELETE says what happens to the rows that point to a deleted row."
+  ],
+  "uses": [
+    ["Where you see it", "Everywhere: a comment has the id of its post, a message has the id of its sender, an order has the id of its customer."],
+    ["Good habit", "Put an index on customer_id. PostgreSQL and SQLite do not make one for a foreign key, and without it each delete of a customer reads all orders. MySQL makes it for you."],
+    ["Common mistake", "Forgetting NOT NULL. A foreign key may be NULL, and then it is not checked. So an order without any customer would be allowed."]
+  ],
+  "interview": [
+    ["What is the difference between a primary key and a unique column?", "Both allow each value only once. A table has one primary key, but it can have many unique columns. A primary key should never be NULL, and other tables normally point to it. A unique column, such as an email, may be NULL."],
+    ["What does a foreign key do for you?", "It makes sure that the row it points to really exists. The database refuses an order for a customer who is not there, and a delete that would leave orders without a customer. So the data stays right, also when the app has a mistake."],
+    ["Which choices does ON DELETE give you?", "NO ACTION or RESTRICT refuse the delete, and NO ACTION is the default. CASCADE deletes the rows that point to it. SET NULL keeps them, but empties their foreign key."]
+  ],
+  "intro": [
+    ["Each row needs a number of its own", "Two customers can both be called Ben. So each row gets a number that no other row has: its primary key.", { "file": "setup.sql", "line": [3, 6], "customers": { "rows": [["*1", "Asha"], ["*2", "Ben"]] }, "orders": { "rows": [["*10", "1", "Lamp"], ["*11", "2", "Desk"]] } }],
+    ["An order points to its customer", "customer_id is the number of a row in customers. A column like this is called a foreign key.", { "line": [14, 15], "link": ["orders", "customers", "1 and 2"], "customers": { "rows": [["*1", "Asha"], ["*2", "Ben"]] }, "orders": { "rows": [["10", "*1", "Lamp"], ["11", "*2", "Desk"]] } }]
+  ],
+  "running": [
+    ["We add Chen with the number 2", "But Ben already has this number. What should the database do now?", { "file": "query.sql", "line": 1, "customers": { "rows": [["1", "Asha"], ["*2", "Ben"]], "on": [1] }, "orders": { "rows": [["10", "1", "Lamp"], ["11", "2", "Desk"]] } }],
+    ["You get an error, and nothing changes", "If two rows had the number 2, nobody would know whose desk it is. So each number exists only once.", { "line": 1, "query": 1, "print": "!UNIQUE constraint failed: customers.id", "customers": { "rows": [["1", "Asha"], ["!2", "Ben"]] }, "orders": { "rows": [["10", "1", "Lamp"], ["11", "*2", "Desk"]] }, "ask": { "text": "Ben has the number 2. What happens with Chen?", "options": ["Chen replaces Ben", "you get an error"], "answer": "you get an error" } }],
+    ["With the number 3, it works", "3 is free. Most apps send no number at all, and let the database choose the next free one.", { "line": 3, "customers": { "rows": [["1", "Asha"], ["2", "Ben"], ["+3", "Chen"]], "on": [2] }, "orders": { "rows": [["10", "1", "Lamp"], ["11", "2", "Desk"]] } }],
+    ["An order for customer 9", "Before the order is saved, the database looks for the number 9 in customers. It finds 1, 2 and 3.", { "line": 5, "link": ["orders", "customers", "9 = ?"], "customers": { "rows": [["*1", "Asha"], ["*2", "Ben"], ["*3", "Chen"]] }, "orders": { "rows": [["10", "1", "Lamp"], ["11", "2", "Desk"], ["~12", "!9", "~Sofa"]] } }],
+    ["Refused: there is no customer 9", "Without this check, you would have a sofa that belongs to nobody. No page could show who bought it.", { "line": 5, "query": 3, "print": "!FOREIGN KEY constraint failed", "customers": { "rows": [["1", "Asha"], ["2", "Ben"], ["3", "Chen"]] }, "orders": { "rows": [["10", "1", "Lamp"], ["11", "2", "Desk"]] } }],
+    ["Customer 3 is there, so the order is saved", "The same INSERT with a number that exists. The foreign key only wants to find its partner.", { "line": 7, "link": ["orders", "customers", "3 = 3"], "customers": { "rows": [["1", "Asha"], ["2", "Ben"], ["+3", "Chen"]], "on": [2] }, "orders": { "rows": [["10", "1", "Lamp"], ["11", "2", "Desk"], ["12", "+3", "Sofa"]], "on": [2] } }],
+    ["Now we delete Asha", "Order 10 points to Asha. If Asha goes, this order would point to nothing.", { "line": 9, "link": ["orders", "customers", "1 = 1"], "customers": { "rows": [["*1", "Asha"], ["2", "Ben"], ["3", "Chen"]], "on": [0] }, "orders": { "rows": [["10", "*1", "Lamp"], ["11", "2", "Desk"], ["12", "3", "Sofa"]], "on": [0] } }],
+    ["The delete is refused, and Asha stays", "A foreign key works in both directions. As long as an order needs the customer, the customer stays.", { "line": 9, "query": 5, "print": "!FOREIGN KEY constraint failed", "customers": { "rows": [["!1", "Asha"], ["2", "Ben"], ["3", "Chen"]] }, "orders": { "rows": [["10", "!1", "Lamp"], ["11", "2", "Desk"], ["12", "3", "Sofa"]] }, "ask": { "text": "Order 10 needs Asha. What does the DELETE do?", "options": ["deletes both", "only deletes Asha", "it is refused"], "answer": "it is refused" } }],
+    ["So the order has to go first", "This DELETE is fine, because no other table points to an order.", { "line": 11, "customers": { "rows": [["1", "Asha"], ["2", "Ben"], ["3", "Chen"]] }, "orders": { "rows": [["11", "2", "Desk"], ["12", "3", "Sofa"]] }, "ask": { "text": "Asha has to go. What do we delete first?", "options": ["the order", "the customer"], "answer": "the order" } }],
+    ["Now Asha can go", "Nothing points to the number 1 any more. Every order that is left still has its customer.", { "line": 12, "customers": { "rows": [["2", "Ben"], ["3", "Chen"]], "done": [0, 1] }, "orders": { "rows": [["11", "2", "Desk"], ["12", "3", "Sofa"]], "done": [0, 1] } }]
+  ],
+  "ending": [
+    ["ON DELETE CASCADE deletes the orders for you", "You write it after REFERENCES. It is good for old logins, and dangerous for orders that you still need.", { "file": "setup.sql", "line": 15, "customers": { "rows": [["!2", "Ben"], ["3", "Chen"]], "off": [0] }, "orders": { "rows": [["11", "!2", "Desk"], ["12", "3", "Sofa"]], "off": [0] } }],
+    ["The rule lives in the database", "An app can have a mistake, and two servers can write at the same moment. The database still checks each row.", { "line": [14, 15], "customers": { "rows": [["2", "Ben"], ["3", "Chen"]], "done": [0, 1] }, "orders": { "rows": [["11", "2", "Desk"], ["12", "3", "Sofa"]], "done": [0, 1] } }]
+  ]
+}

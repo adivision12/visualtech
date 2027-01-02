@@ -1,0 +1,54 @@
+{
+  "files": ["request.txt", "answer.txt"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "cache": { "label": "Own cache", "at": [0, 0] },
+        "browser": { "label": "Browser", "at": [0, 1] },
+        "dns": { "label": "DNS server", "at": [1, 0] },
+        "server": { "label": "Web server", "at": [1, 1] }
+      },
+      "links": [["browser", "cache"], ["browser", "dns"], ["browser", "server"]]
+    },
+    "time": { "kind": "time", "title": "What the browser waits for", "lanes": ["First page", "Next page"], "end": 100, "unit": "steps" },
+    "screen": { "kind": "screen", "sketch": true }
+  },
+  "ideas": [
+    "The browser first looks in its own cache. What is there needs no network.",
+    "A new website needs three trips before the question: DNS for the IP address, TCP for the connection, and TLS for the keys.",
+    "The answer comes in pieces, and the browser starts to read the first one at once.",
+    "The connection stays open, so the next page is much faster."
+  ],
+  "uses": [
+    ["Where you see it", "Open the network panel, click on a request and choose Timing. It shows DNS, connection, waiting and download."],
+    ["Common mistake", "Fonts, pictures and scripts from many domains. Each new domain needs its own DNS, TCP and TLS."],
+    ["Start earlier", "A link tag with rel=\"preconnect\" makes these three trips for another domain before you need it."]
+  ],
+  "interview": [
+    ["What happens when you type an address and press Enter?", "The browser looks in its caches. If it has to, it asks DNS for the IP address, opens a TCP connection and agrees on keys with TLS. Then it sends an HTTP request. The HTML comes in pieces, and the browser builds the page while it asks for more files."],
+    ["What does DNS do?", "It turns a name such as bakery.com into an IP address, which computers need to find each other. The answer is kept for some time by the browser, the system and the DNS server."],
+    ["Why does a page load faster from a near server?", "A new website needs about four trips there and back before the first byte of the page is here. If each trip is shorter, you win this time four times. This is why people use a CDN."]
+  ],
+  "intro": [
+    ["Asha types bakery.com/bread", "Then Enter, and a page appears. In between, several computers send messages to each other.", { "web": { "on": ["browser"] } }],
+    ["Count the trips", "Each trip over the network and back takes time, because the other computer may be far away. So fewer trips mean a faster page.", { "web": { "on": ["dns", "server"] } }]
+  ],
+  "running": [
+    ["First the browser looks at home", "Is a copy of the page here? Is the address of the server known? It is Asha's first visit, so there is nothing.", { "web": { "send": [["browser", "cache", "bakery.com?"], ["cache", "browser", "nothing"]] } }],
+    ["DNS gives the IP address", "Computers find each other by numbers, not by names. A DNS server knows the number for bakery.com.", { "web": { "send": [["browser", "dns", "bakery.com?"], ["dns", "browser", "203.0.113.7"]], "notes": { "browser": "trip 1", "cache": "keeps the IP" } }, "time": { "now": 14, "bars": [["First page", 0, 14, "DNS"]] } }],
+    ["TCP opens a connection", "Both say that they are there. From now on, TCP sends every lost piece again and keeps the right order.", { "web": { "send": [["browser", "server", "are you there?"], ["server", "browser", "yes"]], "notes": { "browser": "trip 2" }, "open": [["browser", "server"]] }, "time": { "now": 28, "bars": [["First page", 14, 28, "TCP"]] } }],
+    ["TLS makes it secret", "The server shows that it is really bakery.com. Then both agree on a key, so nobody between them can read along.", { "web": { "send": [["browser", "server", "let's use keys"], ["server", "browser", "certificate"]], "notes": { "browser": "trip 3" }, "open": [["browser", "server"]] }, "time": { "now": 42, "bars": [["First page", 28, 42, "TLS"]] } }],
+    ["Only now the browser asks for the page", "Three trips are over, and nothing of the page is here. GET means: give me. /bread is the page we want.", { "line": 1, "web": { "send": [["browser", "server", "GET /bread"]], "notes": { "browser": "trip 4" }, "open": [["browser", "server"]] }, "time": { "now": 49, "bars": [["First page", 42, 56, "ask"]] } }],
+    ["The request is a few lines of text", "Host is there because one server can have many websites. HTTP/2 and HTTP/3 send the same facts in a smaller form.", { "line": [1, 5], "web": { "on": ["server"], "open": [["browser", "server"]] } }],
+    ["The answer begins with 200 OK", "200 means all is well. Then come the headers, an empty line, and the HTML.", { "file": "answer.txt", "line": [1, 4], "web": { "send": [["server", "browser", "200 OK"]], "open": [["browser", "server"]] }, "time": { "now": 58, "bars": [["First page", 56, 100, "HTML"]] } }],
+    ["The browser reads the first piece at once", "It does not wait for the end. So Asha sees the top of the page while the rest is still on its way.", { "line": [5, 10], "web": { "send": [["server", "browser", "first piece"]], "open": [["browser", "server"]] }, "time": { "now": 72 }, "screen": ["# Bakery", "- Rye bread 3"], "ask": { "text": "The first piece of the HTML is here. When does the browser start to read it?", "options": ["at once", "when everything is here"], "answer": "at once" } }],
+    ["It finds a picture and asks for it", "The HTML is not complete, but the next request is out already. It uses the same connection.", { "line": 8, "web": { "send": [["browser", "server", "GET bread.jpg"]], "open": [["browser", "server"]] }, "time": { "now": 84 } }],
+    ["The last piece is here", "The list is complete now. Scripts, styles and pictures come in the same way.", { "line": [11, 12], "web": { "send": [["server", "browser", "last piece"]], "open": [["browser", "server"]] }, "time": { "now": 100 }, "screen": ["# Bakery", "- Rye bread 3", "- Oat bread 4"] }],
+    ["The next page is only one trip away", "Asha clicks on Cakes. The IP address is known and the connection is still open, so only the request is left.", { "web": { "send": [["browser", "server", "GET /cakes"], ["server", "browser", "200 OK"]], "notes": { "browser": "trip 1", "cache": "knows the IP" }, "open": [["browser", "server"]] }, "time": { "bars": [["Next page", 0, 14, "ask"], ["Next page", 14, 58, "HTML"]] }, "screen": ["# Cakes", "- Apple cake 5"], "ask": { "text": "Asha opens the next page of the bakery. How many trips does it need before the HTML?", "options": ["four again", "three", "only one"], "answer": "only one" } }]
+  ],
+  "ending": [
+    ["HTTP/3 saves one more trip", "It uses QUIC in place of TCP. QUIC opens the connection and agrees on the keys in the same trip.", { "web": { "send": [["browser", "server", "hello + keys"], ["server", "browser", "yes + keys"]] } }],
+    ["Name, connection, keys, question, answer", "We measured a first visit to example.com. Of the 370 ms before the first byte, 290 were for DNS, TCP and TLS.", { "web": { "on": ["cache", "browser", "dns", "server"] } }]
+  ]
+}

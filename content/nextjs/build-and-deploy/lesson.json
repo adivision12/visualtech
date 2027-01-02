@@ -1,0 +1,56 @@
+{
+  "files": ["build.txt", "deploy.sh", "next.config.ts"],
+  "panels": {
+    "way": {
+      "kind": "flow",
+      "parts": {
+        "laptop": { "label": "Laptop", "at": [0, 0] },
+        "git": { "label": "Git", "at": [1, 0] },
+        "build": { "label": "Build", "at": [2, 0] },
+        "browser": { "label": "Browser", "at": [0, 1] },
+        "cdn": { "label": "CDN", "at": [1, 1.5] },
+        "server": { "label": "Server", "at": [2, 1] }
+      },
+      "links": [["laptop", "git"], ["git", "build"], ["build", "cdn"], ["build", "server"], ["browser", "cdn"], ["cdn", "server"], ["browser", "server"]]
+    },
+    "made": { "kind": "table", "title": "What is made when", "columns": ["what", "made", "from"], "beside": true }
+  },
+  "ideas": [
+    "next build turns your code into small files, checks the types and makes the HTML of static pages.",
+    "In the output, ○ means made in the build, and ƒ means made for each request.",
+    "Static files can lie on a CDN, close to people. Dynamic pages need a server that runs your code.",
+    "With output: \"standalone\" and node server.js, the app runs on any computer with Node.js."
+  ],
+  "uses": [
+    ["Where you see it", "Services such as Vercel do all of this after each git push. On your own server or in a container, you do the same steps yourself."],
+    ["Common mistake", "Testing only with next dev. Run next build and next start once before you push, because types and static pages are checked in the build."],
+    ["In a container", "Build the app, put the standalone folder with the copied files into the image, and start node server.js. HOSTNAME=0.0.0.0 lets requests from outside in."]
+  ],
+  "interview": [
+    ["What happens during next build?", "The code is compiled into small files, TypeScript checks the types, and the HTML of the static pages is made. At the end I see a list of all routes, with a sign for static or dynamic. One error stops the build."],
+    ["What does a CDN do for a Next.js app?", "It keeps copies of static files on many computers in the world, so they come from nearby. Files under /_next/static may be kept for a year, because a changed file gets a new name. Dynamic pages still come from the server."],
+    ["How do you host Next.js without Vercel?", "I run next build and next start on a server with Node.js. Or I use output: \"standalone\", copy public and .next/static into that folder, and run node server.js, often in a container. I put a proxy such as nginx in front."]
+  ],
+  "intro": [
+    ["Your laptop is not the internet", "next dev is made for writing code. Other people need a finished app, on a computer that is always on.", { "way": { "on": ["laptop"], "off": ["browser"] } }],
+    ["It starts with git push", "You send your code to Git. A hosting service sees the push, gets the code and starts a build.", { "line": 1, "way": { "send": [["laptop", "git", "git push"], ["git", "build", "your code"]] } }]
+  ],
+  "running": [
+    ["The build makes smaller files", "It first installs the packages. Then it turns TypeScript into JavaScript and cuts it into files for the browser.", { "line": [1, 3], "way": { "on": ["build"], "notes": { "build": "next build" } }, "made": { "rows": [["app.js", "in build", ""]], "on": [0] } }],
+    ["One type error, and the build stops", "Here a price is a text and not a number. Nothing new goes online, and people still see the old version.", { "line": 4, "way": { "hot": ["build"], "notes": { "build": "type error" } }, "ask": { "text": "Somewhere a number is missing and a text stands there. What happens now?", "options": ["it goes online", "the build stops"], "answer": "the build stops" } }],
+    ["/shoes is made now: ○", "Its HTML is the same for everybody. So the build makes it once, before anybody has asked.", { "line": [5, 11], "way": { "on": ["build"], "notes": { "build": "shoes.html" } }, "made": { "rows": [["app.js", "in build", ""], ["/shoes", "in build", ""]], "on": [1] } }],
+    ["/orders has to wait: ƒ", "It reads a cookie, and the build has no visitor. This page is dynamic, so it is made for each request.", { "line": 10, "way": { "on": ["build"], "notes": { "build": "who is it?" } }, "made": { "rows": [["app.js", "in build", ""], ["/shoes", "in build", ""], ["/orders", "each time", ""]], "on": [2] }, "ask": { "text": "The page /orders reads a cookie. Which word stands for it in the output?", "options": ["static", "dynamic"], "answer": "dynamic" } }],
+    ["The files go to two places", "Finished files go to a CDN: many computers in the world with the same copies. Your code goes to a server.", { "line": [13, 14], "way": { "send": [["build", "cdn", "files"], ["build", "server", "code"]] }, "made": { "rows": [["app.js", "in build", "CDN"], ["/shoes", "in build", "CDN"], ["/orders", "each time", "server"]], "on": [0, 1, 2] } }],
+    ["Somebody opens /shoes", "The CDN has it ready on a computer nearby. Your server has nothing to do.", { "line": 11, "way": { "send": [["browser", "cdn", "GET /shoes"], ["cdn", "browser", "HTML"]], "off": ["server"] }, "made": { "on": [1] } }],
+    ["Somebody opens /orders", "This answer says no-store, so the CDN keeps no copy. It asks the server each time, and your code runs.", { "line": 10, "way": { "send": [["browser", "cdn", "GET /orders"], ["cdn", "server", "GET /orders"], ["server", "cdn", "HTML"], ["cdn", "browser", "HTML"]] }, "made": { "on": [2] } }],
+    ["JavaScript is kept for a year", "A changed file gets a new name. So the browser can keep this one and does not have to ask again.", { "line": 3, "way": { "send": [["cdn", "browser", "app.js"]], "notes": { "browser": "1 year" } }, "made": { "on": [0] } }],
+    ["Now without such a service", "You can do the same steps on your own computer: install, build, copy and start.", { "file": "deploy.sh", "line": [2, 9], "way": { "off": ["cdn", "git"], "send": [["build", "server", "your app"]] }, "made": { "rows": [] } }],
+    ["One folder with all it needs", "The word standalone makes a small server.js and puts only the needed packages beside it.", { "file": "next.config.ts", "line": 5, "way": { "off": ["cdn"], "on": ["build"], "notes": { "build": "standalone" } }, "made": { "rows": [["server.js", "in build", "folder"]], "on": [0] } }],
+    ["The Buy button does nothing", "The HTML comes, but each JavaScript file is a 404. The static files are not in the folder, so we copy them.", { "file": "deploy.sh", "line": [5, 6], "way": { "send": [["server", "browser", "404: app.js", "bad"]], "off": ["cdn"] }, "made": { "rows": [["server.js", "in build", "folder"], ["!app.js", "in build", "!404"]] }, "ask": { "text": "We forget to copy the static files. The page is there. What happens when you click Buy?", "options": ["it works", "nothing"], "answer": "nothing" } }],
+    ["node server.js starts your app", "The folder runs on any computer with Node.js, also in a container. Now your server gives out everything itself.", { "line": [8, 9], "way": { "send": [["browser", "server", "GET /shoes"], ["server", "browser", "HTML + app.js"]], "off": ["cdn"] }, "made": { "rows": [["app.js", "in build", "server"], ["/shoes", "in build", "server"], ["/orders", "each time", "server"]], "done": [0, 1, 2] } }]
+  ],
+  "ending": [
+    ["Push, build, online", "It is the same way each time. So you can send small changes often, and go back if one is bad.", { "file": "build.txt", "line": 1, "way": { "send": [["laptop", "git", "git push"], ["git", "build", "your code"], ["build", "cdn", "files"], ["build", "server", "code"]] }, "made": { "rows": [["app.js", "in build", "CDN"], ["/shoes", "in build", "CDN"], ["/orders", "each time", "server"]] } }],
+    ["Read the signs after each build", "A ƒ that you did not expect? Then something in this page reads the request, and all visitors wait for it.", { "line": [7, 14], "way": { "on": ["build"] }, "made": { "on": [2] } }]
+  ]
+}

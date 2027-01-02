@@ -1,0 +1,44 @@
+{
+  "files": ["layout.tsx", "page.tsx", "sitemap.ts"],
+  "panels": {
+    "screen": { "kind": "screen", "title": "What people see", "url": "a chat with Ben", "start": ["Look at these shoes:", "@ shop.com/products/7"] },
+    "tags": { "kind": "table", "title": "In the head of the HTML", "columns": ["tag", "value"], "beside": true }
+  },
+  "ideas": [
+    "Search engines and chat apps read the head of your HTML. Next.js writes it from your metadata.",
+    "The layout gives values for all pages. A page can replace them, and the template adds the name of the site.",
+    "generateMetadata is for a title that depends on data, for example on a product.",
+    "Open Graph tags make the card with a picture when somebody shares your link."
+  ],
+  "uses": [
+    ["Where you see it", "In the tab of the browser, in the list of a search engine, and in the card that appears when you send a link."],
+    ["Common mistake", "Writing metadata in a file with \"use client\". The build stops with an error, because the tags are made on the server. Put the client part into its own component."],
+    ["A picture with text on it", "A file opengraph-image.tsx beside the page can draw the picture for the card, for example with the name of the product."]
+  ],
+  "interview": [
+    ["When do you use generateMetadata and not metadata?", "metadata is a fixed object, good for an About page. generateMetadata is a function that can wait for data. I use it when the title comes from the address or the database, such as the name of a product."],
+    ["What is Open Graph?", "A set of tags in the head, such as og:title and og:image. Chat apps and social networks read them and make a card with a title and a picture. The address of the picture must be complete, with the domain."],
+    ["What is the difference between sitemap.xml and robots.txt?", "The sitemap is a list of pages that a search engine should know. robots.txt asks it not to visit some addresses. Both are only hints. To protect a page, I need a login."]
+  ],
+  "intro": [
+    ["A bare link says nothing", "Who should click on this? Other programs show your page too, and they need to know what it is about.", { "screen": { "url": "a chat with Ben" } }],
+    ["They read the head of the HTML", "You see the body of a page. Search engines and chat apps look at the lines before it, which are called tags.", { "line": [4, 8], "tags": { "rows": [["title", "?"], ["description", "?"]], "on": [0, 1] } }]
+  ],
+  "running": [
+    ["You write an object, you get tags", "The layout is around all pages. So each page gets these two values, if it has none of its own.", { "line": [6, 7], "tags": { "rows": [["title", "Shop"], ["description", "Shoes for …"]], "on": [0, 1] }, "screen": { "url": "a search for shoes", "lines": ["@ Shop", "Shoes for every day."] } }],
+    ["But now all pages look the same", "Which link leads to the red shoes? Nobody can see it. So each page needs a title of its own.", { "line": 6, "tags": { "on": [0] }, "screen": ["@ Shop", "Shoes for every day.", "@ Shop", "Shoes for every day."] }],
+    ["This title depends on the product", "generateMetadata runs on the server and may wait for data. Here it asks for product 7 first.", { "file": "page.tsx", "line": [7, 10], "tags": { "rows": [["title", "…"], ["description", "…"]], "on": [0, 1] }, "screen": { "url": "shop.com/products/7", "lines": ["~ Loading…"] } }],
+    ["The title is Red shoes | Shop", "The template puts the title of the page where %s stands. So the name of the shop is written only once.", { "file": "layout.tsx", "line": 6, "tags": { "rows": [["title", "Red shoes | Shop"], ["description", "…"]], "on": [0] }, "screen": ["# Red shoes"], "ask": { "text": "The page gives Red shoes. The template is %s | Shop. What is the title?", "options": ["Red shoes", "Red shoes | Shop", "%s | Shop"], "answer": "Red shoes | Shop" } }],
+    ["Now the search shows a clear result", "The title is the link. The description is often the text below it, but a search engine may choose other words.", { "file": "page.tsx", "line": [12, 13], "tags": { "rows": [["title", "Red shoes | Shop"], ["description", "Light shoes …"]], "on": [0, 1] }, "screen": { "url": "a search for shoes", "lines": ["@ Red shoes | Shop", "Light shoes for long days.", "@ Blue bag | Shop", "A bag for two books."] } }],
+    ["One question to the database, not two", "The page needs the product as well. getProduct uses cache from React, so both calls share one answer.", { "line": [21, 23], "screen": { "url": "shop.com/products/7", "lines": ["# Red shoes"] } }],
+    ["You send the link to Ben", "The chat app opens the page too. It looks for tags that begin with og:, which means Open Graph.", { "line": [14, 17], "tags": { "rows": [["title", "Red shoes | Shop"], ["og:title", "Red shoes"], ["og:image", "?"]], "on": [1, 2] }, "screen": { "url": "a chat with Ben", "lines": ["Look at these shoes:", "@ shop.com/products/7", "~ reading the page"] } }],
+    ["The picture needs the domain", "/red.jpg alone could be on any website. So Next.js puts metadataBase before it, and the address is complete.", { "file": "layout.tsx", "line": 5, "tags": { "rows": [["title", "Red shoes | Shop"], ["og:title", "Red shoes"], ["og:image", "shop.com/red.jpg"]], "on": [2] }, "ask": { "text": "The page says only /red.jpg. What is missing for the chat app?", "options": ["nothing", "the domain", "a password"], "answer": "the domain" } }],
+    ["The link becomes a card", "Ben sees the picture and the name before the click. You have not written one tag by hand.", { "file": "page.tsx", "line": [14, 17], "tags": { "done": [1, 2] }, "screen": ["Look at these shoes:", "% red.jpg", "# Red shoes", "Light shoes for long days."] }],
+    ["The sitemap is a list of your pages", "A search engine follows links. A page that no link leads to would stay unknown, so you give it a list.", { "file": "sitemap.ts", "line": [7, 12], "screen": { "url": "shop.com/sitemap.xml", "lines": ["- shop.com/products/7", "- shop.com/products/8"] }, "tags": { "off": [0, 1, 2] } }],
+    ["robots.txt is only a request", "A file robots.ts makes it. Friendly programs follow it, but everybody can open the page. So private pages need a login.", { "screen": { "url": "shop.com/robots.txt", "lines": ["User-Agent: *", "Disallow: /account"] }, "ask": { "text": "robots.txt says: do not visit /account. What is that?", "options": ["a lock", "a request"], "answer": "a request" } }]
+  ],
+  "ending": [
+    ["Each page says what it is", "Give every page a title and a description of its own. A few words are enough.", { "file": "page.tsx", "line": [11, 18], "screen": { "url": "a search for shoes", "lines": ["@ Red shoes | Shop", "Light shoes for long days.", "@ Blue bag | Shop", "A bag for two books."] }, "tags": { "rows": [["title", "Red shoes | Shop"], ["description", "Light shoes …"]], "on": [0, 1] } }],
+    ["Look at the card before you share", "Send the link to yourself first. Many chat apps remember a card for some time, also a wrong one.", { "line": [14, 17], "screen": { "url": "a chat with yourself", "lines": ["% red.jpg", "# Red shoes", "Light shoes for long days."] }, "tags": { "rows": [["title", "Red shoes | Shop"], ["og:title", "Red shoes"], ["og:image", "shop.com/red.jpg"]], "on": [1, 2] } }]
+  ]
+}

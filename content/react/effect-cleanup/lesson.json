@@ -1,0 +1,43 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "timers": { "kind": "lists", "title": "Timers that run", "lists": { "messy": "Messy effect", "tidy": "Tidy effect" } },
+    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+  },
+  "ideas": [
+    "An effect can return a function, the cleanup. It stops what the effect has started.",
+    "React runs the cleanup before the effect runs again, and when the component goes away.",
+    "Without a cleanup, old timers and listeners stay, and with every change there are more.",
+    "In development, Strict Mode runs every effect, its cleanup and the effect again, to test them."
+  ],
+  "uses": [
+    ["Where you see it", "Timers, event listeners on the window, chat connections, and everything else that goes on until you stop it."],
+    ["Common mistake", "Seeing an effect run twice in development and turning Strict Mode off. Write the cleanup, and twice does no harm."],
+    ["How you notice it", "Messages arrive twice, an action runs more often after each visit, or the page gets slower the longer it is open."]
+  ],
+  "interview": [
+    ["When does React run the cleanup function?", "Before the effect runs again because its array has changed, and one last time when the component leaves the page. The cleanup sees the values of its own render, so it stops the right timer."],
+    ["Why does my effect run twice in development?", "Because of Strict Mode. React runs the effect, its cleanup and the effect again when the component appears, to show you a missing cleanup. In production the effect runs once."],
+    ["What happens when you forget the cleanup?", "The old timer or listener goes on. After the next change there are two of them, then three. They do the same work many times and keep memory, even when the component is gone."]
+  ],
+  "intro": [
+    ["An effect can start something that goes on", "A timer, a listener or a connection lives outside of React. It goes on when your component is gone.", { "line": [19, 22], "timers": { "on": ["messy"] } }],
+    ["Return a function that stops it", "This function is called the cleanup. Here, only the second effect has one.", { "line": 27, "timers": { "on": ["tidy"] } }]
+  ],
+  "running": [
+    ["Radio appears with Jazz", "App gives the song to Radio, and the page shows it.", { "line": 9, "screen": ["# Playing Jazz", ["[Rock]", "[Off]"]] }],
+    ["Both effects start a timer", "Every 2 seconds a timer prints its name and its song. The two effects do the same work so far.", { "line": [19, 28], "link": ["screen", "timers", "start"], "timers": { "messy": ["*m1|Jazz"], "tidy": ["*t1|Jazz"] } }],
+    ["The person wants Rock", "The state in App changes, so Radio renders again with a new song.", { "line": 11, "click": "Rock", "screen": ["# Playing Rock", ["[Rock]", "[Off]"]] }],
+    ["First, React stops Jazz with the cleanup", "The array [song] has changed. So React runs the cleanup of the old effect before the new one starts.", { "line": 27, "timers": { "tidy": [], "on": ["tidy"] }, "ask": { "text": "The song is Rock now. What does the tidy effect do first?", "options": ["start Rock", "stop Jazz"], "answer": "stop Jazz" } }],
+    ["Then both start Rock, and 3 timers run", "The messy effect has no cleanup. Nothing has stopped its Jazz timer, so it is still there.", { "line": [20, 26], "timers": { "messy": ["!m1|Jazz", "*m2|Rock"], "tidy": ["*t2|Rock"] }, "ask": { "text": "Now both effects start a timer for Rock. How many timers run then?", "options": ["2", "3", "4"], "answer": "3" } }],
+    ["Two songs play at the same time", "2 seconds later each timer prints one line. The messy side plays the old song and the new one.", { "line": 20, "wait": 2000, "print": ["messy Jazz", "messy Rock", "tidy Rock"], "timers": { "messy": ["!m1|Jazz", "!m2|Rock"], "tidy": ["+t2|Rock"] } }],
+    ["The person presses Off", "The song is empty now, so App leaves Radio out. It disappears from the page.", { "line": 9, "click": "Off", "screen": [["[Rock]", "[Off]"]] }],
+    ["Only the tidy timer stops", "React runs the cleanup one last time, because the component has gone away.", { "line": 27, "timers": { "tidy": [], "on": ["tidy"] }, "ask": { "text": "Radio is gone. What happens to its timers?", "options": ["all stop", "only the tidy one", "all go on"], "answer": "only the tidy one" } }],
+    ["The messy timers play on", "The component does not exist any more, but its timers do. Each new song would add one more.", { "line": 20, "wait": 2000, "print": ["messy Jazz", "messy Rock"], "timers": { "messy": ["!m1|Jazz", "!m2|Rock"], "on": ["messy"] } }]
+  ],
+  "ending": [
+    ["In development, React tests your cleanup", "Strict Mode starts each effect, runs its cleanup, and starts it again. The messy side then has two timers at once.", { "line": [19, 28], "timers": { "messy": ["!a|Jazz", "!b|Jazz"], "tidy": ["+d|Jazz"] } }],
+    ["What you start, you also stop", "setInterval and clearInterval, addEventListener and removeEventListener, connect and disconnect.", { "line": [26, 27], "timers": { "messy": [], "tidy": [], "on": ["tidy"] } }]
+  ]
+}

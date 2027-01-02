@@ -1,0 +1,46 @@
+{
+  "files": ["app.jsx", "server.js"],
+  "run": "react",
+  "panels": {
+    "time": { "kind": "time", "lanes": ["Request for Asha", "Request for Ben"], "end": 3500 },
+    "effects": { "kind": "lists", "lists": { "asha": "Effect: Asha", "ben": "Effect: Ben" } },
+    "screen": { "kind": "screen", "beside": true }
+  },
+  "ideas": [
+    "Answers do not always arrive in the order in which you asked. This is called a race.",
+    "A slow old answer can overwrite the new one, and the page shows the wrong data.",
+    "The cleanup sets ignore to true, so an old effect does not use its answer any more.",
+    "Every run of an effect has its own ignore variable."
+  ],
+  "uses": [
+    ["Where you see it", "Search fields, tabs, profiles and filters: everywhere a person can ask for the next thing before the first one is there."],
+    ["Common mistake", "Testing only with a fast server. The race is there, but you see it only when one answer is slow."],
+    ["In a real app", "Also show that it is loading, and show an error with a way to try again. A library such as TanStack Query does all of this for you."]
+  ],
+  "interview": [
+    ["What is a race condition when you load data?", "Two requests are running, and the older one finishes last. Its answer overwrites the newer one. The page then shows data that does not belong to what the person has chosen."],
+    ["How do you prevent it in an effect?", "Make a variable ignore in the effect and set it to true in the cleanup. When the answer arrives, use it only if ignore is false. Or pass the signal of an AbortController to fetch and abort it in the cleanup."],
+    ["What is the difference between ignore and AbortController?", "With ignore the request goes on, and you throw its answer away. AbortController stops the request itself. fetch then fails with an AbortError, so you have to leave this error out when you show errors."]
+  ],
+  "intro": [
+    ["An answer needs time", "An effect can ask a server for data. The answer arrives later, and then you put it into state.", { "line": [9, 15], "effects": { "on": ["asha"] } }],
+    ["Some answers need more time than others", "Here, a small file plays the server. It needs 3 seconds for Asha and 1 second for Ben.", { "file": "server.js", "line": [3, 5] }]
+  ],
+  "running": [
+    ["The page opens with Asha", "No answer is there yet. One line will take every answer, the other one checks first.", { "file": "app.jsx", "line": [5, 7], "screen": ["# Asha", "Unsafe: loading", "Safe: loading", ["[Asha]", "[Ben]"]] }],
+    ["The effect asks for the photos of Asha", "It also makes a variable of its own, ignore, and sets it to false.", { "line": [10, 11], "time": { "bars": [["Request for Asha", 0, 3000, "photos of Asha"]] }, "effects": { "asha": ["*a|ignore: false"] } }],
+    ["Half a second passes", "The server is still busy. The person does not want to wait.", { "line": 11, "wait": 500, "time": { "now": 500 } }],
+    ["The person clicks on Ben", "The heading changes at once. But the request for Asha is still on its way.", { "line": 26, "click": "Ben", "time": { "marks": [[500, "click"]] }, "screen": ["# Ben", "Unsafe: loading", "Safe: loading", ["[Asha]", "[Ben]"]] }],
+    ["The cleanup sets ignore to true", "It is the cleanup of the effect for Asha. It says: when your answer comes, do not use it.", { "line": 16, "effects": { "asha": ["!a|ignore: true"], "on": ["asha"] } }],
+    ["The new effect starts with false", "It makes a new ignore variable, only for Ben. Now two requests run at the same time.", { "line": [10, 11], "time": { "bars": [["Request for Ben", 500, 1500, "for Ben"]] }, "effects": { "ben": ["*b|ignore: false"] }, "ask": { "text": "The effect runs again for Ben. What is ignore in this run?", "options": ["true", "false"], "answer": "false" } }],
+    ["Ben answers first", "For Ben, ignore is false, so both lines take the photos of Ben. The page is right.", { "line": [12, 14], "wait": 1100, "print": "photos of Ben", "link": ["time", "screen", "Ben"], "time": { "now": 1600 }, "effects": { "ben": ["+b|ignore: false"], "on": ["ben"] }, "screen": ["# Ben", "Unsafe: photos of Ben", "Safe: photos of Ben", ["[Asha]", "[Ben]"]] }],
+    ["Now the old answer arrives", "Asha was the first request, but it was the slow one. The function in the first effect runs now.", { "line": [11, 12], "wait": 1500, "print": "photos of Asha", "time": { "now": 3100 }, "effects": { "on": ["asha"] } }],
+    ["Only Unsafe takes it, and it is wrong", "The heading says Ben, but these are the photos of Asha. The last answer wins, not the last click.", { "line": 13, "link": ["time", "screen", "Asha"], "screen": ["# Ben", "Unsafe: photos of Asha", "Safe: photos of Ben", ["[Asha]", "[Ben]"]], "ask": { "text": "Which line changes to the photos of Asha?", "options": ["both", "only Unsafe", "none"], "answer": "only Unsafe" } }],
+    ["Safe keeps the photos of Ben", "In the effect for Asha, ignore is true. So setSafe is not called, and the old answer is thrown away.", { "line": 14, "effects": { "asha": ["!a|ignore: true"], "ben": ["+b|ignore: false"], "on": ["asha"] } }]
+  ],
+  "ending": [
+    ["Only the newest effect may answer", "Each new run sets ignore of the run before to true. So it does not matter who arrives last.", { "line": [10, 16], "effects": { "on": ["asha", "ben"] } }],
+    ["AbortController stops the request itself", "Give its signal to fetch, and call abort() in the cleanup. The browser then stops the old download.", { "line": 16, "effects": { "asha": [], "on": ["asha"] } }],
+    ["Know the problem, then use a tool", "Most frameworks and data libraries handle races for you. In your own effect, you have to do it.", { "line": [9, 17], "effects": { "on": ["ben"] } }]
+  ]
+}

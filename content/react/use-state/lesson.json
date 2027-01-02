@@ -1,0 +1,45 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "tree": { "kind": "tree", "title": "Components", "nodes": { "App": {}, "Counter": { "in": "App" } } },
+    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+  },
+  "ideas": [
+    "State is a value that React keeps for one component between its renders.",
+    "useState gives you the value and a function to change it.",
+    "Calling that function asks React to render the component again with the new value.",
+    "Only the component with the state, and what is inside it, renders again."
+  ],
+  "uses": [
+    ["Where you see it", "An open menu, the text in a field, the chosen tab, the items in a cart."],
+    ["Common mistake", "Writing count = count + 1. The variable changes, but React does not know, so the screen stays the same."],
+    ["Keep it small", "Do not store what you can work out. A total comes from the items, so it needs no state of its own."]
+  ],
+  "interview": [
+    ["Why does a normal variable not work in place of state?", "A component is a function, so its variables start again with every call. And changing one does not tell React to render. State lives in React, outside the function, and its setter starts a render."],
+    ["Does setCount change the count variable?", "No. The variable of this render never changes. setCount tells React which value the next render gets."],
+    ["What happens when you set the same value again?", "React compares the two with Object.is. When they are equal, it skips the update, so the children do not render and the page does not change."]
+  ],
+  "intro": [
+    ["A component is a function", "It runs, and it returns what should be on the screen. React calls this a render.", { "line": [3, 11] }],
+    ["Its variables are forgotten", "When a function ends, its variables are gone. So where can a counter keep its number?", { "line": [13, 23] }],
+    ["useState asks React to keep it", "React stores the value beside the component, and hands it back at every render.", { "line": 14, "tree": { "notes": { "Counter": "needs a memory" } } }]
+  ],
+  "running": [
+    ["App renders", "React calls App first. It finds a title and a Counter inside.", { "line": [3, 11], "print": "App renders", "tree": { "on": ["App"] } }],
+    ["Counter renders for the first time", "useState(0) has no stored value yet, so it starts with 0.", { "line": [14, 15], "print": "Counter renders 0", "tree": { "on": ["Counter"], "done": ["App"], "set": { "Counter": ["count: 0"] } } }],
+    ["React draws the page", "Both functions have returned their part. Now React creates the real elements.", { "line": [16, 23], "link": ["tree", "screen", "commit"], "tree": { "done": ["App", "Counter"] }, "screen": ["# Shop", ["In cart: 0", "[Add]"]] }],
+    ["A click on Add", "The function of this button runs. It calls setCount with 0 + 1.", { "line": 19, "click": "Add", "tree": { "on": ["Counter"] } }],
+    ["React stores 1 and plans a render", "The state of Counter is 1 now. The screen still shows the old number.", { "line": 14, "tree": { "on": ["Counter"], "set": { "Counter": ["count: 1"] }, "notes": { "Counter": "has changed" } } }],
+    ["Only Counter renders again", "React calls the function again, and useState gives back 1. App is not called at all.", { "line": [14, 15], "print": "Counter renders 1", "tree": { "on": ["Counter"], "skip": ["App"] }, "ask": { "text": "Which component does React call again now?", "options": ["App", "Counter", "both"], "answer": "Counter" } }],
+    ["Only the number changes", "React compares the old and the new result. The title and the button stay as they are.", { "line": 18, "link": ["tree", "screen", "1"], "tree": { "done": ["Counter"] }, "screen": ["# Shop", ["In cart: 1", "[Add]"]], "ask": { "text": "How much of the page does React change now?", "options": ["all of it", "only the number", "the whole row"], "answer": "only the number" } }],
+    ["One more click", "It is the same circle again: an event, new state, a render, and a small change on the page.", { "line": 19, "click": "Add", "print": "Counter renders 2", "tree": { "on": ["Counter"], "set": { "Counter": ["count: 2"] } } }],
+    ["The page shows 2", "You never touched the page yourself. You changed the state, and React did the rest.", { "line": 18, "link": ["tree", "screen", "2"], "tree": { "done": ["Counter"] }, "screen": ["# Shop", ["In cart: 2", "[Add]"]] }]
+  ],
+  "ending": [
+    ["State in, page out", "The page is always the result of the state. To change the page, change the state.", { "line": 14 }],
+    ["Each component has its own", "Two Counters would count on their own, because React keeps one state for each place in the tree.", { "line": 8 }],
+    ["Remember the circle", "Event, set state, render, compare, update the page. Every React app works like this.", { "line": [14, 21] }]
+  ]
+}

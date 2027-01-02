@@ -1,0 +1,55 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "ways": {
+      "kind": "flow",
+      "parts": {
+        "provider": { "label": "UserProvider", "at": [0, 0] },
+        "context": { "label": "UserContext", "at": [1, 0] },
+        "page": { "label": "Page", "at": [0, 1] },
+        "greeting": { "label": "Greeting", "at": [1, 1] }
+      },
+      "links": [["provider", "page"], ["page", "greeting"], ["provider", "context"], ["context", "greeting"]],
+      "start": { "provider": { "rows": ["guest"] } }
+    },
+    "screen": { "kind": "screen", "beside": true }
+  },
+  "ideas": [
+    "Context gives a value to every component below, no matter how deep it is.",
+    "The components in between do not get the value, and they do not have to know about it.",
+    "When the value changes, every component that reads it renders again.",
+    "useContext takes the value from the nearest provider above. Without one, you get the default value."
+  ],
+  "uses": [
+    ["Where you see it", "The user who is logged in, the language, a dark theme, the current page in a router."],
+    ["Common mistake", "Writing value={{ user, setUser }}. This makes a new object in each render of the provider, so every reader renders again. useMemo keeps the object the same."],
+    ["Try this first", "Two or three levels of props are fine. Everybody can see where the value comes from, and context hides that."]
+  ],
+  "interview": [
+    ["What is prop drilling, and how does context help?", "Prop drilling means that components pass a prop down only because someone deeper needs it. With context, a provider holds the value, and the deep component reads it with useContext. The ones in between are left alone."],
+    ["Which components render again when a context value changes?", "All components that read this context below the provider. React compares the old and the new value with Object.is. memo does not stop it, because the value does not come in as a prop."],
+    ["Does context replace a state library?", "Context only carries a value. The state itself still lives in useState or useReducer. It is good for values that change rarely. When a big value changes often, all readers render each time, and a library can let them read only a part."]
+  ],
+  "intro": [
+    ["Greeting needs the user", "The user lives in UserProvider. Greeting is far below, and it wants to say hello by name.", { "line": [26, 30], "ways": { "on": ["provider", "greeting"], "notes": { "greeting": "needs the user" } } }],
+    ["With props, Page has to carry it", "Page does not use the user. It would take it only to hand it on. This is called prop drilling.", { "line": [21, 24], "ways": { "send": [["provider", "page", "user"], ["page", "greeting", "user"]], "on": ["page"], "notes": { "page": "only carries it" } } }],
+    ["Context is another way down", "createContext makes a place that all components below can read from. Page is not on this way.", { "line": 2, "ways": { "add": ["context"], "on": ["context"], "state": { "context": { "rows": [] } } } }]
+  ],
+  "running": [
+    ["UserProvider puts the user in", "The context is used like a tag. Everything inside this tag can read its value.", { "line": 12, "ways": { "send": [["provider", "context", "guest"]], "state": { "context": { "rows": ["guest"] } } } }],
+    ["Page renders without the user", "Look at its code: there is no user in it. With ten levels like Page, all ten would stay this simple.", { "line": [21, 24], "print": "Page", "ways": { "on": ["page"], "notes": { "page": "no props" } } }],
+    ["Greeting reads the context", "useContext looks up to the nearest UserContext tag above it, and takes the value from there.", { "line": [27, 28], "print": "Greeting guest", "ways": { "send": [["greeting", "context", "useContext"], ["context", "greeting", "guest"]], "on": ["greeting"] } }],
+    ["The page says hello", "The value has arrived two levels deeper, and nobody had to pass it on.", { "line": 29, "link": ["ways", "screen", "commit"], "ways": { "on": [] }, "screen": ["# Shop", "Hello, guest", "[Switch to Asha]"] }],
+    ["Now the user changes", "The button calls setUser. The state lives in UserProvider, so this component renders again.", { "line": 14, "click": "Switch to Asha", "ways": { "on": ["provider"], "state": { "provider": { "rows": ["Asha"] } } } }],
+    ["The context gets the new value", "React compares it with the old one. It is different, so React looks for every component that reads it.", { "line": 12, "ways": { "send": [["provider", "context", "Asha"]], "state": { "context": { "rows": ["Asha"] } } } }],
+    ["Only Greeting renders again", "Page came in as children. App did not make a new one, so React skips it. Greeting reads the value, so it has to run.", { "line": [13, 27], "print": "Greeting Asha", "ways": { "send": [["context", "greeting", "Asha"]], "off": ["page"], "notes": { "page": "skipped" } }, "ask": { "text": "The user is Asha now. Which of these two renders again?", "options": ["only Greeting", "Page and Greeting"], "answer": "only Greeting" } }],
+    ["The name on the page changes", "React went straight to the component that uses the value.", { "line": 29, "link": ["ways", "screen", "Asha"], "ways": { "on": [], "off": ["page"] }, "screen": ["# Shop", "Hello, Asha", "[Switch to guest]"] }],
+    ["Each change finds its readers", "With five readers, all five would render now. So do not put things that change all the time into one big context.", { "line": [12, 27], "click": "Switch to guest", "print": "Greeting guest", "ways": { "send": [["provider", "context", "guest"], ["context", "greeting", "guest"]], "off": ["page"], "state": { "provider": { "rows": ["guest"] }, "context": { "rows": ["guest"] } } }, "screen": ["# Shop", "Hello, guest", "[Switch to Asha]"] }]
+  ],
+  "ending": [
+    ["Without a provider you get nobody", "The text in createContext is the default. React uses it only when there is no UserContext tag above at all.", { "line": 2, "ways": { "cut": ["provider", "context"], "off": ["provider"], "on": ["context", "greeting"], "state": { "context": { "rows": ["nobody"] } } }, "ask": { "text": "You use Greeting outside of UserProvider. What does it get?", "options": ["guest", "nobody", "an error"], "answer": "nobody" } }],
+    ["The same tag in older code", "Before React 19 you had to write UserContext.Provider. It does the same, so you will still see it often.", { "line": 12, "ways": { "send": [["provider", "context", "guest"]], "state": { "context": { "rows": ["guest"] } } } }],
+    ["One gives, many read", "Use context for a value that many parts need. For one or two levels, a prop is easier to follow.", { "line": [12, 27], "ways": { "send": [["context", "greeting", "guest"]], "on": ["context", "greeting"], "off": ["page"] } }]
+  ]
+}

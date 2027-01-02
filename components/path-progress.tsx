@@ -41,7 +41,7 @@ export function PathMap({ path, lessons, parts }: PathProps & { parts: PathPart[
   return (
     <ol className="mt-12 space-y-12">
       {parts.map(({ name, about, lessons: slugs }, i) => (
-        <li key={name}>
+        <li key={name} id={`part-${i + 1}`} className="scroll-mt-6">
           <h2 className="text-2xl font-semibold">
             {i + 1}. {name}
           </h2>

@@ -1,0 +1,45 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "kept": { "kind": "lists", "title": "What React keeps for App", "lists": { "shown": "State: shown", "box": "Ref: box", "field": "Ref: field" }, "rows": [["shown", "box"], ["field"]] },
+    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+  },
+  "ideas": [
+    "useRef gives you a box with one property, current. React keeps the same box for every render.",
+    "You can change current at any time, and this never starts a render.",
+    "With ref={field} React puts the real element of the page into the box.",
+    "What the person should see is state. What only your code needs can be a ref."
+  ],
+  "uses": [
+    ["Where you see it", "The id of a timer, the last position of the mouse, and elements that you want to focus, scroll or measure."],
+    ["Common mistake", "Showing ref.current on the page. It changes, but nothing renders, so the page keeps the old value."],
+    ["Elements", "Before you take a ref to change an element, ask if state can do it. Good reasons are focus, scrolling, measuring and playing a video."]
+  ],
+  "interview": [
+    ["What is the difference between useRef and useState?", "Both keep a value between renders. Changing state starts a render, changing a ref does not. So state is for what you show, and a ref is for what only your code needs."],
+    ["Why not use a normal variable in the component?", "The function runs again for every render, and its variables start again with it. A ref lives in React, outside of the function, so it keeps its value."],
+    ["When is ref.current set for an element?", "After React has put the element on the page. In the first render it is still null, so read it in an event handler or an effect. When the element goes away, React sets it to null again."]
+  ],
+  "intro": [
+    ["Some values are not for the screen", "How often someone clicked, or the id of a timer. A render for such a value is wasted work.", { "line": [9, 12], "kept": { "on": ["box"] } }],
+    ["A ref is a box", "useRef gives you an object with one property, current. React keeps it, and you can put anything inside.", { "line": [5, 6], "kept": { "on": ["box", "field"] } }]
+  ],
+  "running": [
+    ["App renders", "React makes one state and two boxes. The input does not exist yet, so its box has null inside.", { "line": [4, 7], "print": "render", "kept": { "shown": ["*s|0"], "box": ["*b|current: 0"], "field": ["~f|current: null"] } }],
+    ["React fills the second box", "The page is there now. Because of ref={field}, React puts the real input element into the box.", { "line": 25, "link": ["screen", "kept", "<input>"], "kept": { "field": ["*f|current: <input>"] }, "screen": ["# Page: 0", ["[Count]", "[Show]"], "(Your name)", "[Go to field]"] }],
+    ["A click on Count", "The function changes the number in the box. You can do this at any time, without a setter.", { "line": [10, 11], "click": "Count", "print": "box has 1", "kept": { "box": ["*b|current: 1"] } }],
+    ["The page still says 0", "React does not watch the box. No render starts, so nothing on the page changes.", { "line": 20, "kept": { "on": ["shown"] }, "ask": { "text": "The box has 1 inside. What does the page say now?", "options": ["Page: 0", "Page: 1"], "answer": "Page: 0" } }],
+    ["One more click, and the box has 2", "The box keeps its number between the clicks. The console shows no new render.", { "line": [10, 11], "click": "Count", "print": "box has 2", "kept": { "box": ["*b|current: 2"] } }],
+    ["A click on Show", "This one copies the number into state. React watches state, so now a render starts.", { "line": 13, "click": "Show", "kept": { "shown": ["*s|2"], "on": ["shown"] } }],
+    ["App renders, and the box still has 2", "useRef(0) runs again, but the 0 counts only in the first render. After that you get the same box back.", { "line": [4, 7], "print": "render", "kept": { "box": ["*b|current: 2"], "on": ["box"] }, "ask": { "text": "App runs again, and so does useRef(0). What is in the box?", "options": ["0", "2", "null"], "answer": "2" } }],
+    ["Now the page says 2", "The state has changed, so React changes the heading.", { "line": 20, "link": ["kept", "screen", "2"], "screen": ["# Page: 2", ["[Count]", "[Show]"], "(Your name)", "[Go to field]"] }],
+    ["A click on Go to field", "field.current is the real input. So you can call its functions, and focus() puts the cursor into it.", { "line": [14, 16], "click": "Go to field", "print": "focus: INPUT", "link": ["kept", "screen", "focus()"], "kept": { "field": ["*f|current: <input>"], "on": ["field"] } }],
+    ["The person types at once", "No click on the field was needed. App does not render for the letters, because no state changes.", { "line": 25, "type": ["Your name", "Asha"], "screen": ["# Page: 2", ["[Count]", "[Show]"], "(Asha)", "[Go to field]"] }]
+  ],
+  "ending": [
+    ["Shown on the page: use state", "What the person sees has to be state. A change in a box alone never reaches the page.", { "line": 4, "kept": { "on": ["shown"] } }],
+    ["Only for your code: use a ref", "Ids of timers, old values, and elements of the page go into a box.", { "line": [5, 6], "kept": { "on": ["box", "field"] } }],
+    ["Open the box in events and effects", "Do not read or change it while you render. React does not see the change, so the page could be wrong.", { "line": [9, 17], "kept": { "on": ["box"] } }]
+  ]
+}

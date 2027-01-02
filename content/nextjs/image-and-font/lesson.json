@@ -1,0 +1,46 @@
+{
+  "files": ["first-try.tsx", "page.tsx", "layout.tsx"],
+  "panels": {
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com/shoes", "start": ["# Red shoes", "Light shoes for long days.", "[Buy]"] },
+    "loaded": { "kind": "table", "title": "What the browser loads", "columns": ["file", "kind", "size"], "beside": true }
+  },
+  "ideas": [
+    "A picture without a size makes the page jump, because the browser cannot keep a place for it.",
+    "next/image needs width and height. It keeps the place and sends a smaller file in a newer format.",
+    "It loads a picture only when it comes near the screen. The big picture at the top should load at once: loading=\"eager\".",
+    "next/font puts the font on your own server and keeps the text from jumping."
+  ],
+  "uses": [
+    ["Where you see it", "Shops, news and blogs: on most pages, the pictures are the biggest part of the download."],
+    ["Common mistake", "Leaving the big picture at the top to load late. It is often the main thing people wait for. In older code you will see priority for this, but Next.js 16 replaced it."],
+    ["Pictures from elsewhere", "For a picture from another website, add its address to images.remotePatterns in next.config.ts. If you do not know the size, use fill inside a box that has one."]
+  ],
+  "interview": [
+    ["What is a layout shift, and how do you avoid it?", "Content moves while the page is loading, for example because a picture arrives late. I give each picture a width and a height, so the browser can keep the place. The measured value is called CLS, and it should be near zero."],
+    ["What does next/image do for you?", "It asks for a size, so nothing jumps. It makes smaller files in a format such as WebP when the browser can read it, offers several sizes, and loads pictures late when they are far below."],
+    ["Why next/font and not a link to a font service?", "The font is downloaded during the build and comes from my own server. So there is no request to another company. Next.js also makes the first letters the same size as the real ones, so the text hardly moves."]
+  ],
+  "intro": [
+    ["A page should not move while you read", "Pictures and fonts arrive later than the text. If nobody keeps a place for them, everything jumps.", { "loaded": { "rows": [["HTML", "text", "+here"], ["shoes.jpg", "picture", "later"], ["geist", "font", "later"]] } }],
+    ["First, the normal way", "An img tag with an address, and nothing else. It works, but watch the button.", { "line": 6, "loaded": { "rows": [] } }]
+  ],
+  "running": [
+    ["The text is there first", "The HTML is small and comes quickly. The picture is still on its way, and the browser does not know how tall it is.", { "line": [5, 8], "loaded": { "rows": [["shoes.jpg", "jpeg", "…"]], "on": [0] } }],
+    ["The picture comes, and Buy jumps down", "Everything below the picture has to make room for it. If you press now, you hit something else.", { "line": 8, "screen": ["# Red shoes", "% Red shoes", "Light shoes for long days.", "[Buy]"], "loaded": { "rows": [["shoes.jpg", "jpeg", "362 KB"]] }, "ask": { "text": "You want to press Buy. At this moment the picture arrives. What does the button do?", "options": ["it stays", "it jumps down"], "answer": "it jumps down" } }],
+    ["It is also much too big", "The photo is 2400 pixels wide, but its place on the page is only 600. The rest was downloaded for nothing.", { "line": 6, "loaded": { "rows": [["shoes.jpg", "jpeg", "!362 KB"]] } }],
+    ["next/image wants a size", "width and height tell the browser the shape: 600 to 400. So it can leave a free place from the start.", { "file": "page.tsx", "line": [11, 12], "screen": ["# Red shoes", "% free place, 600 to 400", "Light shoes for long days.", "[Buy]"], "loaded": { "rows": [["shoes", "webp", "…"]], "on": [0] } }],
+    ["The picture fills its place", "The text and the button stay where they were. We measured it: the page did not move at all.", { "line": [8, 17], "screen": ["# Red shoes", "% Red shoes", "Light shoes for long days.", "[Buy]"], "loaded": { "rows": [["shoes", "webp", "18 KB"]], "done": [0] } }],
+    ["Your server made a smaller file", "It cut the photo down to 640 pixels and saved it as WebP. This photo went from 362 KB to 18 KB.", { "line": 9, "loaded": { "rows": [["shoes.jpg", "jpeg", "362 KB"], ["640 wide", "webp", "+18 KB"]], "off": [0] } }],
+    ["A sharp screen takes the bigger one", "The HTML offers two sizes. The browser knows its screen, and it picks one of them.", { "line": [11, 12], "loaded": { "rows": [["640 wide", "webp", "18 KB"], ["1200 wide", "webp", "53 KB"]], "on": [1], "off": [0] } }],
+    ["The box is loaded when it comes near", "You have not scrolled yet, so it waits. People who never go down there never download it.", { "line": [20, 25], "screen": ["Light shoes for long days.", "[Buy]", "# In the box", "~ not loaded yet"], "loaded": { "rows": [["shoes", "webp", "18 KB"], ["box", "webp", "waits"]], "off": [1] }, "ask": { "text": "There is a second picture far below. When is it loaded?", "options": ["at once", "when it comes near"], "answer": "when it comes near" } }],
+    ["You scroll down, and it comes", "next/image does this for every picture. You do not have to write anything for it.", { "line": [20, 25], "screen": ["[Buy]", "# In the box", "% Shoes in their box"], "loaded": { "rows": [["shoes", "webp", "18 KB"], ["box", "webp", "19 KB"]], "on": [1] } }],
+    ["The picture at the top must not wait", "To load late, the browser first has to wait for the styles. With loading=\"eager\", it starts at once.", { "line": [13, 14], "screen": ["# Red shoes", "% Red shoes", "Light shoes for long days.", "[Buy]"], "loaded": { "columns": ["shoes", "starts"], "rows": [["lazy", "later"], ["eager", "+at once"]], "on": [1] }, "ask": { "text": "People see the shoes first. How should this picture load?", "options": ["late, like the others", "at once"], "answer": "at once" } }],
+    ["A font can move the text too", "The font is a file as well. Until it is there, the browser shows other letters, and they have another width.", { "file": "layout.tsx", "line": 4, "screen": ["# Red shoes", "% Red shoes", "Light shoes for l o n g days.", "[Buy]"], "loaded": { "columns": ["file", "kind", "size"], "rows": [["geist", "font", "…"]], "on": [0] } }],
+    ["next/font uses your own server", "The font file lies beside your other files. The browser asks no other company for it, and it starts early.", { "line": [4, 12], "screen": ["# Red shoes", "% Red shoes", "Light shoes for long days.", "[Buy]"], "loaded": { "rows": [["geist", "font", "28 KB"]], "done": [0] } }],
+    ["The letters shown first get a fitting size", "Next.js makes the other letters a bit wider or smaller. So they need about as much room as the real ones.", { "line": 12, "loaded": { "columns": ["letters", "size"], "rows": [["Arial", "106 %"], ["geist", "100 %"]], "on": [0] } }]
+  ],
+  "ending": [
+    ["Keep the place free, and nothing jumps", "For a picture, you give the size. For a font, Next.js makes the other letters fit.", { "file": "page.tsx", "line": [11, 12], "screen": ["# Red shoes", "% free place, 600 to 400", "Light shoes for long days.", "[Buy]"] }],
+    ["Ask one question for each picture", "Do people see it at once? Then use eager. All others are lazy without a word from you.", { "line": [13, 14], "screen": ["# Red shoes", "% Red shoes", "Light shoes for long days.", "[Buy]"], "loaded": { "columns": ["place", "loading"], "rows": [["at the top", "eager"], ["below", "lazy"]], "on": [0] } }]
+  ]
+}

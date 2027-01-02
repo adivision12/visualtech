@@ -19,15 +19,15 @@ const sections = [
   },
   {
     title: "How the lessons are checked",
-    text: "Each algorithm is shown in JavaScript, Python, Java and C++. Tests run all four versions with many inputs and compare the answers. The animation has to give the same answer too. The programs of the JavaScript lessons are run for real, and the animation has to print the same.",
+    text: "Each algorithm is shown in JavaScript, Python, Java and C++. Tests run all four versions with many inputs and compare the answers. The animation has to give the same answer too. The programs of the JavaScript, React and Node.js lessons are run for real, and the lesson has to show the same output and the same screen. For Next.js, we built an app and looked at what the server sends.",
   },
   {
     title: "How it is built",
-    text: "With Next.js, React and TypeScript. Every lesson is a file with content and, for algorithms, a small program that records each step. One shared stage turns those steps into moving blocks and arrows. All pages are built in advance, so there is no database and no login.",
+    text: "With Next.js, React and TypeScript. Every lesson is a file with content and a small program. Shared pictures turn its steps into moving blocks, arrows, component trees and queues. All pages are built in advance, so there is no database and no login.",
   },
   {
     title: "Who makes it",
-    text: "VisualTech is made by one developer, who also learns with it. The code is public, and every message helps to decide what comes next.",
+    text: "VisualTech is made by Aditya Singh, a developer who also learns with it. The code is public, and every message helps to decide what comes next.",
   },
 ];
 

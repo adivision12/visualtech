@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { ComingGrid } from "@/components/coming-grid";
+import { PathStart } from "@/components/path-progress";
+import { RoadMap } from "@/components/road-map";
 import { SubjectIcon } from "@/components/subject-icon";
-import { readyLessons, subjects } from "@/lib/catalog";
-import { comingSubjects } from "@/lib/coming";
+import { readyLessons, subjectGroups, subjects } from "@/lib/catalog";
+import { lessonLinks, pathsOf, slugsOf } from "@/lib/paths";
 import { pageMetadata } from "@/lib/site";
 
+const jobs = pathsOf("job");
+
 export const metadata = pageMetadata({
-  title: "Roadmap",
-  description: "What you can learn on VisualTech today, and what comes next: React, the browser, how AI works, Next.js, Node.js, Git, SQL and more.",
+  title: "Roadmaps",
+  description: `The way to become a ${jobs.map(({ name }) => name.toLowerCase()).join(", a ")}: each stage in order, with a visual lesson for every topic.`,
   path: "/roadmap",
 });
 
@@ -16,60 +20,97 @@ const planned = subjects.flatMap(({ name, slug, levels }) => {
   return topics.length > 0 ? [{ name, slug, topics }] : [];
 });
 
+const wide = "mx-auto w-full max-w-7xl px-5 sm:px-8";
+
 export default function RoadmapPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
-      <h1 className="text-4xl font-semibold sm:text-5xl">Roadmap</h1>
-      <p className="mt-4 max-w-[60ch] text-lg text-muted">What is ready, what comes next, and what we only dream about. We do not promise dates, because every lesson is tested first.</p>
-
-      <section className="mt-12">
-        <h2 className="text-2xl font-semibold sm:text-3xl">Ready now</h2>
-        <ul className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {subjects.map((subject) => (
-            <li key={subject.slug}>
-              <Link href={`/${subject.slug}`} className="card flex h-full items-center gap-4 p-5">
-                <SubjectIcon slug={subject.slug} />
-                <span>
-                  <span className="block text-lg font-semibold">{subject.name}</span>
-                  <span className="block text-muted">{subject.levels.flatMap(readyLessons).length} lessons in 3 levels</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="mt-16">
-        <h2 className="text-2xl font-semibold sm:text-3xl">Next</h2>
-        <p className="mt-2 mb-6 max-w-[60ch] text-lg text-muted">New subjects that fit our pictures best. Tell us which one you need.</p>
-        <ComingGrid showsLessons only={comingSubjects.filter(({ isNext }) => isNext)} />
-      </section>
-
-      <section className="mt-16">
-        <h2 className="text-2xl font-semibold sm:text-3xl">Later</h2>
-        <div className="mt-6">
-          <ComingGrid showsLessons only={comingSubjects.filter(({ isNext }) => !isNext)} />
+    <main className="flex-1">
+      <section className="border-b border-line bg-soft">
+        <div className={`${wide} py-12 lg:py-16`}>
+          <h1 className="text-4xl font-semibold sm:text-5xl">Roadmaps</h1>
+          <p className="mt-4 max-w-[60ch] text-lg text-muted">
+            Where do you want to go? Each map shows the whole way, stage by stage. Every lesson on it is ready, and you see how far you are.
+          </p>
+          <ul className="mt-8 flex flex-wrap gap-3">
+            {jobs.map(({ slug, name }) => (
+              <li key={slug}>
+                <a href={`#${slug}`} className="button">
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="mt-16">
-        <h2 className="text-2xl font-semibold sm:text-3xl">More in the subjects you know</h2>
-        <div className="mt-6 grid grid-cols-1 gap-x-14 gap-y-10 md:grid-cols-2">
-          {planned.map(({ name, slug, topics }) => (
-            <div key={slug} className="border-t-2 border-accent pt-4">
-              <h3 className="text-xl font-semibold">{name}</h3>
-              <dl className="mt-3 space-y-4">
-                {topics.map((topic) => (
-                  <div key={topic.name}>
-                    <dt className="font-medium">
-                      {topic.name}, {topic.lessons.length} lessons
-                    </dt>
-                    <dd className="text-muted">{topic.lessons.map(({ title }) => title).join(", ")}</dd>
-                  </div>
+      {jobs.map((path) => (
+        <section key={path.slug} id={path.slug} className="scroll-mt-4 border-b border-line">
+          <div className={`${wide} py-14 lg:py-20`}>
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+              <div>
+                <h2 className="text-3xl font-semibold sm:text-4xl">{path.name}</h2>
+                <p className="mt-3 max-w-[60ch] text-lg text-muted">{path.about}</p>
+                <p className="mt-2 text-muted">
+                  {slugsOf(path).length} lessons. {path.time}.
+                </p>
+              </div>
+              <PathStart path={path.slug} lessons={slugsOf(path).map((slug) => lessonLinks[slug])} />
+            </div>
+            <div className="mt-10">
+              <RoadMap href={`/paths/${path.slug}`} parts={path.parts} />
+            </div>
+          </div>
+        </section>
+      ))}
+
+      <section className={`${wide} py-14 lg:py-20`}>
+        <h2 className="text-3xl font-semibold sm:text-4xl">All subjects</h2>
+        <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-3">
+          {subjectGroups.map((group) => (
+            <div key={group.name}>
+              <h3 className="text-xl font-semibold">{group.name}</h3>
+              <p className="mt-1 text-muted">{group.about}</p>
+              <ul className="mt-5 space-y-3">
+                {group.subjects.map((subject) => (
+                  <li key={subject.slug}>
+                    <Link href={`/${subject.slug}`} className="card flex items-center gap-4 p-4">
+                      <SubjectIcon slug={subject.slug} />
+                      <span>
+                        <span className="block text-lg leading-tight font-semibold">{subject.name}</span>
+                        <span className="block text-muted">{subject.levels.flatMap(readyLessons).length} lessons</span>
+                      </span>
+                    </Link>
+                  </li>
                 ))}
-              </dl>
+              </ul>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="border-t border-line">
+        <div className={`${wide} py-14 lg:py-20`}>
+          <h2 className="text-3xl font-semibold sm:text-4xl">What is not here yet</h2>
+          <p className="mt-3 mb-8 max-w-[60ch] text-lg text-muted">HTML and CSS are not here, because MDN teaches them very well. These are planned. We do not promise dates, because every lesson is tested first.</p>
+          <ComingGrid showsLessons />
+          <h3 className="mt-14 text-2xl font-semibold">More in the subjects you know</h3>
+          <div className="mt-6 grid grid-cols-1 gap-x-14 gap-y-10 md:grid-cols-2">
+            {planned.map(({ name, slug, topics }) => (
+              <div key={slug} className="border-t-2 border-accent pt-4">
+                <h4 className="text-xl font-semibold">{name}</h4>
+                <dl className="mt-3 space-y-4">
+                  {topics.map((topic) => (
+                    <div key={topic.name}>
+                      <dt className="font-medium">
+                        {topic.name}, {topic.lessons.length} lessons
+                      </dt>
+                      <dd className="text-muted">{topic.lessons.map(({ title }) => title).join(", ")}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </main>

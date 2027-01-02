@@ -1,0 +1,42 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "users": { "kind": "table", "title": "The list of users", "columns": ["name", "points"], "start": [["Asha", "5"], ["Ben", "0"]] },
+    "flow": { "kind": "lists", "lists": { "user": "user", "points": "?.points", "result": "?? none" }, "rows": [["user", "points", "result"]], "beside": true }
+  },
+  "ideas": [
+    "find gives a user or undefined. TypeScript puts undefined into the type, so you cannot forget it.",
+    "?. stops when there is nothing and gives undefined. It does not throw an error.",
+    "?? gives another value, but only for undefined and null. A 0 or an empty text stays.",
+    "! removes the warning and checks nothing. The error comes back when the program runs."
+  ],
+  "uses": [
+    ["Where you see it", "find, a value from a Map, document.querySelector, optional props, and every answer where a field may be missing."],
+    ["Common mistake", "Using || for a default value. points || “none” also replaces 0, because 0 counts as false."],
+    ["null or undefined?", "undefined mostly means that nobody has set it. null means that somebody has written “nothing” on purpose. ?. and ?? treat both in the same way."]
+  ],
+  "interview": [
+    ["What does strictNullChecks do?", "With it, null and undefined are types of their own. A string can then never be null, unless you write string | null. You have to handle the missing value before you use it. It is part of the strict mode."],
+    ["What is the difference between ?? and ||?", "?? takes the right side only when the left side is null or undefined. || also does it for 0, an empty text and false. So for a default value, ?? is nearly always what you want."],
+    ["What does the ! after a value do?", "It tells TypeScript that the value is not null and not undefined. Nothing is checked, and the ! is removed before the program runs. If you are wrong, you get a TypeError at runtime."]
+  ],
+  "intro": [
+    ["find may find nobody", "Perhaps no user has this name. Then find gives undefined, and TypeScript writes that into the type.", { "file": "wrong.ts", "line": 4, "hover": { "user": "User | undefined" }, "users": { "on": [0, 1] }, "flow": { "user": ["*User", "*u|undefined"] } }],
+    ["So you cannot read the points yet", "undefined has no points. In plain JavaScript, you find that out when the program stops.", { "line": 5, "error": "'user' is possibly 'undefined'.", "flow": { "user": ["User", "!u|undefined"] } }]
+  ],
+  "running": [
+    ["The points can be missing too", "points? has a question mark, so a user may have none. And undefined * 2 is NaN, not a number you want.", { "line": [1, 5], "hover": { "points": "number | undefined" }, "error": "'user.points' is possibly 'undefined'.", "flow": { "points": ["number", "!p|undefined"] } }],
+    ["?. asks before it reads", "With a user, you get the points. Without one, it stops there and gives undefined. No error.", { "file": "main.ts", "line": [9, 10], "hover": { "user": "User | undefined", "points": "number | undefined" }, "flow": { "user": ["User", "u|undefined"], "points": ["*number", "*p|undefined"] } }],
+    ["?? fills the gap", "When the left side is undefined or null, you get the right side. Now undefined cannot come out any more.", { "line": [8, 11], "hover": { "pointsOf": "(name: string) => number | \"none\"" }, "flow": { "result": ["*r|number", "*n|none"] } }],
+    ["Asha has 5 points", "find finds a user, and this user has points. So ?? has nothing to do.", { "line": 14, "print": "5", "users": { "on": [0] }, "flow": { "user": ["+User", "~u|undefined"], "points": ["+number|5", "~p|undefined"], "result": ["+r|5", "~n|none"] } }],
+    ["There is no Cleo: none", "find gives undefined, ?. gives undefined too, and ?? turns it into “none”. Nothing breaks.", { "line": 15, "print": "none", "users": { "off": [0, 1] }, "flow": { "user": ["~User", "*u|undefined"], "points": ["~number", "*p|undefined"], "result": ["~r|number", "+n|none"] }, "ask": { "text": "Nobody is called Cleo. What does pointsOf(“Cleo”) give?", "options": ["undefined", "none", "an error"], "answer": "none" } }],
+    ["Ben keeps the 0", "?? only looks for undefined and null, and 0 is a real number. With || you would get “none” here.", { "line": 16, "print": "0", "users": { "on": [1] }, "flow": { "user": ["+User", "~u|undefined"], "points": ["+number|0", "~p|undefined"], "result": ["+r|0", "~n|none"] }, "ask": { "text": "Ben has 0 points. What is printed?", "options": ["0", "none"], "answer": "0" } }],
+    ["! takes the warning away", "cleo! means: believe me, it is there. TypeScript removes undefined from the type and checks nothing.", { "line": [18, 19], "hover": { "cleo": "User | undefined" }, "flow": { "user": ["*User"], "points": ["number", "p|undefined"], "result": [] } }],
+    ["But nobody is there, and it stops", "find has given undefined. Reading points from it is a TypeError, and the program stops.", { "line": 19, "print": "!TypeError: Cannot read properties of undefined (reading 'points')", "users": { "off": [0, 1] }, "flow": { "user": ["!u|undefined"], "points": [] }, "ask": { "text": "There is no warning for cleo!.points. What happens now?", "options": ["it prints undefined", "the program stops"], "answer": "the program stops" } }]
+  ],
+  "ending": [
+    ["undefined is part of the type", "When you see it there, something can be missing. That is help, not noise: it shows you the case you forgot.", { "line": [8, 12], "flow": { "user": ["User", "*u|undefined"], "points": ["number", "*p|undefined"], "result": ["r|number", "n|none"] } }],
+    ["Handle the gap, do not hide it", "?. and ?? do something when the program runs. ! only makes the compiler quiet.", { "line": [10, 11], "flow": { "user": ["+User", "u|undefined"], "points": ["+number", "p|undefined"], "result": ["+r|number", "+n|none"] } }]
+  ]
+}

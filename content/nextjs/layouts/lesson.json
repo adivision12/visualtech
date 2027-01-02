@@ -1,0 +1,45 @@
+{
+  "files": ["layout.tsx", "root-layout.tsx", "page.tsx"],
+  "panels": {
+    "tree": { "kind": "tree", "title": "Components", "nodes": { "RootLayout": { "tag": "layout" } } },
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com/shop/shoes", "beside": true }
+  },
+  "ideas": [
+    "A layout is a component around pages. The page comes in as children.",
+    "Layouts nest like their folders: the one of app is outside, the one of shop is inside it.",
+    "When you go to another page, every layout that both addresses share stays as it is.",
+    "What stays keeps its state: text in a field, an open menu, the place you scrolled to in a list."
+  ],
+  "uses": [
+    ["Where you see it", "The menu beside the pages of a handbook, the tabs of a settings page, the header of every website."],
+    ["Common mistake", "Reading the current address in a layout. It does not run again, so the value gets old. Use usePathname in a Client Component."],
+    ["The opposite", "template.tsx wraps pages in the same way, but it is made new when its page changes. So its fields start empty again."]
+  ],
+  "interview": [
+    ["What is the difference between a layout and a page?", "A page is what one address shows. A layout is the frame around one or more pages. When you move between those pages, the page is replaced and the layout stays, with its state."],
+    ["What is the difference between layout.tsx and template.tsx?", "Both wrap the pages in their folder. A layout stays on the screen when the page changes. A template gets a new key, so React makes it new: state is reset and effects run again."],
+    ["Why does a layout not get searchParams?", "Because it does not run again when you move between its pages, so it would show old values. Read them in the page, or with useSearchParams in a Client Component."]
+  ],
+  "intro": [
+    ["The pages of a shop share a frame", "The logo, the search and the menu are always the same. Only the last part is different.", { "screen": ["@ My shop", "(Search)", ["@ Shoes", "@ Bags"], "# Shoes"] }],
+    ["A layout is this frame", "It is a component that gets children. That is the place where the page goes.", { "line": [7, 13], "screen": ["@ My shop", "(Search)", ["@ Shoes", "@ Bags"], "{children}"] }]
+  ],
+  "running": [
+    ["Someone opens /shop/shoes", "Next.js starts in the folder app. Its layout is the outer frame, with html and body.", { "file": "root-layout.tsx", "line": [7, 14], "tree": { "on": ["RootLayout"] }, "screen": [] }],
+    ["The layout of shop goes inside it", "The next folder is shop, and it has a layout too. It becomes the children of the first one.", { "file": "layout.tsx", "line": [7, 15], "tree": { "add": { "ShopLayout": { "in": "RootLayout", "tag": "layout" } }, "on": ["ShopLayout"] } }],
+    ["The page goes into the middle", "The last folder is shoes. Its page becomes the children of the shop layout.", { "file": "page.tsx", "line": [2, 4], "tree": { "add": { "Shoes": { "in": "ShopLayout", "tag": "page" } }, "on": ["Shoes"] } }],
+    ["Two frames and a page", "Next.js puts them together in this order, and the browser shows one page.", { "link": ["tree", "screen", "one page"], "tree": { "done": ["RootLayout", "ShopLayout", "Shoes"] }, "screen": ["@ My shop", "(Search)", ["@ Shoes", "@ Bags"], "# Shoes"] }],
+    ["You type red into the search", "This field stands in the shop layout. The browser keeps the text in the field.", { "file": "layout.tsx", "line": 10, "type": ["Search", "red"], "tree": { "on": ["ShopLayout"], "set": { "ShopLayout": ["search: red"] } }, "screen": ["@ My shop", "(red)", ["@ Shoes", "@ Bags"], "# Shoes"] }],
+    ["You click on Bags", "The new address is /shop/bags. Next.js compares it with the old one, folder by folder.", { "line": 12, "click": "Bags", "tree": { "on": ["RootLayout", "ShopLayout", "Shoes"] } }],
+    ["Only the page is replaced", "app and shop are in both addresses, so their layouts stay. Only the last folder is new.", { "line": 13, "tree": { "remove": ["Shoes"], "add": { "Bags": { "in": "ShopLayout", "tag": "page" } }, "on": ["Bags"], "done": ["RootLayout", "ShopLayout"] }, "ask": { "text": "Which parts does Next.js replace for /shop/bags?", "options": ["everything", "ShopLayout too", "only the page"], "answer": "only the page" } }],
+    ["The search still says red", "The field was never taken away. It is the same field as before, so it keeps its text.", { "line": 10, "link": ["tree", "screen", "Bags"], "tree": { "on": ["ShopLayout"] }, "screen": { "url": "shop.com/shop/bags", "lines": ["@ My shop", "(red)", ["@ Shoes", "@ Bags"], "# Bags"] }, "ask": { "text": "And the search field? What is in it now?", "options": ["it is empty", "red"], "answer": "red" } }],
+    ["The layouts did not run again", "The server only had to make the new page. A menu with slow data is not loaded twice.", { "line": [7, 15], "tree": { "skip": ["RootLayout", "ShopLayout"], "done": ["Bags"], "notes": { "ShopLayout": "not called" } } }],
+    ["Now you click on My shop", "This goes to the front page. Its address is /, without the folder shop.", { "file": "root-layout.tsx", "line": 11, "click": "My shop", "tree": { "on": ["RootLayout", "ShopLayout", "Bags"] } }],
+    ["This time the shop layout goes too", "It belongs to the folder shop. Only the root layout is around every page, so only this one stays.", { "line": 12, "link": ["tree", "screen", "Home"], "tree": { "remove": ["ShopLayout"], "add": { "Home": { "in": "RootLayout", "tag": "page" } }, "on": ["Home"], "done": ["RootLayout"] }, "screen": { "url": "shop.com", "lines": ["@ My shop", "# Welcome", "@ All shoes"] }, "ask": { "text": "Which layout is still there on the front page?", "options": ["only RootLayout", "both", "none"], "answer": "only RootLayout" } }],
+    ["Back in the shop, the search is empty", "This is a new shop layout with a new field. The old one is gone, and its text too.", { "file": "layout.tsx", "line": 10, "click": "All shoes", "tree": { "remove": ["Home"], "add": { "ShopLayout": { "in": "RootLayout", "tag": "layout", "has": ["search: –"] }, "Shoes": { "in": "ShopLayout", "tag": "page" } }, "on": ["ShopLayout", "Shoes"], "done": ["RootLayout"] }, "screen": { "url": "shop.com/shop/shoes", "lines": ["@ My shop", "(Search)", ["@ Shoes", "@ Bags"], "# Shoes"] } }]
+  ],
+  "ending": [
+    ["Same folder, same frame", "As long as you stay inside the folder of a layout, it stays too, with everything in it.", { "line": [7, 15], "tree": { "done": ["RootLayout", "ShopLayout"] } }],
+    ["One root layout, others as you like", "Every app needs the one with html and body. Add more where some pages share a frame.", { "file": "root-layout.tsx", "line": [9, 14], "tree": { "on": ["RootLayout"] } }]
+  ]
+}

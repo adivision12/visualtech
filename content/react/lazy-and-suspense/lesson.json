@@ -1,0 +1,53 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "code": {
+      "kind": "flow",
+      "title": "Where the code is",
+      "parts": {
+        "browser": { "label": "Browser", "at": [0, 0] },
+        "server": { "label": "Server", "at": [1, 0] }
+      },
+      "links": [["browser", "server"]],
+      "start": { "browser": { "rows": [] }, "server": { "rows": ["app.jsx", "chart.jsx"] } }
+    },
+    "screen": { "kind": "screen", "title": "The page", "beside": true }
+  },
+  "ideas": [
+    "lazy makes a component whose code is loaded when it is first needed.",
+    "Until the code is there, the nearest Suspense above shows its fallback.",
+    "Everything outside of this Suspense stays on the page and keeps working.",
+    "The code is loaded only once. After that, the component is there at once."
+  ],
+  "uses": [
+    ["Where you see it", "Whole pages, a big editor, a map, a chart, a dialog that few people open."],
+    ["Common mistake", "Calling lazy inside a component. Then each render makes a new component, and everything typed or chosen in it is lost. Do it at the top of the file."],
+    ["Start earlier", "You can call the same import when the mouse comes near the button. Then the code is often there before the click."]
+  ],
+  "interview": [
+    ["What is code splitting?", "The code of the app is cut into several files. The browser loads the first one at the start, and the others when they are needed. So the first page is ready sooner. In React you do it with lazy and import()."],
+    ["What does Suspense do?", "It shows a fallback while something inside it is not ready. This can be the code of a lazy component, or data that is read with use. When all of it is ready, React shows the content in one go."],
+    ["What happens when the code cannot be loaded?", "The promise fails, and React throws this error where the component should be. The nearest error boundary catches it. So put one around lazy parts, with a button to try again."]
+  ],
+  "intro": [
+    ["Normally all code comes at the start", "The person waits for the chart too, and maybe never opens it. The bigger the app, the longer this takes.", { "line": [13, 28], "code": { "send": [["server", "browser", "app"], ["server", "browser", "chart"]], "state": { "browser": { "rows": ["app.jsx", "chart.jsx"] } } } }],
+    ["lazy leaves one part on the server", "You give lazy a function that loads the code. React calls it only when the component is needed.", { "line": [3, 4], "code": { "on": ["server"], "state": { "browser": { "rows": ["app.jsx"] } }, "notes": { "server": "chart can wait" } } }],
+    ["Here a timer plays the server", "In your app it is one line with import(). This demo waits 1.5 seconds, so that you can see what happens.", { "line": [3, 9], "code": { "on": ["server"] } }]
+  ],
+  "running": [
+    ["The page starts without the chart", "App does not use Chart yet. So the function in lazy has not run, and nothing was loaded.", { "line": [15, 21], "link": ["code", "screen", "app.jsx"], "code": { "on": ["browser"] }, "screen": ["# My shop", "[Show chart]"] }],
+    ["You ask for the chart", "isOpen is true now. For the first time, App returns Chart.", { "line": [21, 25], "click": "Show chart", "code": { "on": ["browser"], "notes": { "browser": "needs Chart" } } }],
+    ["React calls the loading function", "This is the moment when the browser asks for the file. Before the click, nobody needed it.", { "line": [4, 5], "print": "loading chart.jsx", "code": { "send": [["browser", "server", "chart.jsx?"]] } }],
+    ["Suspense shows Loading…", "Chart cannot render yet. So React goes up to the nearest Suspense, and shows its fallback in this place.", { "line": 22, "code": { "on": ["server"], "notes": { "server": "on its way" } }, "screen": ["# My shop", "[Hide chart]", "~ Loading…"], "ask": { "text": "The code is still on its way. What does the person see?", "options": ["an empty page", "title and Loading…", "only Loading…"], "answer": "title and Loading…" } }],
+    ["The rest of the page is not touched", "The title and the button are outside of Suspense. They stay, and the button still works.", { "line": [17, 20], "code": { "on": ["browser", "server"] } }],
+    ["The code arrives", "The promise is done. It must give back an object with the component under the name default.", { "line": [7, 8], "wait": 3300, "print": "chart.jsx is here", "code": { "send": [["server", "browser", "chart.jsx"]], "state": { "browser": { "rows": ["app.jsx", "chart.jsx"] } } } }],
+    ["The chart takes the place of Loading…", "React tries to render Chart again, and now it works. The fallback is gone.", { "line": [22, 24], "link": ["code", "screen", "Chart"], "code": { "on": ["browser"] }, "screen": ["# My shop", "[Hide chart]", "Sales: 3, 5, 9 cups"] }],
+    ["You close the chart", "It leaves the page. But look at the browser: the code is still there.", { "line": 21, "click": "Hide chart", "code": { "on": ["browser"], "notes": { "browser": "keeps the code" } }, "screen": ["# My shop", "[Show chart]"] }],
+    ["The second time, the chart is there at once", "lazy has kept the result. No request and no Loading…, and nothing new in the console.", { "line": [22, 24], "click": "Show chart", "code": { "on": ["browser"], "off": ["server"], "notes": { "server": "not asked" } }, "screen": ["# My shop", "[Hide chart]", "Sales: 3, 5, 9 cups"], "ask": { "text": "You open the chart again. What comes first?", "options": ["Loading…", "the chart"], "answer": "the chart" } }]
+  ],
+  "ending": [
+    ["Cut where people do not always go", "A page, a dialog, an editor. A small button is not worth it, because each file is one more request.", { "line": 4, "code": { "on": ["server"] } }],
+    ["You choose what waits together", "Everything in one Suspense appears at the same time. Use two of them when one part can come before the other.", { "line": [22, 24], "code": { "send": [["server", "browser", "code"]] } }]
+  ]
+}

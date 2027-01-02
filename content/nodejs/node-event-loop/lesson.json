@@ -1,0 +1,53 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "loop": {
+      "kind": "lists",
+      "lists": { "stack": "Running now", "micro": "Right after", "timers": "1 Timers", "poll": "2 Poll", "check": "3 Check" },
+      "rows": [["stack", "micro"], ["timers", "poll", "check"]]
+    }
+  },
+  "ideas": [
+    "The loop goes round in phases: first timers, then poll for files and the network, then check for setImmediate.",
+    "After every single callback, Node first empties the nextTick queue, and then the promises.",
+    "Inside a file or network callback, setImmediate always comes before setTimeout with 0.",
+    "The program ends when nothing is left to wait for."
+  ],
+  "uses": [
+    ["Where it matters", "When logs come in a strange order, or a timer fires later than you asked for."],
+    ["Common mistake", "Calling process.nextTick again and again. The loop never moves on, so files and requests starve."],
+    ["What to use", "Promises for almost everything. setImmediate when you want to let other requests go first."]
+  ],
+  "interview": [
+    ["Which one is first, setTimeout with 0 or setImmediate?", "In the main program you cannot know, because it depends on how fast the start was. Inside a file or network callback setImmediate is always first, because the check phase comes right after poll."],
+    ["What is the difference between nextTick and setImmediate?", "nextTick runs before the loop goes on, right after the code that runs now. setImmediate waits for the check phase of the loop. The names would be clearer the other way round."],
+    ["Is the event loop a thread of its own?", "No. Your JavaScript and the loop share one thread. While your function runs, the loop stands still. Slow work with files goes to helpers outside of JavaScript."]
+  ],
+  "intro": [
+    ["One thread goes round and round", "Node does not do two things at once in JavaScript. It has a loop with a fixed order.", { "loop": { "on": ["timers", "poll", "check"] } }],
+    ["Each phase has its own queue", "Timers that are over, then files and requests that are ready, then setImmediate.", { "loop": { "on": ["timers"] } }],
+    ["Two queues go in between", "nextTick and promises do not wait for a phase. They run right after the code that runs now.", { "loop": { "on": ["micro"] } }]
+  ],
+  "running": [
+    ["The program starts", "Node runs the file from top to bottom.", { "line": 1, "loop": { "stack": ["*main"], "on": ["stack"] } }],
+    ["readFile asks for a file", "The system reads it in the background. Node only keeps the callback for later.", { "line": 3, "loop": { "stack": ["*main"], "poll": ["~file"] } }],
+    ["The main program is done", "The callback has not run yet. It is not ready, and it would have to wait anyway.", { "line": 12, "print": "main ends", "loop": { "stack": ["*main"] } }],
+    ["The loop waits in the poll phase", "No timer and no setImmediate is there. So Node sleeps until the file arrives.", { "line": 3, "loop": { "stack": [], "on": ["poll"] } }],
+    ["The file is ready", "Its callback leaves the poll queue and runs.", { "line": 4, "print": "file is ready", "loop": { "poll": [], "stack": ["*file"], "on": ["poll"] } }],
+    ["setTimeout waits for the timers", "0 means as soon as possible, but only when the timers phase comes again.", { "line": 5, "loop": { "timers": ["timeout"] } }],
+    ["setImmediate waits for check", "This phase comes right after poll, where we are now.", { "line": 6, "loop": { "check": ["immediate"] } }],
+    ["The promise goes in between", "It does not belong to a phase, so its turn comes sooner.", { "line": 7, "loop": { "micro": ["promise"] } }],
+    ["nextTick is even before promises", "Node empties this queue first, although nextTick was called last.", { "line": 8, "loop": { "micro": ["nextTick", "promise"] } }],
+    ["The callback ends", "Everything above only made a plan. Now the plan begins.", { "line": 9, "print": "callback ends" }],
+    ["nextTick is first", "The callback is over, so Node looks at the queues in between.", { "line": 8, "print": "nextTick", "loop": { "stack": ["*nextTick"], "micro": ["promise"], "on": ["micro"] }, "ask": { "text": "The callback is over. What runs first?", "options": ["timeout", "promise", "nextTick"], "answer": "nextTick" } }],
+    ["Then the promise", "Both queues in between are empty now, and the loop may move on.", { "line": 7, "print": "promise", "loop": { "stack": ["*promise"], "micro": [], "on": ["micro"] } }],
+    ["After poll comes check", "The immediate callback runs before the timer, although the timer was set first.", { "line": 6, "print": "immediate", "loop": { "stack": ["*immediate"], "check": [], "on": ["check"] }, "ask": { "text": "The loop moves on from poll. Which one is next?", "options": ["timeout", "immediate"], "answer": "immediate" } }],
+    ["A new round begins with timers", "The loop is back at the start, and the timer has been ready for a while.", { "line": 5, "print": "timeout", "loop": { "stack": ["*timeout"], "timers": [], "on": ["timers"] } }],
+    ["Nothing is left", "No timer, no file, no callback. The loop stops, and the program ends.", { "loop": { "stack": [] } }]
+  ],
+  "ending": [
+    ["Timers, poll, check", "Keep this order in mind, and the output is no surprise any more.", { "loop": { "on": ["timers", "poll", "check"] } }],
+    ["nextTick and promises are faster", "They run after every callback, before the loop takes its next step.", { "loop": { "on": ["micro"] } }]
+  ]
+}

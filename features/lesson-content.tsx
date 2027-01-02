@@ -7,6 +7,8 @@ import { SortingPage } from "./sorting/sorting-page";
 import { StructurePage } from "./stack-queue/structure-page";
 import { findSystemLesson } from "./system/lessons";
 import { SystemPage } from "./system/system-page";
+import { isTour } from "./tour/lessons";
+import { TourPage } from "./tour/tour-page";
 import { isTraceLesson } from "./trace/find-lesson";
 import { TracePage } from "./trace/trace-page";
 
@@ -16,6 +18,7 @@ type LessonContentProps = { slug: string; title: string; summary: string };
 export function LessonContent({ slug, title, summary }: LessonContentProps) {
   const system = findSystemLesson(slug);
   if (system) return <SystemPage title={title} description={summary} lesson={system} />;
+  if (isTour(slug)) return <TourPage {...{ slug, title, summary }} />;
   if (isJsLesson(slug)) return <JsPage {...{ slug, title, summary }} />;
   if (isTraceLesson(slug)) return <TracePage {...{ slug, title, summary }} />;
   if (slug in sortAlgorithms) return <SortingPage slug={slug as SortSlug} {...{ title, summary }} />;

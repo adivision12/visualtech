@@ -1,0 +1,44 @@
+{
+  "files": ["page.js", "comments.jsx", "server.js"],
+  "panels": {
+    "dom": { "kind": "tree", "title": "The page (DOM)", "nodes": { "list": { "label": "#comments" } } },
+    "screen": { "kind": "screen", "title": "Browser", "beside": true, "start": ["# Comments"] }
+  },
+  "ideas": [
+    "HTML is text and code in one. So a text from a stranger can become a command.",
+    "innerHTML builds real elements from a text, and their code runs in your page.",
+    "textContent and {text} in React always show a text, and nothing in it can run.",
+    "A Content-Security-Policy is a second wall, for the day when somebody forgets the first."
+  ],
+  "uses": [
+    ["Where you see it", "Comments, user names, search words in the address, and the text of an editor. All of it can come from a stranger."],
+    ["Common mistake", "Thinking that innerHTML is safe because a <script> inside it does not run. That is true, but onerror and many others do run."],
+    ["New in browsers", "element.setHTML(text) cleans the HTML while it puts it in. Chrome and Firefox have it, and Safari does not have it yet."]
+  ],
+  "interview": [
+    ["What is XSS?", "Cross-site scripting: code of a stranger runs in your page. It can be stored, like a comment in the database, or come from the address of a link. It can read what the page can read, and send requests in the name of the person. The defence is to show such text as text."],
+    ["How does React protect you, and where does it not?", "React puts {text} into the page as text, so HTML in it does nothing. dangerouslySetInnerHTML turns this off, so you have to clean the HTML first, for example with DOMPurify. React 19 also blocks links that start with javascript:, but you should still check the addresses that people type."],
+    ["What does a Content-Security-Policy do?", "It is a header that says where scripts may come from. With script-src 'self', code inside the HTML, such as onerror or a <script> with text, does not run. Many apps give their own scripts a random nonce. It is a second wall, and no reason to skip the first."]
+  ],
+  "intro": [
+    ["Your page shows what strangers wrote", "Comments, names, messages. That is normal, and most websites work like this.", { "file": "page.js", "line": 17, "dom": { "on": ["list"] } }],
+    ["But HTML is text and code in one", "The browser makes a bold word from <b>. And some words in HTML start JavaScript.", { "dom": { "on": ["list"] } }]
+  ],
+  "running": [
+    ["The first comment is Nice cup", "innerHTML reads it as HTML. This text has no HTML in it, so all looks fine, and nobody sees the mistake.", { "line": 6, "dom": { "add": { "p1": { "in": "list", "label": "p", "has": ["Nice cup"] } }, "on": ["p1"] }, "screen": ["# Comments", "Nice cup"] }],
+    ["The next one looks strange", "A stranger wrote: <img src=x onerror=alert(1)>. In your database, this is only a text.", { "line": [18, 20], "dom": { "add": { "p2": { "in": "list", "label": "p", "has": ["?"] } }, "on": ["p2"] } }],
+    ["The comment becomes a real image", "The browser sees < and builds an element. So the comment is now a part of your page.", { "line": 6, "dom": { "set": { "p2": [] }, "add": { "img": { "in": "p2", "has": ["src: x", "onerror"] } }, "on": ["img"] }, "screen": ["# Comments", "Nice cup", "% broken image"], "ask": { "text": "innerHTML gets this comment. What does it make?", "options": ["a text to read", "a real image"], "answer": "a real image" } }],
+    ["The image fails, and its code runs", "There is no image called x. So the browser calls onerror, and the code of the stranger runs.", { "line": 6, "dom": { "bad": ["img"], "send": [["img", "p2", "alert(1)"]] }, "screen": ["# Comments", "Nice cup", "% broken image", "! alert: 1"] }],
+    ["This is XSS, cross-site scripting", "Every reader gets this comment. Its code can do all that your page can do, in the name of the reader.", { "line": [3, 8], "dom": { "bad": ["list", "p2", "img"], "notes": { "img": "runs as your page" } } }],
+    ["textContent shows the plain text", "It builds no element, so there is no onerror. People can read the comment, and nothing runs.", { "line": 13, "dom": { "remove": ["img"], "set": { "p2": ["<img src=x…>"] }, "done": ["p2"] }, "screen": ["# Comments", "Nice cup", "<img src=x onerror=alert(1)>"], "ask": { "text": "The same comment with textContent. What do you see now?", "options": ["nothing", "the plain text", "an image"], "answer": "the plain text" } }],
+    ["React does the same for you", "A value in braces always becomes a text. So most places in a React app are safe without extra work.", { "file": "comments.jsx", "line": 4, "dom": { "done": ["p1", "p2"] } }],
+    ["This long name opens the hole again", "It is innerHTML for React. The name is a warning: from here on, you have to check the HTML yourself.", { "line": 8, "dom": { "set": { "p2": [] }, "add": { "img": { "in": "p2", "has": ["src: x", "onerror"] } }, "bad": ["img"] }, "screen": ["# Comments", "Nice cup", "% broken image", "! alert: 1"] }],
+    ["If you need HTML, clean it first", "Maybe people may write bold words. DOMPurify keeps the harmless parts, and takes onerror out.", { "line": [12, 13], "dom": { "set": { "img": ["src: x"] }, "done": ["img"] }, "screen": ["# Comments", "Nice cup", "% broken image"] }],
+    ["A header builds a second wall", "Content-Security-Policy says which code may run. 'self' means: only script files from my own server.", { "file": "server.js", "line": [5, 9], "dom": { "on": ["list"] } }],
+    ["The image is there, but no alert comes", "onerror is code inside the HTML, and the header forbids that. The console says what was blocked.", { "file": "page.js", "line": 6, "dom": { "set": { "img": ["src: x", "onerror"] }, "skip": ["img"], "notes": { "img": "code is blocked" } }, "ask": { "text": "page.js still uses innerHTML, but now with this header. What happens?", "options": ["the alert comes", "no alert comes"], "answer": "no alert comes" } }]
+  ],
+  "ending": [
+    ["Text from people stays a text", "Use textContent or {text}. This is the first wall, and it is the one that counts.", { "line": [11, 15], "dom": { "remove": ["img"], "set": { "p2": ["<img src=x…>"] }, "done": ["p1", "p2"] }, "screen": ["# Comments", "Nice cup", "<img src=x onerror=alert(1)>"] }],
+    ["Keep more than one wall", "One forgotten place is enough. Then the header can stop the code, and HttpOnly hides the login cookie.", { "file": "server.js", "line": [5, 9], "dom": { "done": ["list", "p1", "p2"] } }]
+  ]
+}

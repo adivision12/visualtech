@@ -1,0 +1,45 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "customers": { "kind": "table", "title": "customers (left)", "columns": ["id", "name"], "start": [["1", "Asha"], ["2", "Ben"], ["3", "Chen"]] },
+    "orders": { "kind": "table", "title": "orders (right)", "beside": true, "columns": ["id", "customer_id", "item", "total"], "start": [["10", "1", "Lamp", "30"], ["11", "3", "Chair", "80"], ["12", "1", "Desk", "90"]] },
+    "result": { "kind": "table", "title": "Result", "columns": ["name", "item"] }
+  },
+  "ideas": [
+    "LEFT JOIN keeps every row of the left table, the one after FROM.",
+    "Without a partner, the columns of the right table are NULL.",
+    "A test on the right table belongs in ON. In WHERE, it removes the rows without a partner.",
+    "WHERE right.id IS NULL finds exactly the rows without a partner."
+  ],
+  "uses": [
+    ["Where you see it", "Lists of everything: all customers with their last order, all products with their reviews, also those that nobody has reviewed yet."],
+    ["Common mistake", "Counting with count(*). Ben has one row, so count(*) gives 1 order. count(orders.id) leaves NULL out and gives 0, which is right."],
+    ["More than one join", "If the next join uses a column of orders, make it a LEFT JOIN too. An INNER JOIN would throw Ben out again."]
+  ],
+  "interview": [
+    ["What is the difference between a condition in ON and in WHERE?", "In a LEFT JOIN, ON decides which rows are partners, and the left row stays in any case. WHERE runs after the join and removes finished rows. So a test on the right table in WHERE also removes the rows with NULL. In an INNER JOIN, both give the same answer."],
+    ["How do you find customers without any order?", "With a LEFT JOIN to orders and WHERE orders.id IS NULL. The id of a real order is never NULL, so only customers without a partner are left. NOT EXISTS with a subquery gives the same answer."],
+    ["What about RIGHT JOIN and FULL JOIN?", "RIGHT JOIN keeps every row of the right table. You can swap the tables and write LEFT JOIN, so it is rarely used. FULL JOIN keeps the rows of both sides. MySQL has no FULL JOIN."]
+  ],
+  "intro": [
+    ["We want a list of all customers", "Each one with the orders, if there are some. Ben has none, so an INNER JOIN would leave Ben out.", { "line": 1, "customers": { "rows": [["1", "Asha"], ["*2", "Ben"], ["3", "Chen"]], "on": [1] } }],
+    ["Left is the table after FROM", "All of its rows will be in the answer. orders is on the right, and only adds what it has.", { "line": [2, 3], "customers": { "rows": [["1", "Asha"], ["2", "Ben"], ["3", "Chen"]], "on": [0, 1, 2] } }]
+  ],
+  "running": [
+    ["Asha has two orders", "The orders 10 and 12 have the customer_id 1. So Asha gets two rows, as with INNER JOIN.", { "line": 3, "link": ["customers", "orders", "id 1"], "customers": { "rows": [["*1", "Asha"], ["2", "Ben"], ["3", "Chen"]], "on": [0] }, "orders": { "rows": [["10", "*1", "Lamp", "30"], ["11", "3", "Chair", "80"], ["12", "*1", "Desk", "90"]], "on": [0, 2] }, "result": { "rows": [["Asha", "Lamp"], ["Asha", "Desk"]], "on": [0, 1] } }],
+    ["Ben looks for a partner", "The database searches for the customer_id 2. There is a 1, a 3 and a 1, but no 2.", { "line": 3, "link": ["customers", "orders", "id 2 ?"], "customers": { "rows": [["1", "Asha"], ["*2", "Ben"], ["3", "Chen"]], "on": [1], "done": [0] }, "orders": { "rows": [["10", "1", "Lamp", "30"], ["11", "3", "Chair", "80"], ["12", "1", "Desk", "90"]], "off": [0, 1, 2] } }],
+    ["Ben gets a row with NULL", "The left row stays in any case. NULL stands where the item would be, and it means: no partner.", { "line": 3, "customers": { "rows": [["1", "Asha"], ["2", "Ben"], ["3", "Chen"]], "on": [1], "done": [0] }, "orders": { "off": [0, 1, 2] }, "result": { "rows": [["Asha", "Lamp"], ["Asha", "Desk"], ["Ben", "*NULL"]], "on": [2] }, "ask": { "text": "No order belongs to Ben. What does LEFT JOIN do?", "options": ["it leaves Ben out", "a row with NULL", "an error"], "answer": "a row with NULL" } }],
+    ["Chen has one order, so one row", "Every customer is in the answer at least once. This is the promise of LEFT JOIN.", { "line": [1, 4], "query": 1, "customers": { "rows": [["1", "Asha"], ["2", "Ben"], ["3", "Chen"]], "done": [0, 1, 2] }, "orders": { "rows": [["10", "1", "Lamp", "30"], ["11", "*3", "Chair", "80"], ["12", "1", "Desk", "90"]], "on": [1] }, "result": { "rows": [["Asha", "Lamp"], ["Asha", "Desk"], ["Ben", "NULL"], ["Chen", "Chair"]], "on": [3] } }],
+    ["Now we only want orders over 50", "But still every customer in the list. The first idea is WHERE. It gets these four rows from the join.", { "line": [7, 10], "customers": { "on": [0, 1, 2] }, "orders": { "rows": [["10", "1", "Lamp", "30"], ["11", "3", "Chair", "80"], ["12", "1", "Desk", "90"]] }, "result": { "columns": ["name", "item", "total"], "rows": [["Asha", "Lamp", "*30"], ["Asha", "Desk", "*90"], ["Ben", "NULL", "*NULL"], ["Chen", "Chair", "*80"]] } }],
+    ["2 rows stay, and Ben is out", "The total of Ben is NULL, and NULL > 50 is not true. So WHERE removes the row that LEFT JOIN has kept.", { "line": 10, "result": { "rows": [["Asha", "Lamp", "!30"], ["Asha", "Desk", "+90"], ["Ben", "NULL", "!NULL"], ["Chen", "Chair", "+80"]], "off": [0, 2] }, "customers": { "off": [1] }, "ask": { "text": "WHERE total > 50 tests these four rows. How many stay?", "options": ["2", "3", "4"], "answer": "2" } }],
+    ["It works like an INNER JOIN again", "WHERE has removed every customer without a partner. You get no warning. Ben is missing, and that is all.", { "line": [7, 11], "query": 2, "customers": { "off": [1], "done": [0, 2] }, "result": { "rows": [["Asha", "Desk", "90"], ["Chen", "Chair", "80"]], "done": [0, 1] } }],
+    ["Move the test into ON", "Now it is a part of the search: a partner has the same number, and a total over 50. The lamp is no partner.", { "line": [16, 17], "customers": { "on": [0, 1, 2] }, "orders": { "rows": [["10", "1", "Lamp", "!30"], ["11", "3", "Chair", "+80"], ["12", "1", "Desk", "+90"]], "off": [0] }, "result": { "rows": [] } }],
+    ["Ben is back, with NULL", "No order fits, and then the left row stays. ON chooses the partners, and WHERE chooses the finished rows.", { "line": [14, 18], "query": 3, "customers": { "done": [0, 1, 2] }, "orders": { "rows": [["10", "1", "Lamp", "30"], ["11", "3", "Chair", "80"], ["12", "1", "Desk", "90"]], "off": [0] }, "result": { "rows": [["Asha", "Desk", "90"], ["Ben", "*NULL", "*NULL"], ["Chen", "Chair", "80"]], "on": [1] }, "ask": { "text": "The same test, but in ON. What happens with Ben?", "options": ["Ben is still missing", "Ben is back"], "answer": "Ben is back" } }],
+    ["Who has no order at all?", "A real order always has an id. So orders.id IS NULL is only true for the rows without a partner.", { "line": [21, 23], "query": 4, "customers": { "on": [1], "off": [0, 2] }, "orders": { "rows": [["10", "1", "Lamp", "30"], ["11", "3", "Chair", "80"], ["12", "1", "Desk", "90"]] }, "result": { "columns": ["name"], "rows": [["Ben"]], "on": [0] } }]
+  ],
+  "ending": [
+    ["Left stays, right can be NULL", "So your program has to expect NULL in each column that comes from the right table.", { "line": [1, 4], "customers": { "done": [0, 1, 2] }, "result": { "columns": ["name", "item"], "rows": [["Asha", "Lamp"], ["Asha", "Desk"], ["Ben", "*NULL"], ["Chen", "Chair"]] } }],
+    ["A test on the right table goes into ON", "Look at each WHERE after a LEFT JOIN. If it uses a column of the right table, ask what it does with NULL.", { "line": [16, 17], "orders": { "rows": [["10", "1", "Lamp", "!30"], ["11", "3", "Chair", "+80"], ["12", "1", "Desk", "+90"]], "off": [0] }, "customers": { "done": [0, 1, 2] }, "result": { "columns": ["name", "item", "total"], "rows": [["Asha", "Desk", "90"], ["Ben", "NULL", "NULL"], ["Chen", "Chair", "80"]], "done": [0, 1, 2] } }]
+  ]
+}

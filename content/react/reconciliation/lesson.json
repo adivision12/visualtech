@@ -1,0 +1,49 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "tree": {
+      "kind": "tree",
+      "title": "Components and their state",
+      "nodes": { "App": { "has": ["turn: 0"] }, "place": { "in": "App", "label": "Player" } }
+    },
+    "screen": { "kind": "screen", "title": "Browser", "beside": true }
+  },
+  "ideas": [
+    "React compares the new result with the old one, place by place.",
+    "The same type at the same place with the same key is the same component. Its state stays.",
+    "Another type or another key means: throw the old one away with its state, and build a new one.",
+    "So you can use a key to start a component again."
+  ],
+  "uses": [
+    ["Where you see it", "A chat where you change the person, and the text you typed for the first one is still in the field."],
+    ["Common mistake", "Making a component inside another component. It is a new type in every render, so its state is lost each time."],
+    ["To keep the state", "When each player should keep the points, store them in the parent. The parent stays when the child goes away."]
+  ],
+  "interview": [
+    ["What is reconciliation?", "It is how React compares the new result of your components with the last one. The same type at the same place is updated. Another type is removed and built again, with everything inside it. So React finds the few changes that the page needs."],
+    ["When does a component lose its state?", "When it goes away from its place, when another type comes to this place, or when its key changes. New props alone do not reset the state."],
+    ["How do you reset the state of a component?", "Give it a key that changes when it should start again, such as the id of the person. React then sees another component, removes the old one and builds a new one with fresh state."]
+  ],
+  "intro": [
+    ["Points belong to a place", "React keeps the state of a component for its place in the tree. It does not know whose points they are.", { "line": [21, 22], "tree": { "on": ["place"] } }],
+    ["Four elements, one place", "Each click on Next puts the next one of these at the same place. What happens to the points?", { "line": [3, 8], "tree": { "on": ["App"] } }]
+  ],
+  "running": [
+    ["Asha starts with 0", "There was no Player before, so React makes new state for it.", { "line": [22, 23], "print": "Asha 0", "tree": { "on": ["place"], "done": ["App"], "set": { "place": ["name: Asha", "points: 0"] } }, "screen": ["[Asha: 0]", "[Next]"] }],
+    ["A click gives Asha a point", "The button adds 1 to the points of this Player.", { "line": 24, "click": "Asha: 0", "print": "Asha 1", "tree": { "on": ["place"], "set": { "place": ["name: Asha", "points: 1"] } }, "screen": ["[Asha: 1]", "[Next]"] }],
+    ["Asha has 2 points", "React keeps this number as long as this Player stays at its place.", { "line": 24, "click": "Asha: 1", "print": "Asha 2", "tree": { "on": ["place"], "set": { "place": ["name: Asha", "points: 2"] } }, "screen": ["[Asha: 2]", "[Next]"] }],
+    ["Ben is next", "React compares the two elements. Before: a Player without a key. Now: a Player without a key.", { "line": [4, 5], "click": "Next", "tree": { "on": ["App"], "set": { "App": ["turn: 1"] }, "notes": { "place": "the same type" } } }],
+    ["Ben gets the 2 points of Asha", "Same type, same place: for React it is still the same Player, with another name. So the state stays.", { "line": [22, 23], "print": "Ben 2", "tree": { "bad": ["place"], "set": { "place": ["name: Ben", "points: 2"] }, "notes": { "place": "state is kept" } }, "screen": ["[Ben: 2]", "[Next]"], "ask": { "text": "Ben has not played yet. How many points are there at the start?", "options": ["0 points", "2 points"], "answer": "2 points" } }],
+    ["Another key: the old points are gone", "Cara is a Player too, but key=\"cara\" says: this is not the one from before. React removes the old Player.", { "line": [5, 6], "click": "Next", "tree": { "on": ["App"], "set": { "App": ["turn: 2"] }, "remove": ["place"] }, "ask": { "text": "Cara is a Player with a key. What happens to the 2 points?", "options": ["Cara gets them", "they are gone"], "answer": "they are gone" } }],
+    ["Cara gets a new Player", "React builds it new, and a new Player begins with the 0 from useState(0).", { "line": [22, 23], "print": "Cara 0", "tree": { "add": { "place": { "in": "App", "label": "Player", "tag": "key: cara", "has": ["name: Cara", "points: 0"] } }, "done": ["place"], "notes": { "place": "new state" } }, "screen": ["[Cara: 0]", "[Next]"] }],
+    ["Cara gets a point", "The new Player works like the old one, with its own number.", { "line": 24, "click": "Cara: 0", "print": "Cara 1", "tree": { "on": ["place"], "set": { "place": ["name: Cara", "points: 1"] } }, "screen": ["[Cara: 1]", "[Next]"] }],
+    ["Pause is another type", "A p cannot be the same thing as a Player. So React removes the Player, and its state goes too.", { "line": [6, 7], "click": "Next", "tree": { "on": ["App"], "set": { "App": ["turn: 3"] }, "remove": ["place"] } }],
+    ["A p is at this place now", "Nothing of the Player is used again, not even its button on the page.", { "line": 7, "tree": { "add": { "place": { "in": "App", "label": "p" } }, "done": ["place"] }, "screen": ["Pause", "[Next]"] }],
+    ["Asha is back, with 0 points", "Before there was a p, now there is a Player. Another type again, so again new state.", { "line": [4, 7], "click": "Next", "print": "Asha 0", "tree": { "remove": ["place"], "add": { "place": { "in": "App", "label": "Player", "has": ["name: Asha", "points: 0"] } }, "set": { "App": ["turn: 0"] }, "on": ["place"], "notes": { "place": "new state" } }, "screen": ["[Asha: 0]", "[Next]"], "ask": { "text": "After the pause, Asha plays again. How many points are there?", "options": ["0 points", "1 point", "2 points"], "answer": "0 points" } }]
+  ],
+  "ending": [
+    ["Keep it or throw it away", "Same type, same place, same key: the state stays. If one of them is different, it starts again.", { "line": 15, "tree": { "on": ["place"] } }],
+    ["A key for every player", "With a key on each line, Ben would have started with 0. This is how you repair the mistake with Ben.", { "line": [4, 6], "tree": { "done": ["place"] } }]
+  ]
+}

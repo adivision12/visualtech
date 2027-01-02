@@ -1,0 +1,54 @@
+{
+  "files": ["main.js", "pets.js", "ask.js"],
+  "run": "node",
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "browser": { "label": "Browser", "at": [0, 0] },
+        "api": { "label": "Pets API", "at": [1, 0] }
+      },
+      "links": [["browser", "api"]]
+    },
+    "pets": { "kind": "table", "title": "The list on the server", "columns": ["id", "name"], "start": [["1", "Milo"]] }
+  },
+  "ideas": [
+    "The address names a thing, such as /pets or /pets/1. It has no verb in it.",
+    "The method says what to do: GET reads, POST adds, PATCH changes, DELETE removes.",
+    "The status says how it went: 200 here it is, 201 created, 204 done with no body, 404 not there.",
+    "The server chooses the id, and the id never changes."
+  ],
+  "uses": [
+    ["Where you see it", "Behind most web pages and phone apps, and in the public APIs of many services."],
+    ["Common mistake", "Sending 200 with an error text inside. The program on the other side then thinks that all went well."],
+    ["PUT or PATCH", "PUT sends the whole thing and replaces the old one. PATCH sends only what changes."]
+  ],
+  "interview": [
+    ["What is a REST API, in simple words?", "An API where each address stands for a thing, and the HTTP method says what to do with it. The answer has a status and mostly JSON. Each request has all that the server needs, so it does not depend on the one before."],
+    ["Which methods are idempotent, and why does it matter?", "GET, PUT and DELETE. Sent twice, they leave the server in the same state as sent once. POST is different: two of them make two things. So after a lost answer, a program can repeat a PUT, but not a POST."],
+    ["When do you send 200, 201 and 204?", "200 when the answer has data in it. 201 when the request created something, often with the new thing in the body. 204 when it worked and there is nothing to send, for example after a DELETE."]
+  ],
+  "intro": [
+    ["An API is a server for programs", "A web page or a phone app cannot call your functions. It sends a request, and gets data back.", { "web": { "send": [["browser", "api", "request"], ["api", "browser", "data"]] } }],
+    ["The address names a thing", "/pets is the whole list, and /pets/1 is one pet. There is no verb in it, such as /deletePet.", { "line": 7, "web": { "on": ["api"], "notes": { "api": "/pets" } }, "pets": { "on": [0] } }],
+    ["The method says what to do with it", "GET reads, POST adds, PATCH changes, DELETE removes. So two addresses are enough for all of it.", { "file": "pets.js", "line": [7, 30], "web": { "on": ["api"] } }]
+  ],
+  "running": [
+    ["The browser wants the list", "GET only asks and changes nothing. So it is no problem to send it again and again.", { "file": "main.js", "line": 10, "web": { "send": [["browser", "api", "GET /pets"]] } }],
+    ["200 means: here it is", "The list travels as JSON, a text that programs in every language can read.", { "file": "pets.js", "line": 7, "print": "200 [{\"id\":1,\"name\":\"Milo\"}]", "web": { "send": [["api", "browser", "200"]] }, "pets": { "on": [0] } }],
+    ["POST goes to the same address", "Only the method is different. The new pet is in the body of the request.", { "file": "main.js", "line": 11, "web": { "send": [["browser", "api", "POST /pets"]] } }],
+    ["The server chooses the id", "If browsers did it, two of them could take the same number. So they send only the name.", { "file": "pets.js", "line": [10, 11], "web": { "on": ["api"] }, "pets": { "rows": [["1", "Milo"], ["*2", "Rx"]], "on": [1] } }],
+    ["201 means: something new is there", "The new pet comes back in the answer. That is how the browser learns its id.", { "line": 12, "print": "201 {\"id\":2,\"name\":\"Rx\"}", "web": { "send": [["api", "browser", "201"]] }, "pets": { "rows": [["1", "Milo"], ["2", "Rx"]], "done": [1] }, "ask": { "text": "The pet is saved. Which status says this best?", "options": ["200", "201", "204"], "answer": "201" } }],
+    ["Rx was a typing mistake", "PATCH changes a part of something that is there already. The 2 in the address says which pet.", { "file": "main.js", "line": 12, "web": { "send": [["browser", "api", "PATCH /pets/2"]] }, "pets": { "on": [1] } }],
+    ["One function finds the pet for all", "The three routes below need it. So a middleware looks it up once and puts it on req.", { "file": "pets.js", "line": [15, 20], "web": { "on": ["api"], "notes": { "api": "req.pet = Rx" } }, "pets": { "on": [1] } }],
+    ["Only the name changes", "The id stays for ever, because links and other lists point to it.", { "line": [23, 26], "print": "200 {\"id\":2,\"name\":\"Rex\"}", "web": { "send": [["api", "browser", "200"]] }, "pets": { "rows": [["1", "Milo"], ["2", "*Rex"]], "done": [1] } }],
+    ["Milo has found a home", "So Milo leaves our list. DELETE needs no body, because the method and the address say it all.", { "file": "main.js", "line": 13, "web": { "send": [["browser", "api", "DELETE /pets/1"]] }, "pets": { "rows": [["1", "Milo"], ["2", "Rex"]], "on": [0] } }],
+    ["204 means: done, and that is all", "Milo is gone, so the server sends only a status. An answer with 204 never has a body.", { "file": "pets.js", "line": [27, 30], "print": "204", "web": { "send": [["api", "browser", "204"]] }, "pets": { "rows": [["2", "Rex"]] }, "ask": { "text": "Milo is deleted. What does this server send back?", "options": ["only a status", "the deleted pet"], "answer": "only a status" } }],
+    ["404 means: there is no such thing", "The address is fine, but find gives back undefined. So the middleware answers, and no route runs.", { "line": [16, 19], "print": "404 {\"error\":\"No such pet\"}", "web": { "send": [["browser", "api", "GET /pets/1"], ["api", "browser", "404", "bad"]] }, "ask": { "text": "We ask for /pets/1 once more. What is the status?", "options": ["200", "204", "404"], "answer": "404" } }]
+  ],
+  "ending": [
+    ["Two addresses, five jobs", "/pets reads and adds. /pets/1 reads, changes and removes. Whoever knows one REST API can guess the next one.", { "line": [7, 30], "web": { "on": ["api"] }, "pets": { "on": [0] } }],
+    ["The first digit tells most of it", "2xx worked, 4xx is a mistake in the request, 5xx is a mistake on the server. Programs look at this first.", { "web": { "send": [["api", "browser", "status"]] } }],
+    ["This list lives only in memory", "After a restart, Rex is gone and Milo is back. A real API keeps its data in a database.", { "line": 3, "web": { "on": ["api"] }, "pets": { "rows": [["1", "Milo"]] } }]
+  ]
+}

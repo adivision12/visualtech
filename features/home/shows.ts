@@ -10,6 +10,9 @@ import type { Scene } from "../stage/scene.ts";
 import { displayHeights } from "../system/layout.ts";
 import { findSystemLesson } from "../system/lessons.ts";
 import { createSystemStory, type SystemLesson, type SystemStep } from "../system/system.ts";
+import { loadTour } from "../tour/lessons.ts";
+import type { PanelConfig } from "../tour/panels.ts";
+import type { TourStep } from "../tour/tour.ts";
 import { findTraceLesson } from "../trace/find-lesson.ts";
 import { exampleOf, trace } from "../trace/lesson.ts";
 import { toScenes as toTraceScenes } from "../trace/scenes.ts";
@@ -19,6 +22,7 @@ export type Show = { slug: string; name: string; says: string[] } & (
   | { kind: "stage"; scenes: Scene[] }
   | { kind: "system"; lesson: Pick<SystemLesson, "parts" | "links" | "ring">; displays: Record<string, number>; steps: SystemStep[] }
   | { kind: "js"; steps: JsStep[] }
+  | { kind: "tour"; panels: Record<string, PanelConfig>; steps: TourStep[] }
 );
 
 const reasons = (steps: { reason: string }[]) => steps.map(({ reason }) => reason);
@@ -46,6 +50,34 @@ const makers: Record<string, () => Show> = {
   "message-queue": () => systemShow("message-queue", "Message queue"),
 };
 
+// The names on the buttons. They have to be short, because three stand beside each other on a phone.
+const tourNames: Record<string, string> = {
+  "use-state": "React state",
+  "lists-and-keys": "Keys",
+  "react-memo": "memo",
+  "file-routing": "Routing",
+  "server-components": "On the server",
+  "streaming-pages": "Streaming",
+  "node-event-loop": "Event loop",
+  "first-server": "A server",
+  streams: "Streams",
+  narrowing: "Narrowing",
+  generics: "Generics",
+  "union-types": "Unions",
+  "inner-join": "Join",
+  "group-by": "Group by",
+  "window-functions": "Windows",
+  "from-html-to-pixels": "Pixels",
+  cors: "CORS",
+  "browser-cache": "Cache",
+};
+
+function tourShow(slug: string): Show {
+  const { panels, story } = loadTour(slug);
+  const shown = story.steps.slice(story.chapters[1].start);
+  return { slug, name: tourNames[slug], kind: "tour", panels, steps: shown, says: reasons(shown) };
+}
+
 function jsShow(slug: string, name: string): Show {
   const { steps, chapters } = loadJsLesson(slug).story;
   const shown = steps.slice(chapters[1].start);
@@ -62,10 +94,16 @@ function systemShow(slug: string, name: string): Show {
 }
 
 // Server only. The browser gets finished steps, not the algorithms.
-export const createShows = (slugs: string[]) => slugs.map((slug) => makers[slug]());
+export const createShows = (slugs: string[]) => slugs.map((slug) => (slug in makers ? makers[slug]() : tourShow(slug)));
 
 export const showsOf: Record<string, string[]> = {
   dsa: ["bubble-sort", "binary-search", "valid-parentheses"],
   javascript: ["event-loop", "closures", "values-and-references"],
+  react: ["use-state", "lists-and-keys", "react-memo"],
+  nextjs: ["file-routing", "server-components", "streaming-pages"],
+  nodejs: ["node-event-loop", "first-server", "streams"],
+  typescript: ["narrowing", "union-types", "generics"],
+  browser: ["from-html-to-pixels", "cors", "browser-cache"],
+  sql: ["inner-join", "group-by", "window-functions"],
   "system-design": ["load-balancer", "caching", "message-queue"],
 };

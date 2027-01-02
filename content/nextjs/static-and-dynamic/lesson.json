@@ -1,0 +1,47 @@
+{
+  "files": ["static.tsx", "dynamic.tsx"],
+  "panels": {
+    "pages": { "kind": "lists", "title": "When is each page made?", "lists": { "build": "Once, at build", "visit": "At each visit" }, "rows": [["build", "visit"]],
+      "start": { "build": ["/|○ /", "/news|○ /news", "/search|○ /search", "/help|○ /help"] } },
+    "screen": { "kind": "screen", "url": "shop.com", "beside": true }
+  },
+  "ideas": [
+    "Next.js makes a page during the build when it can. This is a static page, and everybody gets the same HTML.",
+    "cookies(), headers(), searchParams and connection() need a visitor. One of them makes the page dynamic.",
+    "It does not matter where the call is. A component deep inside or the layout is enough.",
+    "next build prints a sign for each page: ○ is static, ƒ is dynamic, ◐ is both."
+  ],
+  "uses": [
+    ["Where you see it", "A help page is static. A page that says hello to you, or that shows your cart, is dynamic."],
+    ["Common mistake", "Reading a cookie in the layout of the whole app, for one name in the menu. Every page becomes dynamic."],
+    ["A page with [id]", "params alone do not need a visitor. List the ids in generateStaticParams, and these pages are made at build."]
+  ],
+  "interview": [
+    ["What makes a page dynamic in Next.js?", "Something that is only known when a request comes: cookies(), headers(), searchParams or connection(). Fetching with cache: \"no-store\" does it too. Without any of these, the page is made once, during the build."],
+    ["How do you find out if a page is static?", "I run next build and look at the signs beside the addresses. A circle is static, ƒ is dynamic, and a half circle is a static page with dynamic parts. In next dev I cannot see it, because there every page is made at each visit."],
+    ["What does cacheComponents change?", "The border is no longer around the whole page, but around a component. The part that reads the cookie goes into Suspense and is made at each visit. Everything around it is still made at build."]
+  ],
+  "intro": [
+    ["Many pages can be made in advance", "next build calls your page once and stores the HTML. Everybody gets the same one. This is a static page.", { "file": "static.tsx", "line": [2, 11], "pages": { "on": ["build"] } }],
+    ["Some pages need to know the visitor", "What is your name? What is in your cart? Nobody knows this during the build. Such a page is dynamic.", { "pages": { "on": ["visit"] } }]
+  ],
+  "running": [
+    ["next build calls HomePage", "It runs once, and the time is 08:04:18. Nobody has opened the page yet.", { "line": 3, "pages": { "build": ["*/|○ /", "/news|○ /news", "/search|○ /search", "/help|○ /help"], "on": ["build"] } }],
+    ["The circle says: this page is static", "next build prints a sign for each page. ○ means: the HTML is ready, before anybody has asked for it.", { "line": [5, 10], "print": "○ (Static)", "pages": { "build": ["+/|○ /", "/news|○ /news", "/search|○ /search", "/help|○ /help"] } }],
+    ["An hour later, it is still 08:04:18", "HomePage does not run for you. The server sends the HTML that was stored during the build.", { "line": 8, "link": ["pages", "screen", "stored HTML"], "screen": ["# Hello", "Made at 08:04:18"], "ask": { "text": "You open the page an hour later. Which time does it show?", "options": ["still 08:04:18", "the time of your visit"], "answer": "still 08:04:18" } }],
+    ["Now the page says hello to you", "A cookie is a small text that the browser sends with each request. Here, it holds the name.", { "file": "dynamic.tsx", "line": [5, 6], "pages": { "build": ["*/|○ /", "/news|○ /news", "/search|○ /search", "/help|○ /help"] } }],
+    ["It has to be made at each visit", "During the build there is no visitor, and so no cookie. Next.js stops at this line and leaves the page for later.", { "line": 5, "pages": { "build": ["/news|○ /news", "/search|○ /search", "/help|○ /help"], "visit": ["*/|ƒ /"], "on": ["visit"] }, "ask": { "text": "The page needs a cookie now. When can Next.js make it?", "options": ["at build", "at each visit"], "answer": "at each visit" } }],
+    ["The sign is ƒ now", "It stands for a function. It runs on the server each time somebody opens the page.", { "line": 4, "print": "ƒ (Dynamic)", "pages": { "visit": ["*/|ƒ /"] } }],
+    ["Asha opens the page", "HomePage runs for this one visit. It has the cookie, and it has the time of right now.", { "line": [5, 7], "link": ["pages", "screen", "new HTML"], "screen": ["# Hello Asha", "Made at 09:10:02"], "pages": { "visit": ["*/|ƒ /"] } }],
+    ["Ben comes one second later", "The function runs again. This is right for a name, but each visitor waits for it, and the server works each time.", { "line": [5, 7], "link": ["pages", "screen", "new HTML"], "screen": ["# Hello Ben", "Made at 09:10:03"], "pages": { "visit": ["*/|ƒ /"] } }],
+    ["The words after ? are not known either", "/search reads its searchParams, for example ?q=tea. They are only there when somebody searches.", { "screen": { "url": "shop.com/search?q=tea", "lines": ["# Results for tea"] }, "pages": { "build": ["/news|○ /news", "/help|○ /help"], "visit": ["/|ƒ /", "*/search|ƒ /search"], "on": ["visit"] } }],
+    ["connection() says: wait for a visitor", "/news shows what is new right now. It needs no cookie, so it calls connection() to be made late. headers() has the same effect.", { "screen": { "url": "shop.com/news", "lines": ["# News", "Made at 09:12:40"] }, "pages": { "build": ["/help|○ /help"], "visit": ["/|ƒ /", "/search|ƒ /search", "*/news|ƒ /news"], "on": ["visit"] } }],
+    ["A cookie in the layout moves all pages", "The layout is a part of each page below it. So /help is dynamic now, and nobody has changed /help.", { "line": 5, "screen": { "url": "shop.com/help", "lines": ["# Help", "Made at 09:15:11"] }, "pages": { "build": [], "visit": ["/|ƒ /", "/search|ƒ /search", "/news|ƒ /news", "!/help|ƒ /help"], "on": ["visit"] }, "ask": { "text": "We read a cookie in the layout of the app. What about /help?", "options": ["it stays static", "it is dynamic too"], "answer": "it is dynamic too" } }],
+    ["Read the cookie only where you need it", "We take it out of the layout again. /help is made once and is fast for everybody.", { "screen": { "url": "shop.com/help", "lines": ["# Help", "Made at 09:20:30"] }, "pages": { "build": ["+/help|○ /help"], "visit": ["/|ƒ /", "/search|ƒ /search", "/news|ƒ /news"], "on": ["build"] } }],
+    ["next dev does not show this", "While you develop, every page is made at each visit, also the static ones. Use next build and next start to check.", { "file": "static.tsx", "line": 3, "screen": { "url": "localhost:3000/help", "lines": ["# Help", "! Made at 09:21:07"] } }]
+  ],
+  "ending": [
+    ["cacheComponents cuts a page in pieces", "With this setting, only the piece with the cookie waits for the visitor. Put it into Suspense, or the build fails.", { "file": "dynamic.tsx", "line": 5, "print": "◐ (Partial Prerender)", "screen": { "url": "shop.com", "lines": ["# Hello Asha"] }, "pages": { "build": ["*/|◐ /", "/help|○ /help"], "visit": ["*hello|Hello Asha", "/search|ƒ /search", "/news|ƒ /news"], "on": ["build", "visit"] } }],
+    ["Look at the signs after each change", "Does the page need something from the visitor? Then ƒ is right. If not, find the call that made it dynamic.", { "line": 5, "pages": { "on": ["build"] } }]
+  ]
+}

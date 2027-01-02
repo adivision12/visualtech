@@ -1,0 +1,52 @@
+{
+  "files": ["server.js"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "page": { "label": "Browser", "at": [0, 0] },
+        "cache": { "label": "Its cache", "at": [1, 0] },
+        "server": { "label": "Server", "at": [2, 0] }
+      },
+      "links": [["page", "cache"], ["cache", "server"]]
+    },
+    "rules": { "kind": "table", "title": "The rules, and the next visit", "columns": ["Cache-Control", "next visit"] }
+  },
+  "ideas": [
+    "The header Cache-Control tells the browser how long it may use an answer again.",
+    "max-age: no request for so many seconds. After that the browser asks if its copy is still right.",
+    "304 means: your copy is still right. It has no body, so it is small and fast.",
+    "no-cache keeps the file but asks each time. no-store keeps nothing."
+  ],
+  "uses": [
+    ["Where you see it", "Build tools such as Vite and Next.js put a hash into file names, so that these files can stay in the cache for a year."],
+    ["Common mistake", "A long max-age on index.html. People then see the old page, and you cannot reach their cache to change it."],
+    ["Look at it yourself", "Open the network panel. It says memory cache, disk cache or 304. With Disable cache switched on, you see none of them."]
+  ],
+  "interview": [
+    ["What is the difference between no-cache and no-store?", "With no-cache the browser keeps the answer, but it has to ask the server before each use. With no-store it keeps nothing, so it loads everything again. Use no-store for private data."],
+    ["How does an ETag work?", "It is a short name for the content, often a hash. When the copy is old, the browser sends it in If-None-Match. If the content is the same, the server answers 304 without a body. If not, it sends 200 and the new content."],
+    ["How do you cache files for a year and still change them?", "Put a hash of the content into the file name. New content gives a new name, so the browser has to load it. The HTML has the names in it, so the HTML itself gets no-cache."]
+  ],
+  "intro": [
+    ["The fastest request is not sent at all", "The browser keeps files on your disk. An old copy is there at once, without any network.", { "web": { "on": ["cache"] } }],
+    ["But how long is a copy still right?", "Only the server can know this. So it sends a rule with each file. This server has four files with four rules.", { "line": [6, 11], "web": { "on": ["server"] } }]
+  ],
+  "running": [
+    ["First visit: the cache is empty", "The page needs logo.png. There is no copy, so the browser has to ask the server.", { "line": 13, "web": { "send": [["page", "cache", "logo.png?"], ["cache", "server", "GET /logo.png"]] } }],
+    ["The logo comes with a rule", "max-age=60 says: for 60 seconds, use it without asking me. So the browser keeps a copy.", { "line": 7, "web": { "send": [["server", "cache", "200, logo.png"], ["cache", "page", "logo.png"]], "state": { "cache": { "rows": ["logo"] } } }, "rules": { "rows": [["max-age=60", "?"]], "on": [0] } }],
+    ["The next page asks nobody", "Nothing goes to the server. The copy is 10 seconds old, and that is less than 60.", { "line": 7, "web": { "send": [["page", "cache", "logo.png?"], ["cache", "page", "logo.png"]], "off": ["server"] }, "rules": { "rows": [["max-age=60", "+no request"]], "on": [0] }, "ask": { "text": "10 seconds later, the next page needs the same logo. What goes to the server?", "options": ["nothing", "the same request", "a short question"], "answer": "nothing" } }],
+    ["After 60 seconds the copy is old", "Old does not mean wrong. The browser keeps the copy, but it may not use it without asking.", { "line": 7, "web": { "state": { "cache": { "rows": [{ "old": "logo" }] } }, "on": ["cache"] }, "rules": { "on": [0] } }],
+    ["The browser asks with the ETag", "The ETag is a short name for the content. The browser got it with the logo, and sends it back now.", { "line": [21, 22], "web": { "send": [["page", "cache", "logo.png?"], ["cache", "server", "still a1b2?"]] }, "rules": { "on": [0] } }],
+    ["304: a short yes, and no file", "The logo has the same ETag. So the server sends only headers, and the copy is good for 60 more seconds.", { "line": [22, 24], "web": { "send": [["server", "cache", "304"], ["cache", "page", "logo.png"]], "state": { "cache": { "rows": ["logo"] } } }, "ask": { "text": "The logo has not changed. What does the server send?", "options": ["the logo once more", "only a short yes"], "answer": "only a short yes" } }],
+    ["Yes, no-cache keeps a copy", "The name is not a good one. It means: keep it, but ask me before each use. So you never see an old page.", { "line": 8, "web": { "send": [["page", "cache", "index.html?"], ["cache", "server", "still c3d4?"], ["server", "cache", "304"], ["cache", "page", "index.html"]], "state": { "cache": { "rows": ["logo", "html"] } } }, "rules": { "rows": [["max-age=60", "+no request"], ["no-cache", "304, no file"]], "on": [1] }, "ask": { "text": "index.html has the rule no-cache. Does the browser keep a copy?", "options": ["yes", "no"], "answer": "yes" } }],
+    ["Now somebody changes index.html", "The server makes a new ETag from the new content. The two are not the same, so it sends 200 and the new file.", { "line": [22, 25], "web": { "send": [["cache", "server", "still c3d4?"], ["server", "cache", "200, new html"]], "state": { "cache": { "rows": ["logo", "html new"] } } }, "rules": { "on": [1] } }],
+    ["no-store: nothing stays here", "Your account is private, and other people may use this computer. So it comes from the server each time.", { "line": 9, "web": { "send": [["cache", "server", "GET /account"], ["server", "cache", "200"], ["cache", "page", "account"]] }, "rules": { "rows": [["max-age=60", "+no request"], ["no-cache", "304, no file"], ["no-store", "200, all of it"]], "on": [2] } }],
+    ["app.3f9a.js is good for a year", "3f9a comes from the content of the file. immutable says: this file never changes, so do not ask.", { "line": 10, "web": { "send": [["page", "cache", "app.3f9a.js?"], ["cache", "page", "app.3f9a.js"]], "state": { "cache": { "rows": ["logo", "html new", "app.3f9a"] } }, "off": ["server"] }, "rules": { "rows": [["max-age=60", "+no request"], ["no-cache", "304, no file"], ["no-store", "200, all of it"], ["immutable", "+no request"]], "on": [3] } }],
+    ["New code has a new name", "The build makes app.77c2.js and writes this name into index.html. The cache does not know it, so it is loaded.", { "line": [8, 10], "web": { "send": [["cache", "server", "app.77c2.js"], ["server", "cache", "200"]], "state": { "cache": { "rows": ["logo", "html new", "app.77c2"] } } }, "rules": { "on": [1, 3] }, "ask": { "text": "You change the code today. How does it reach people who have a copy for a year?", "options": ["by a new name", "after one year", "with an ETag"], "answer": "by a new name" } }]
+  ],
+  "ending": [
+    ["Two kinds of files, two rules", "A name with a hash: one year and immutable. A name that stays, such as index.html: no-cache.", { "line": [8, 10], "rules": { "on": [1, 3] } }],
+    ["One question, three answers", "May I use my copy? Yes, for some time. Yes, but ask first. No, do not even keep it.", { "line": [7, 9], "rules": { "on": [0, 1, 2] }, "web": { "on": ["cache"] } }]
+  ]
+}

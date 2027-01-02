@@ -1,0 +1,44 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "can": { "kind": "table", "title": "What can you call on id?", "columns": ["method", "string", "number", "id"], "start": [["trim", "✓", "✗", ""], ["toFixed", "✗", "✓", ""], ["toString", "✓", "✓", ""]] },
+    "words": { "kind": "lists", "lists": { "allowed": "Allowed", "given": "You give" }, "rows": [["allowed", "given"]], "start": { "allowed": ["string", "number"] }, "beside": true }
+  },
+  "ideas": [
+    "The sign | means “or”. string | number takes a text or a number.",
+    "With a value of several types, you can only do what all of these types can do.",
+    "An exact text can be a type too. “small” | “medium” is a list of allowed words.",
+    "With such a list, typing mistakes are errors, and your editor suggests the right words."
+  ],
+  "uses": [
+    ["Where you see it", "An id that is a number or a text, the size of a button, the role of a user, the state of an order."],
+    ["Common mistake", "Using string for something with four possible values. Then every typing mistake is a valid value."],
+    ["Lists with two types", "(string | number)[] is one list with both inside. string[] | number[] is a list of texts or a list of numbers, never mixed."]
+  ],
+  "interview": [
+    ["What is a union type?", "A type made of several others with |. The value has one of them, but TypeScript does not know which one. So it only allows what works for every member."],
+    ["How do you use a method that only one member has?", "Check first, for example with typeof id === \"string\". Inside this if, TypeScript knows the type, and the methods of a string are allowed. This is called narrowing."],
+    ["Why use a union of texts and not an enum?", "A union of texts is only a type, so nothing is left of it in the running program. The values are normal strings, and you can write them directly. An enum creates a real object, and Node cannot run it by only removing types."]
+  ],
+  "intro": [
+    ["An id is a text or a number", "The sign | means “or”. So one parameter takes two kinds of values.", { "file": "main.ts", "line": 1, "hover": { "id": "string | number" }, "words": { "allowed": ["*string", "*number"] } }],
+    ["What is possible with such an id?", "The table shows three methods. Some belong to texts, some to numbers, and one belongs to both.", { "line": [1, 3], "can": { "on": [0, 1, 2] } }]
+  ],
+  "running": [
+    ["A number goes in", "number is one of the two types, so this call is fine.", { "line": 5, "print": "No. 7", "words": { "given": ["+a|7"] } }],
+    ["A text goes in too", "The same function now works with “A7”. This is what the union is good for.", { "line": 6, "print": "No. A7", "words": { "given": ["a|7", "+b|\"A7\""] } }],
+    ["A third type stays outside", "true is not a string and not a number. The union is open for two types, and for nothing else.", { "file": "wrong.ts", "line": 5, "error": "Argument of type 'boolean' is not assignable to parameter of type 'string | number'.", "words": { "given": ["!c|true"] } }],
+    ["You cannot call trim", "id may be the number 7, and a number has no trim. Then the program would stop, so TypeScript says no.", { "line": 2, "error": "Property 'trim' does not exist on type 'string | number'.", "can": { "rows": [["trim", "✓", "!✗", "!✗"], ["toFixed", "✗", "✓", ""], ["toString", "✓", "✓", ""]], "on": [0] }, "words": { "given": [] }, "ask": { "text": "Texts have trim, numbers do not. Can show call id.trim()?", "options": ["yes, for texts", "no, id may be 7"], "answer": "no, id may be 7" } }],
+    ["toFixed is not possible either", "This time the string is the problem. One type that cannot do it is enough.", { "line": 1, "can": { "rows": [["trim", "✓", "!✗", "!✗"], ["toFixed", "!✗", "✓", "!✗"], ["toString", "✓", "✓", ""]], "on": [1] } }],
+    ["Both can do toString", "Every type in the union has this method. So it works, no matter which one comes.", { "file": "main.ts", "line": 2, "can": { "rows": [["trim", "✓", "!✗", "!✗"], ["toFixed", "!✗", "✓", "!✗"], ["toString", "+✓", "+✓", "+✓"]], "on": [2] } }],
+    ["A union of exact words", "“small” can be a type, and only this one text fits. Three of them make a list of allowed words.", { "line": 8, "hover": { "Size": "\"small\" | \"medium\" | \"large\"" }, "words": { "allowed": ["*small", "*medium", "*large"] } }],
+    ["“medium” is on the list", "prices has an entry for each of the three words. So prices[size] always finds a number.", { "line": [12, 16], "hover": { "priceOf": "(size: Size) => number" }, "print": "4", "words": { "allowed": ["small", "+medium", "large"], "given": ["+m|medium"] } }],
+    ["“big” is not", "It is a text, but not one of the three. With size: string, this call would go through.", { "file": "wrong.ts", "line": 14, "error": "Argument of type '\"big\"' is not assignable to parameter of type 'Size'.", "words": { "allowed": ["small", "medium", "large"], "given": ["!x|big"] } }],
+    ["A typing mistake is an error too", "size can never be “lagre”, so this if would never be true. TypeScript finds such a line for you.", { "line": 10, "error": "This comparison appears to be unintentional because the types 'Size' and '\"lagre\"' have no overlap.", "words": { "given": ["!y|lagre"] }, "ask": { "text": "Line 10 compares size with “lagre”. What happens?", "options": ["it is always false", "TypeScript: error"], "answer": "TypeScript: error" } }]
+  ],
+  "ending": [
+    ["More can go in, less can be done", "Each type you add with | allows more values. But fewer methods are left that all of them have.", { "file": "main.ts", "line": [1, 3], "can": { "on": [0, 1, 2] }, "words": { "allowed": ["string", "number"], "given": [] } }],
+    ["Write a list of words, not string", "For sizes, roles and states you know all the values. Name them, and every wrong word is found.", { "line": [8, 14], "words": { "allowed": ["+small", "+medium", "+large"] } }]
+  ]
+}

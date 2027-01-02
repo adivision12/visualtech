@@ -1,0 +1,43 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "call": { "kind": "lists", "lists": { "gives": "The call gives", "takes": "It takes", "back": "Comes back" }, "rows": [["gives", "takes"], ["back"]] }
+  },
+  "ideas": [
+    "Write a type after each parameter, and one after the brackets for the result.",
+    "A function can also take a function. Its type says what it will get, and what it should give back.",
+    "A callback may take fewer values than it gets. JavaScript drops the others.",
+    "void as a result means: nobody looks at what comes back."
+  ],
+  "uses": [
+    ["Where you see it", "Every time you pass a function: map and filter, onClick in React, app.get in Express. The type of the callback tells you what you get."],
+    ["Common mistake", "Writing (item, place?: number) in the type of a callback, only to say that it may leave place out. It may always do that, without the ?."],
+    ["Result type: yes or no?", "TypeScript finds it alone. But when you write it, a wrong return is an error in the function, and not far away where it is called."]
+  ],
+  "interview": [
+    ["Why can you pass a callback with fewer parameters?", "In JavaScript a function may get more values than it uses, and nothing bad happens. So TypeScript allows it. The other way round is an error, because the callback would wait for a value that never comes."],
+    ["What does void mean as a return type?", "The caller does not use the result. So a callback of type () => void may still give something back, such as the number from push. But when you write function save(): void yourself, returning a value is an error."],
+    ["Do you have to write types for the parameters of a callback?", "Not when you write the function right in the call. TypeScript takes the types from the function you call. If the callback stands alone, you have to write them."]
+  ],
+  "intro": [
+    ["A type for what goes in", "The type stands after the name. cents has to be a number, and nobody can forget it.", { "file": "main.ts", "line": 1, "hover": { "cents": "number" }, "call": { "takes": ["*c|cents: number"] } }],
+    ["And a type for what comes out", "The type after the brackets is the promise of the function: you get a text back.", { "line": [1, 2], "hover": { "showPrice": "(cents: number) => string" }, "call": { "back": ["*r|a string"] } }]
+  ],
+  "running": [
+    ["A text does not go in", "“450” is a text, even if it looks like a number. The error is right at the call, where the mistake is.", { "file": "wrong.ts", "line": 3, "error": "Argument of type 'string' is not assignable to parameter of type 'number'.", "call": { "gives": ["!v|\"450\""] } }],
+    ["The result is no number", "showPrice promises a string. So the type of total is wrong, and total + 1 would give a strange text.", { "line": 5, "error": "Type 'string' is not assignable to type 'number'.", "call": { "gives": ["+v|450"], "back": ["!r|a string"] }, "ask": { "text": "Now 450 is right. What is wrong in line 5?", "options": ["the type of total", "the price 450"], "answer": "the type of total" } }],
+    ["The right call", "A number goes in, a text comes out. Both ends fit their types.", { "file": "main.ts", "line": 16, "print": "4.50 euros", "call": { "gives": [], "takes": ["v|cents: 450"], "back": ["+r|\"4.50 euros\""] } }],
+    ["A type for a function", "Visit describes a callback: it gets an item and a place. void says that nobody uses its result.", { "line": 5, "hover": { "Visit": "(item: string, place: number) => void" }, "call": { "gives": ["*i|item: string", "*p|place: number"], "takes": [], "back": ["*n|void"] } }],
+    ["visitAll calls it for each item", "You give the function, and visitAll decides when to call it. Each time it gives two values.", { "line": [11, 13], "call": { "on": ["gives"] } }],
+    ["This callback takes both", "You wrote no types here. TypeScript knows them from Visit, so item is a string and place a number.", { "line": [19, 21], "hover": { "item": "string", "place": "number" }, "print": ["1 tea", "2 cup"], "call": { "gives": [], "takes": ["*i|item: string", "*p|place: number"] } }],
+    ["Taking only the item is fine", "JavaScript drops a value that nobody takes. So it is safe to take fewer values than you get.", { "line": 22, "print": ["tea", "cup"], "call": { "gives": ["~q|place: number"], "takes": ["*i|item: string"] }, "ask": { "text": "visitAll gives two values. May a callback take only one?", "options": ["yes, that is fine", "no, it must take both"], "answer": "yes, that is fine" } }],
+    ["But three are too many", "Nobody gives a value for all. It would be undefined, and all.length would stop the program.", { "file": "wrong.ts", "line": [7, 14], "error": "Argument of type '(item: string, place: number, all: string[]) => void' is not assignable to parameter of type 'Visit'.", "call": { "gives": [], "takes": ["i|item: string", "p|place: number", "!a|all: string[]"] } }],
+    ["push returns a number, and it is fine", "void means that visitAll does not look at the result. So a callback may give something back.", { "file": "main.ts", "line": 25, "hover": { "push": "(...items: string[]) => number" }, "call": { "gives": ["~q|place: number"], "takes": ["i|item: string"], "back": ["n|void", "~r|a number"] }, "ask": { "text": "Visit gives back void, but push returns a number. And now?", "options": ["it is an error", "it is fine"], "answer": "it is fine" } }],
+    ["Both items are in the bag", "The callback did its work two times. The numbers that came back were dropped.", { "line": 26, "print": "2", "call": { "back": ["n|void"] } }]
+  ],
+  "ending": [
+    ["Check both ends of a function", "Types at the parameters find wrong calls. The type of the result finds a wrong return.", { "line": [1, 3], "call": { "gives": ["+v|450"], "takes": ["c|cents: number"], "back": ["+r|a string"] } }],
+    ["Less is fine, more is not", "A callback may ignore what it gets. But it cannot ask for something that nobody gives.", { "line": [5, 9], "call": { "gives": ["~q|place: number"], "takes": ["+i|item: string"], "back": ["n|void"] } }]
+  ]
+}

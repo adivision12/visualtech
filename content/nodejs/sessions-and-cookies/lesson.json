@@ -1,0 +1,53 @@
+{
+  "files": ["main.js", "sessions.js", "browser.js"],
+  "run": "node",
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "browser": { "label": "Browser", "at": [0, 0] },
+        "server": { "label": "Server", "at": [1, 0] }
+      },
+      "links": [["browser", "server"]],
+      "start": { "browser": { "rows": [] }, "server": { "rows": [] } }
+    },
+    "cookie": { "kind": "table", "title": "The cookie", "columns": ["part", "what it does"], "beside": true }
+  },
+  "ideas": [
+    "HTTP has no memory, so each request has to say again who it is from.",
+    "The session stays on the server. The browser keeps only a long random id in a cookie.",
+    "HttpOnly, Secure and SameSite protect this cookie. Set all three.",
+    "Logout deletes the session on the server, so a copied id is worth nothing."
+  ],
+  "uses": [
+    ["Where you see it", "On most sites with a login: shops, forums, tools at work. In Express, the package express-session does this job."],
+    ["Common mistake", "Deleting only the cookie at logout. The session lives on, and a copied id still opens it."],
+    ["A new id at login", "Never keep an id from before the login. An attacker could have put it there and wait. This is called session fixation."]
+  ],
+  "interview": [
+    ["What is the difference between a session and a cookie?", "The session is data on the server, for example who is logged in. The cookie is a small text in the browser, sent with each request. Here the cookie has only the id of the session."],
+    ["What do HttpOnly, Secure and SameSite do?", "HttpOnly hides the cookie from JavaScript. Secure sends it only over HTTPS. SameSite says if it goes along when the request starts on another site: Strict never, Lax only for normal links, None always."],
+    ["How do sessions work with more than one server?", "All servers have to find the same sessions, so they live in a shared store such as Redis or a database. The other way is to send each person always to the same server, but then a restart logs them out."]
+  ],
+  "intro": [
+    ["The server forgets you after each answer", "HTTP has no memory. For the server, your next request could come from anybody.", { "web": { "send": [["browser", "server", "GET /me"], ["server", "browser", "who?"]] } }],
+    ["A session is a note on the server", "Your browser gets only the number of this note. It keeps it in a cookie and shows it each time.", { "web": { "on": ["browser", "server"], "state": { "browser": { "rows": ["sid=k3f9"] }, "server": { "rows": ["k3f9: Asha"] } } } }]
+  ],
+  "running": [
+    ["Asha is not logged in yet", "There is no cookie, so the server finds no session. 401 means: I do not know who you are.", { "line": [12, 16], "print": "401 Please log in", "web": { "send": [["browser", "server", "GET /me"], ["server", "browser", "401", "bad"]], "state": { "browser": { "rows": [] }, "server": { "rows": [] } } } }],
+    ["Asha logs in", "A real server checks the password first. Our program skips this, because it was the lesson before.", { "line": [7, 8], "web": { "send": [["browser", "server", "POST /login"]] } }],
+    ["The server starts a session", "Its id is 32 random bytes, here in short k3f9. With ids such as 1, 2, 3, people could try the next number.", { "file": "sessions.js", "line": [8, 12], "web": { "on": ["server"], "state": { "server": { "rows": ["k3f9: Asha"] } } }, "cookie": { "rows": [["sid", "a random id"]], "on": [0] } }],
+    ["The id goes to the browser", "The header Set-Cookie asks the browser to keep it. The name stays on the server.", { "file": "main.js", "line": [9, 10], "print": "200 Hi", "web": { "send": [["server", "browser", "Set-Cookie"]], "state": { "browser": { "rows": ["sid=k3f9"] } } } }],
+    ["HttpOnly hides it from scripts", "If a bad script gets into your page, it cannot read this cookie and send it away.", { "line": 5, "web": { "on": ["browser"] }, "cookie": { "rows": [["sid", "a random id"], ["HttpOnly", "no script reads it"]], "on": [1] }, "ask": { "text": "A bad script runs in the page. Can it read the cookie?", "options": ["yes", "no"], "answer": "no" } }],
+    ["Secure sends it only over HTTPS", "So nobody in the same wifi can read it on its way. For localhost, browsers make an exception.", { "line": 5, "web": { "on": ["browser"] }, "cookie": { "rows": [["sid", "a random id"], ["HttpOnly", "no script reads it"], ["Secure", "only with HTTPS"]], "on": [2] } }],
+    ["SameSite keeps other sites out", "A form on another site could send a POST in the name of Asha. With Lax, the cookie does not go along.", { "line": 5, "web": { "on": ["browser"] }, "cookie": { "rows": [["sid", "a random id"], ["HttpOnly", "no script reads it"], ["Secure", "only with HTTPS"], ["SameSite", "your site only"]], "on": [3] } }],
+    ["The browser sends the cookie by itself", "It does so with every request to this site. In our program, browser.js plays this part.", { "file": "browser.js", "line": [5, 9], "web": { "send": [["browser", "server", "sid=k3f9"]] }, "cookie": { "on": [0] } }],
+    ["The id leads to Asha", "The server finds the note and sees that its hour is not over. Now it knows who is there.", { "file": "sessions.js", "line": [14, 18], "print": "200 {\"user\":\"Asha\"}", "web": { "send": [["server", "browser", "200"]], "notes": { "server": "found k3f9" } } }],
+    ["Logout deletes the session", "This is the part that counts. Max-Age=0 asks the browser to forget its cookie as well.", { "file": "main.js", "line": [17, 21], "print": "200 Bye", "web": { "send": [["browser", "server", "POST /logout"], ["server", "browser", "Max-Age=0"]], "state": { "browser": { "rows": [] }, "server": { "rows": [] } } }, "cookie": { "off": [0, 1, 2, 3] } }],
+    ["The old id opens nothing", "The answer is 401. Even if someone made a copy of the cookie, there is no session for it any more.", { "line": 28, "print": "401 Please log in", "web": { "send": [["browser", "server", "sid=k3f9"], ["server", "browser", "401", "bad"]], "notes": { "browser": "an old copy" } }, "cookie": { "off": [0, 1, 2, 3] }, "ask": { "text": "We send a copy of the old cookie. What is the answer?", "options": ["401, log in", "200, with the name"], "answer": "401, log in" } }]
+  ],
+  "ending": [
+    ["The server decides who is logged in", "It can end a session at any moment, for one phone or for all devices of a person.", { "line": 18, "web": { "on": ["server"], "state": { "browser": { "rows": ["sid=k3f9"] }, "server": { "rows": [{ "old": "k3f9: Asha" }] } } } }],
+    ["A Map is only good for learning", "It is empty after a restart, and a second server cannot see it. Real apps use Redis or a database.", { "file": "sessions.js", "line": 3, "web": { "hot": ["server"], "state": { "server": { "rows": [] } }, "notes": { "server": "restarted" } } }]
+  ]
+}

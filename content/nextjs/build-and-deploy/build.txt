@@ -1,0 +1,14 @@
+$ npx next build
+
+✓ Compiled successfully in 101ms
+  Finished TypeScript in 605ms
+✓ Generating static pages (5/5) in 68ms
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /orders
+└ ○ /shoes
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

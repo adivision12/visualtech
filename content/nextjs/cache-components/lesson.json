@@ -1,0 +1,51 @@
+{
+  "files": ["page.tsx", "parts.tsx", "next.config.ts"],
+  "panels": {
+    "tree": { "kind": "tree", "title": "Who makes what, and when?", "nodes": {
+      "page": { "label": "ShoesPage", "tag": "static" },
+      "title": { "in": "page", "label": "h1" },
+      "price": { "in": "page", "label": "Price", "tag": "cached" },
+      "border": { "in": "page", "label": "Suspense" },
+      "cart": { "in": "border", "label": "Cart", "tag": "fresh" }
+    } },
+    "screen": { "kind": "screen", "url": "the stored page", "beside": true }
+  },
+  "ideas": [
+    "With cacheComponents, you decide for each part of a page when it is made, and not for the whole page.",
+    "Plain parts and parts with \"use cache\" are made at build. Together they are the static shell.",
+    "A part that needs the visitor goes into Suspense. It is a hole in the shell, and it is filled at each visit.",
+    "A part that is neither cached nor in Suspense makes the build fail."
+  ],
+  "uses": [
+    ["Where you see it", "A product page with your cart, a news page with your name, a timetable with the next bus."],
+    ["Common mistake", "Reading the cookie in the page itself. Then the whole page needs the visitor. Read it in a small component inside Suspense."],
+    ["Another name for it", "This way to make a page is called Partial Prerendering, or PPR. next build marks such a page with ◐."]
+  ],
+  "interview": [
+    ["What is Partial Prerendering?", "One page has a part that is made in advance and a part that is made for the visitor. The stored part, the static shell, is sent at once. The rest streams into it in the same response. In Next.js 16 you get it with cacheComponents: true."],
+    ["What is the static shell?", "The HTML that Next.js can finish during the build: plain markup, results of \"use cache\", and the fallbacks of Suspense. It is the same for all visitors, so it can be sent from a server close to them."],
+    ["Why does the build fail without Suspense?", "The component needs something from the request, and the build has no request. Without Suspense, nobody has said what to show in this place meanwhile. So Next.js stops and lets you choose: cache it, or put it into Suspense."]
+  ],
+  "intro": [
+    ["One page, three kinds of content", "The title never changes. The price changes sometimes. The cart belongs to one visitor.", { "file": "page.tsx", "line": [8, 12] }],
+    ["One line switches it on", "cacheComponents lets each part of a page have its own moment. New apps have this line already.", { "file": "next.config.ts", "line": 5, "tree": { "on": ["title", "price", "cart"] } }]
+  ],
+  "running": [
+    ["next build starts with the page", "It goes through the components from top to bottom. There is no visitor yet.", { "file": "page.tsx", "line": 6, "tree": { "on": ["page"] } }],
+    ["The title needs nothing", "Plain HTML is the same for everybody. It goes into the page that will be stored.", { "line": 9, "link": ["tree", "screen", "h1"], "tree": { "on": ["title"] }, "screen": ["# Red shoes"] }],
+    ["Price is allowed to be stored", "\"use cache\" means: keep the result for everybody. So the build asks the database now, and stores 60 €.", { "file": "parts.tsx", "line": [7, 10], "link": ["tree", "screen", "60 €"], "tree": { "on": ["price"], "done": ["title"] }, "screen": ["# Red shoes", "60 €"] }],
+    ["The build leaves a hole for the cart", "No visitor, no cookie, no cart. Suspense says what stands in the hole until then: the loading text.", { "line": 14, "link": ["tree", "screen", "fallback"], "tree": { "on": ["border"], "done": ["title", "price"], "skip": ["cart"] }, "screen": ["# Red shoes", "60 €", "~ Loading cart…"], "ask": { "text": "Cart reads a cookie. What does the build do with it?", "options": ["shows 0 pairs", "leaves a hole", "asks for a name"], "answer": "leaves a hole" } }],
+    ["This is the static shell", "It is a finished HTML page with a hole in it. It is stored, and it is ready before anybody comes.", { "file": "page.tsx", "line": [8, 14], "tree": { "done": ["page", "title", "price", "border"], "skip": ["cart"] } }],
+    ["Asha opens the page", "The shell is sent at once, with the price. Nobody asks the database for it now.", { "line": [9, 11], "link": ["tree", "screen", "shell"], "tree": { "done": ["page", "title", "price", "border"] }, "screen": { "url": "shop.com/shoes", "lines": ["# Red shoes", "60 €", "~ Loading cart…"] } }],
+    ["Now there is a cookie, so Cart runs", "The server has sent the shell, and it goes on with what is missing. The browser is still listening.", { "file": "parts.tsx", "line": [14, 16], "tree": { "on": ["cart"], "done": ["page", "title", "price"] } }],
+    ["The cart fills the hole", "It arrives in the same answer and takes the place of the loading text.", { "line": 16, "link": ["tree", "screen", "2 pairs"], "tree": { "done": ["page", "title", "price", "border", "cart"] }, "screen": ["# Red shoes", "60 €", "Cart: 2 pairs"] }],
+    ["Only the cart is made for Ben", "The title and the price come from the same shell as before. Ben has another cookie, and so another cart.", { "line": [14, 16], "link": ["tree", "screen", "5 pairs"], "tree": { "on": ["cart"], "done": ["page", "title", "price"] }, "screen": ["# Red shoes", "60 €", "Cart: 5 pairs"], "ask": { "text": "Ben opens the page next. What has to be made for Ben?", "options": ["the whole page", "price and cart", "only the cart"], "answer": "only the cart" } }],
+    ["After an hour, the price is made again", "It was 60 €, and it is 45 € in the database now. \"hours\" says how old a price may get.", { "line": 8, "link": ["tree", "screen", "45 €"], "tree": { "on": ["price"], "done": ["page", "title"] }, "screen": ["# Red shoes", "45 €", "Cart: 5 pairs"] }],
+    ["Without Suspense, the build fails", "Cart has to wait for a visitor, and nobody says what to show meanwhile. Next.js does not guess. It stops.", { "file": "page.tsx", "line": [11, 13], "screen": { "url": "next build", "lines": ["! Error occurred prerendering", "! page \"/shoes\""] }, "tree": { "bad": ["cart"], "skip": ["border"], "done": ["title", "price"] }, "ask": { "text": "We remove Suspense around Cart. What happens at next build?", "options": ["the cart is empty", "the build fails", "nothing special"], "answer": "the build fails" } }],
+    ["Price without \"use cache\" fails too", "It is the same error. For Next.js, a result from a database is new each time, until you say that it may be stored.", { "file": "parts.tsx", "line": 7, "tree": { "bad": ["price"], "done": ["title", "border"], "skip": ["cart"] } }]
+  ],
+  "ending": [
+    ["Ask one question for each part", "May everybody see the same result? Then \"use cache\". Is it only for this visitor? Then put Suspense around it.", { "line": [6, 17], "tree": { "on": ["price", "border"] }, "screen": { "url": "shop.com/shoes", "lines": ["# Red shoes", "45 €", "~ Loading cart…"] } }],
+    ["Fast for all, and still personal", "The shell is there at once, and only the small personal part needs time.", { "file": "page.tsx", "line": [8, 14], "tree": { "done": ["page", "title", "price", "border", "cart"] }, "screen": ["# Red shoes", "45 €", "Cart: 5 pairs"] }]
+  ]
+}

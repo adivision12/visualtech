@@ -1,0 +1,50 @@
+{
+  "files": ["page.js", "primes.js", "worker.js"],
+  "panels": {
+    "time": { "kind": "time", "title": "Who works when", "lanes": ["Page", "Worker"], "end": 245, "unit": "steps" },
+    "memory": {
+      "kind": "lists",
+      "lists": { "page": "Page has", "worker": "Worker has" },
+      "start": { "page": ["likes|likes: 0", "job|job: new"] }
+    }
+  },
+  "ideas": [
+    "One thread draws the page, runs your code and answers clicks, always one thing after the other.",
+    "A long calculation blocks all of this. A worker runs it in a second thread.",
+    "Page and worker share nothing. They send messages, and every message is a copy.",
+    "A worker has no document, so only the page can change what you see."
+  ],
+  "uses": [
+    ["Where you see it", "Reading a very big file, changing photos, maps, code editors, and search in a long list."],
+    ["Common mistake", "Moving a fetch into a worker to make the page faster. Waiting for a server does not block the page. Only long calculations do."],
+    ["What can be sent", "Objects, arrays, dates and files are copied. A function or an element gives a DataCloneError. A big ArrayBuffer can also be moved without a copy."]
+  ],
+  "interview": [
+    ["What is the difference between async code and a web worker?", "async and await only help with waiting, for example for a server. The code itself still runs on the one thread of the page, so a long loop blocks it. A worker is a real second thread, and its loop runs at the same time as the page."],
+    ["How do a page and a worker share data?", "With postMessage and onmessage. The browser makes a copy of the data, so a change on one side is not seen on the other. An ArrayBuffer can be handed over without a copy, and then the sender has it no more. Only SharedArrayBuffer is really shared."],
+    ["What can a worker not do?", "It has no document, no window and no localStorage, so it cannot change the page. It can use fetch, timers and IndexedDB. When it has a result, it sends a message, and the page draws it."]
+  ],
+  "intro": [
+    ["The page has one thread", "It draws, runs your JavaScript and answers every click. But it does only one of these at a time.", { "line": [6, 9], "memory": { "on": ["page"] } }],
+    ["So a long job makes everyone wait", "With short functions, nobody notices. With a long one, the whole page seems to be dead.", { "line": [11, 13] }]
+  ],
+  "running": [
+    ["A click on Like works at once", "The thread is free. It runs the small function and is free again after a moment.", { "line": [6, 9], "print": "likes 1", "time": { "now": 25, "bars": [["Page", 5, 25, "+1"]], "marks": [[5, "click"]] }, "memory": { "page": ["*likes|likes: 1", "job|job: new"] } }],
+    ["Then the page counts prime numbers", "It tries all numbers up to five million. On our computer, this takes more than half a second.", { "file": "primes.js", "line": [4, 12], "time": { "now": 50, "bars": [["Page", 30, 95, "count", "bad"]] }, "memory": { "on": ["page"] } }],
+    ["You click on Like, and nothing happens", "The browser has seen the click. But the only thread is busy, so the click has to wait.", { "line": [4, 12], "time": { "now": 62, "marks": [[62, "click"]] } }],
+    ["First found, and then likes 2", "The loop had to end first. For the person who clicked, the page was dead all this time.", { "file": "page.js", "line": 12, "print": ["found 348513", "likes 2"], "time": { "now": 115, "bars": [["Page", 95, 115, "+1"]] }, "memory": { "page": ["*likes|likes: 2", "job|job: new"] }, "ask": { "text": "You have clicked during the count. What is printed next?", "options": ["likes 2", "found 348513"], "answer": "found 348513" } }],
+    ["A worker is a second thread", "It starts with a file of its own and runs beside the page. It sees none of your variables.", { "line": [16, 17], "time": { "now": 122 }, "memory": { "on": ["worker"] } }],
+    ["The page sends the job over", "postMessage only hands the job over and comes back at once. So the page is free again.", { "line": 23, "time": { "now": 138, "bars": [["Worker", 130, 200, "count"]] }, "memory": { "page": ["likes|likes: 2", "mine|job"], "worker": ["*job|job: new"], "on": ["worker"] } }],
+    ["The worker counts the same numbers", "It is the same slow function. It also writes into the job that it is done with it.", { "file": "worker.js", "line": [4, 6], "time": { "now": 150 }, "memory": { "worker": ["*job|job: done"] } }],
+    ["This time, the click works at once", "Two threads can do two things at the same time. The count is not faster, but nobody has to wait for it.", { "file": "page.js", "line": [6, 9], "print": "likes 3", "time": { "now": 172, "bars": [["Page", 152, 172, "+1"]], "marks": [[152, "click"]] }, "memory": { "page": ["*likes|likes: 3", "mine|job"] }, "ask": { "text": "You click on Like while the worker counts. What happens?", "options": ["it waits again", "it works at once", "the click is lost"], "answer": "it works at once" } }],
+    ["The worker sends only the number", "It arrives as an event in the page. A message waits in the queue, just like a click.", { "file": "worker.js", "line": 6, "time": { "now": 200 }, "memory": { "worker": ["*job|job: done", "*n|348513"], "on": ["worker"] } }],
+    ["The page gets the result", "onmessage runs in the page, so here you may change what people see.", { "file": "page.js", "line": [18, 19], "print": "found 348513", "time": { "now": 245, "bars": [["Page", 200, 245, "found"]] }, "memory": { "page": ["likes|likes: 3", "mine|job", "*n|348513"], "worker": ["job|job: done"], "on": ["page"] } }],
+    ["The job of the page is still new", "postMessage has made a copy. The worker wrote done into its copy, and yours did not change.", { "line": 20, "print": "my job is new", "memory": { "page": ["likes|likes: 3", "*mine|job: new", "n|348513"], "worker": ["*job|job: done"], "on": ["page", "worker"] }, "ask": { "text": "The worker has set job.state to done. What does the page print?", "options": ["my job is new", "my job is done"], "answer": "my job is new" } }],
+    ["A worker cannot touch the page", "document does not exist in there, and using it is an error. Two threads on one page would be a mess.", { "file": "worker.js", "line": [3, 7], "memory": { "page": ["likes|likes: 3", "mine|job: new", "n|348513", "+d|document"], "worker": ["job|job: done", "!no document"], "on": ["worker"] } }],
+    ["terminate ends the worker", "Each worker needs memory and some time to start. End it, or keep one and send it more jobs.", { "file": "page.js", "line": 21, "memory": { "worker": [], "on": ["worker"] } }]
+  ],
+  "ending": [
+    ["Heavy work goes to a worker", "The page keeps the clicks and the drawing. Everything that takes long and needs no page can move out.", { "line": [15, 24], "memory": { "on": ["page", "worker"] } }],
+    ["For waiting, you need no worker", "fetch and timers do not block. Use a worker only when your own code has to calculate for a long time.", { "file": "primes.js", "line": [4, 12], "memory": { "on": ["worker"] } }]
+  ]
+}

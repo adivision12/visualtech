@@ -1,0 +1,45 @@
+{
+  "files": ["page.tsx", "products.ts"],
+  "panels": {
+    "tree": { "kind": "tree", "title": "One file, many pages", "nodes": { "File": { "label": "products/" }, "Shoes": { "in": "File", "label": "shoes" }, "Bag": { "in": "File", "label": "bag" }, "Hat": { "in": "File", "label": "hat" } } },
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com", "beside": true }
+  },
+  "ideas": [
+    "A folder in square brackets, such as [slug], fits every value at this place of the address.",
+    "The value comes to the page in params. params is a promise, so you write await.",
+    "generateStaticParams gives a list of values, and next build makes their pages in advance.",
+    "Anybody can write any address. Call notFound() when there is nothing for the value."
+  ],
+  "uses": [
+    ["Where you see it", "Products, blog posts, profiles: everywhere one design has many contents."],
+    ["Common mistake", "Forgetting await before params. TypeScript warns you, and the value is undefined."],
+    ["More than one part", "[...slug] takes everything that follows. The address /docs/a/b gives the list [\"a\", \"b\"]."]
+  ],
+  "interview": [
+    ["What does generateStaticParams do?", "It returns the values for a dynamic part of the address. During next build, Next.js makes one page for each of them. Visitors then get a finished page, and the server does not have to make it again."],
+    ["What happens with a value that is not in that list?", "The page is made at the first visit and then kept, so the next visitor gets the finished one. With dynamicParams = false, every value that is not in the list is a 404."],
+    ["Why is params a promise?", "Next.js can prepare a page before it knows the address. Only the part that needs the value has to wait for it. In a Client Component, you read the promise with React's use."]
+  ],
+  "intro": [
+    ["A thousand products, one design", "With a folder for each product, you write the same code again and again.", { "tree": { "bad": ["Shoes", "Bag", "Hat"], "notes": { "File": "three times the same page" } } }],
+    ["One folder in square brackets", "[slug] is a placeholder: it fits any value. A slug is the readable name of a thing in an address.", { "line": 1, "tree": { "remove": ["Shoes", "Bag", "Hat"], "add": { "File": { "label": "[slug]/page.tsx" } }, "on": ["File"] } }]
+  ],
+  "running": [
+    ["Someone opens /products/shoes", "There is no folder with the name shoes. But [slug] fits, so Next.js takes this page.", { "line": 7, "tree": { "on": ["File"] }, "screen": { "url": "shop.com/products/shoes", "lines": [] } }],
+    ["Without await, the slug is undefined", "params is a promise: its value comes a little later. Next.js can start a page before it knows the address.", { "line": [5, 7], "tree": { "bad": ["File"], "notes": { "File": "params.slug is undefined" } }, "ask": { "text": "What does the page get when it reads params.slug directly?", "options": ["shoes", "undefined"], "answer": "undefined" } }],
+    ["With await, the slug is shoes", "The name in the brackets is the name of the value. This part of the address is now a normal string.", { "line": 8, "tree": { "on": ["File"], "set": { "File": ["slug = shoes"] } } }],
+    ["The page loads its product", "getProduct looks for shoes and finds the red shoes. It also prints what it loads.", { "file": "products.ts", "line": [8, 11], "print": "load shoes", "tree": { "on": ["File"] } }],
+    ["The first page is ready", "The same function can now make a page for every product.", { "file": "page.tsx", "line": 11, "link": ["tree", "screen", "Red shoes"], "tree": { "add": { "Shoes": { "in": "File", "label": "shoes" } }, "on": ["Shoes"] }, "screen": ["# Red shoes"] }],
+    ["/products/bag uses the same file", "Only the slug is different. Nobody wrote a new file for the bag.", { "line": [8, 11], "print": "load bag", "link": ["tree", "screen", "Blue bag"], "tree": { "set": { "File": ["slug = bag"] }, "add": { "Bag": { "in": "File", "label": "bag" } }, "on": ["Bag"] }, "screen": { "url": "shop.com/products/bag", "lines": ["# Blue bag"] } }],
+    ["The shoes are loaded again", "Without the last function of this file, the server makes the page again for each visit.", { "line": [8, 11], "print": "load shoes", "tree": { "set": { "File": ["slug = shoes"] }, "on": ["Shoes"] }, "screen": { "url": "shop.com/products/shoes", "lines": ["# Red shoes"] }, "ask": { "text": "A second person opens /products/shoes. What does the server do?", "options": ["it loads them again", "it sends the old page"], "answer": "it loads them again" } }],
+    ["Now we add generateStaticParams", "It gives Next.js a list of slugs that we know already: shoes and bag.", { "line": [14, 16], "tree": { "remove": ["Shoes", "Bag"], "set": { "File": [] }, "on": ["File"] } }],
+    ["next build makes both pages", "This happens once, before you put the app online. The finished pages are stored.", { "line": 15, "print": ["load shoes", "load bag"], "tree": { "add": { "Shoes": { "in": "File", "label": "shoes", "tag": "build" }, "Bag": { "in": "File", "label": "bag", "tag": "build" } }, "done": ["Shoes", "Bag"] }, "screen": { "url": "shop.com", "lines": [] } }],
+    ["A visit loads nothing now", "The page is there already, so the server sends it at once. getProduct is not called, and nothing is printed.", { "line": 11, "link": ["tree", "screen", "Red shoes"], "tree": { "on": ["Shoes"], "skip": ["File"] }, "screen": { "url": "shop.com/products/shoes", "lines": ["# Red shoes"] } }],
+    ["The hat is made at the first visit", "It was not in the list, but the page can still be made. Then it is kept for the next person, like the others.", { "line": [8, 11], "print": "load hat", "link": ["tree", "screen", "Green hat"], "tree": { "set": { "File": ["slug = hat"] }, "add": { "Hat": { "in": "File", "label": "hat", "tag": "visit" } }, "on": ["Hat"] }, "screen": { "url": "shop.com/products/hat", "lines": ["# Green hat"] }, "ask": { "text": "The hat is not in the list. What happens at /products/hat?", "options": ["a 404 page", "an error", "it is made now"], "answer": "it is made now" } }],
+    ["There is no product called sofa", "getProduct finds nothing, so the page calls notFound(). The answer is a 404.", { "line": 10, "print": "load sofa", "tree": { "bad": ["File"], "set": { "File": ["slug = sofa"] } }, "screen": { "url": "shop.com/products/sofa", "lines": ["# 404", "! Page not found"] } }]
+  ],
+  "ending": [
+    ["One file for a thousand products", "The address brings the value, and the page looks it up. A new product needs no new file.", { "line": [7, 12], "tree": { "set": { "File": ["slug = …"] }, "on": ["File"], "done": ["Shoes", "Bag", "Hat"] } }],
+    ["Make the important pages in advance", "Put the ones that many people visit into the list. The others follow when somebody needs them.", { "line": [14, 16], "tree": { "done": ["Shoes", "Bag"] } }]
+  ]
+}

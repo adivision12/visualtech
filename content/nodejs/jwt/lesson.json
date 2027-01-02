@@ -1,0 +1,55 @@
+{
+  "files": ["main.js", "token.js"],
+  "run": "node",
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "browser": { "label": "Browser", "at": [0, 0] },
+        "server": { "label": "Server", "at": [1, 0] },
+        "db": { "label": "Database", "at": [2, 0] }
+      },
+      "links": [["browser", "server"], ["server", "db"]],
+      "start": { "browser": { "rows": [] }, "server": { "rows": [] }, "db": { "rows": ["Asha"] } }
+    },
+    "token": { "kind": "table", "title": "The token", "columns": ["part", "inside"] }
+  },
+  "ideas": [
+    "A JWT has three parts with dots between them: header, payload and signature.",
+    "Everybody can read the payload. So it is no place for secrets.",
+    "Only someone who knows the secret can make a signature that fits. One changed letter breaks it.",
+    "There is no built-in way to take a token back. It works until its time is over, so keep this time short."
+  ],
+  "uses": [
+    ["Where you see it", "Login with another account, phone apps, and groups of small services that trust one login server."],
+    ["Common mistake", "Believing the alg in the header. An attacker writes none there, which means no signature. Your code decides, as here with HS256."],
+    ["Where to keep it", "Every script in the page can read localStorage. An HttpOnly cookie is safer. And for real work, take a known library such as jose."]
+  ],
+  "interview": [
+    ["Is a JWT encrypted?", "No, a normal one is only signed. Header and payload are base64url, and everybody can unpack them. The signature shows that nobody changed them. So no passwords and no private data inside."],
+    ["How do you log somebody out with a JWT?", "You delete it in the browser, but a copy works until it expires. So access tokens live for minutes, and a refresh token is kept on the server, where you can delete it. A list of blocked tokens works too, but then you look something up again."],
+    ["Session or JWT, what do you choose?", "For one website with its own server, a session: it is simple, and you can end it at once. A JWT helps when many services have to check a person without asking one store. The price is that you cannot take it back."]
+  ],
+  "intro": [
+    ["With a session, the server looks you up", "It keeps a note about everybody, and it has to read this note for each request.", { "web": { "send": [["browser", "server", "id"], ["server", "db", "who is it?"]] } }],
+    ["With a token, you carry the note", "The server writes down who you are, signs it and gives it to you. It keeps nothing itself.", { "web": { "send": [["server", "browser", "token"]], "off": ["db"] } }]
+  ],
+  "running": [
+    ["The header says how it is signed", "HS256 means: the same secret makes the signature and checks it.", { "file": "token.js", "line": 15, "web": { "on": ["server"], "state": { "server": { "rows": ["secret"] } } }, "token": { "rows": [["header", "HS256"]], "on": [0] } }],
+    ["The payload says who it is", "Name, role, and exp, the time when the token ends. This one lives for 15 minutes.", { "line": [14, 16], "web": { "on": ["server"] }, "token": { "rows": [["header", "HS256"], ["payload", "Asha, guest"]], "on": [1] } }],
+    ["The secret makes the signature", "HMAC mixes the two parts with the secret. Without the secret, nobody gets the same result.", { "line": [10, 17], "web": { "on": ["server"], "notes": { "server": "signs" } }, "token": { "rows": [["header", "HS256"], ["payload", "Asha, guest"], ["signature", "k8Qz…"]], "on": [2] } }],
+    ["The token goes to the browser", "The browser sends it with each request, often in the header Authorization, after the word Bearer.", { "file": "main.js", "line": 4, "web": { "send": [["server", "browser", "token"]], "state": { "browser": { "rows": ["token"] } } } }],
+    ["Anyone can read the payload", "It is packed as base64url, not locked. Everybody who has the token can unpack it, so never put a password in it.", { "line": [6, 7], "print": "anyone reads: guest", "web": { "on": ["browser"] }, "token": { "on": [1] }, "ask": { "text": "Can the browser read the role, without the secret?", "options": ["yes", "no"], "answer": "yes" } }],
+    ["The server makes the signature again", "It gets the same one, so nobody changed the token. And it does not have to ask the database.", { "file": "token.js", "line": [21, 25], "print": "real token: true", "web": { "send": [["browser", "server", "token"]], "off": ["db"] }, "token": { "done": [0, 1, 2] } }],
+    ["Someone turns guest into admin", "It is easy to pack a new payload. But they have no secret, so the old signature has to stay.", { "file": "main.js", "line": [10, 11], "web": { "on": ["browser"] }, "token": { "rows": [["header", "HS256"], ["payload", "*Asha, admin"], ["signature", "k8Qz…"]], "on": [1] } }],
+    ["The signature does not fit any more", "The server signs the new text, and its result is a different one. One changed letter is enough.", { "line": 12, "print": "changed token: false", "web": { "send": [["browser", "server", "admin", "bad"]], "off": ["db"] }, "token": { "rows": [["header", "HS256"], ["payload", "Asha, admin"], ["signature", "!k8Qz…"]], "on": [2] }, "ask": { "text": "What does the server find in the changed token?", "options": ["a new admin", "it does not fit"], "answer": "it does not fit" } }],
+    ["Asha is deleted", "The row in the database is gone. But the real token is still in the browser.", { "line": 14, "web": { "on": ["db"], "state": { "db": { "rows": [] } } }, "token": { "rows": [["header", "HS256"], ["payload", "Asha, guest"], ["signature", "k8Qz…"]] } }],
+    ["The token still works", "The signature fits, and the time is not over. The server never asks if Asha exists.", { "line": 15, "print": "user deleted: true", "web": { "send": [["browser", "server", "token"]], "off": ["db"] }, "token": { "done": [0, 1, 2] }, "ask": { "text": "Asha is deleted. And the token?", "options": ["it is refused", "it still works"], "answer": "it still works" } }],
+    ["After 15 minutes it is over", "Now exp lies in the past, and the server says no. Without extra work, only time ends a token.", { "line": [17, 18], "print": "16 min later: false", "web": { "send": [["browser", "server", "token", "bad"]], "off": ["db"] }, "token": { "rows": [["header", "HS256"], ["payload", "!exp is over"], ["signature", "k8Qz…"]], "on": [1] } }],
+    ["For a new token, the server asks", "Real apps ask for it with a refresh token. The server looks this one up, and Asha is gone, so there is no new token.", { "file": "token.js", "web": { "send": [["browser", "server", "refresh"], ["server", "db", "Asha?"], ["db", "server", "gone", "bad"], ["server", "browser", "401", "bad"]], "state": { "browser": { "rows": [] } } }, "token": { "rows": [] } }]
+  ],
+  "ending": [
+    ["Signed does not mean secret", "Everybody can read a token, and only the server can make one. You need to remember both.", { "line": [10, 17], "web": { "on": ["browser", "server"], "state": { "browser": { "rows": ["token"] }, "db": { "rows": ["Asha"] } } }, "token": { "rows": [["header", "HS256"], ["payload", "Asha, guest"], ["signature", "k8Qz…"]], "on": [2] } }],
+    ["A session is often the simpler way", "On one site, you can end it at once. Tokens help when many services have to check people on their own.", { "line": 27, "web": { "send": [["browser", "server", "id"], ["server", "db", "who is it?"]], "state": { "browser": { "rows": ["id"] } } }, "token": { "off": [0, 1, 2] } }]
+  ]
+}

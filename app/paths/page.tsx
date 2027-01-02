@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { PathBar } from "@/components/path-progress";
-import { lessonLinks, paths, slugsOf } from "@/lib/paths";
+import { lessonLinks, pathKinds, pathsOf, slugsOf } from "@/lib/paths";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Learning paths",
-  description: "A clear order of visual lessons for one goal: DSA from zero, coding interview, frontend interview or system design.",
+  description: "A clear order of visual lessons for one goal: a job as a frontend, backend or full stack developer, an interview, or one subject from the start.",
   path: "/paths",
 });
 
@@ -23,21 +23,29 @@ export default function PathsPage() {
         </div>
       </section>
       <div className="mx-auto w-full max-w-7xl px-5 pt-12 pb-20 sm:px-8">
-      <ul className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        {paths.map((path) => (
-          <li key={path.slug}>
-            <Link href={`/paths/${path.slug}`} className="card flex h-full flex-col p-6 sm:p-7">
-              <h2 className="text-2xl font-semibold">{path.name}</h2>
-              <p className="mt-2">{path.about}</p>
-              <p className="mt-3 text-muted">{path.forWhom}</p>
-              <p className="mt-3 mb-6 text-sm text-muted">{path.time}</p>
-              <div className="mt-auto">
-                <PathBar lessons={slugsOf(path).map((slug) => lessonLinks[slug])} />
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
+        <div className="space-y-14">
+          {pathKinds.map(({ kind, name, about }) => (
+            <section key={kind}>
+              <h2 className="text-2xl font-semibold sm:text-3xl">{name}</h2>
+              <p className="mt-2 text-lg text-muted">{about}</p>
+              <ul className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {pathsOf(kind).map((path) => (
+                  <li key={path.slug}>
+                    <Link href={`/paths/${path.slug}`} className="card flex h-full flex-col p-6">
+                      <h3 className="text-xl font-semibold">{path.name}</h3>
+                      <p className="mt-2">{path.about}</p>
+                      <p className="mt-3 text-muted">{path.forWhom}</p>
+                      <p className="mt-3 mb-6 text-sm text-muted">{path.time}</p>
+                      <div className="mt-auto">
+                        <PathBar lessons={slugsOf(path).map((slug) => lessonLinks[slug])} />
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       <section className="mt-14 rounded-xl bg-soft p-6 sm:p-8">
         <h2 className="text-2xl font-semibold">Do not forget what you learned</h2>
         <p className="mt-2 max-w-[60ch] text-muted">Finished lessons come back after 1, 3, 7 and 21 days, just before you forget them.</p>

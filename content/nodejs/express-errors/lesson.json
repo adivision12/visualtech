@@ -1,0 +1,54 @@
+{
+  "files": ["main.js", "orders.js", "ask.js"],
+  "run": "node",
+  "panels": {
+    "walk": {
+      "kind": "flow",
+      "parts": {
+        "browser": { "label": "Browser", "at": [0, 1] },
+        "cart": { "label": "Cart route", "at": [1, 0] },
+        "orders": { "label": "Order route", "at": [1, 2] },
+        "handler": { "label": "Error handler", "at": [2, 0.5] },
+        "log": { "label": "Log", "at": [2, 2] }
+      },
+      "links": [["browser", "cart"], ["browser", "orders"], ["cart", "handler"], ["orders", "handler"], ["handler", "log"]]
+    }
+  },
+  "ideas": [
+    "When a route throws, Express skips the normal functions and calls the error handler.",
+    "An error handler has four parameters and stands after all routes.",
+    "Express 5 also catches what an async route throws after an await.",
+    "Write everything into the log, and tell the browser only what it needs."
+  ],
+  "uses": [
+    ["Where you see it", "At the end of almost every Express app. Many teams write small classes, such as NotFoundError, which bring their own status."],
+    ["Common mistake", "Throwing inside a callback or a setTimeout. Express cannot see this one. Use await, or call next(error) yourself."],
+    ["Unknown addresses", "A path without a route is not an error for Express. Add a normal app.use after the routes, and answer 404 there."]
+  ],
+  "interview": [
+    ["How does Express know that a function is an error handler?", "It counts the parameters. With four, error, req, res and next, it is an error handler. With three it is normal middleware, even when the first one is called error. So you keep next in the list, also when you do not use it."],
+    ["What did Express 5 change for async routes?", "An async route returns a promise. When it is rejected, Express 5 gives the error to the error handler. In Express 4 you needed try and catch with next(error), or a small wrapper. Errors in callbacks still have to go to next."],
+    ["What belongs in an error answer, and what does not?", "The right status and a short message that a person can use, often with an id to find the entry in the log. No stack trace, no SQL, no file names. All of that goes into the log."]
+  ],
+  "intro": [
+    ["Every route can fail", "There may be a bug, a database that does not answer, or an id that does not exist.", { "walk": { "hot": ["cart", "orders"] } }],
+    ["One function can answer for all of them", "Without it, each route needs its own try and catch, and each one tells it in a different way.", { "line": [16, 23], "walk": { "on": ["handler"] } }]
+  ],
+  "running": [
+    ["Four parameters make an error handler", "Express counts them. One with four is skipped as long as all goes well, and called when something throws.", { "line": 16, "walk": { "on": ["handler"], "notes": { "handler": "takes 4" } } }],
+    ["It stands after all routes", "An error only moves forward in the list. A handler above the routes would never see it.", { "line": [7, 23], "walk": { "on": ["cart", "orders", "handler"], "notes": { "cart": "1", "orders": "2", "handler": "last" } } }],
+    ["Someone opens the cart", "Look at line 8. No variable has the name cart, so this route has a bug.", { "line": [7, 9], "walk": { "send": [["browser", "cart", "/cart"]] } }],
+    ["Express catches it, and the server goes on", "The error jumps over all normal functions, and lands in the one with four parameters.", { "line": 8, "walk": { "send": [["cart", "handler", "error", "bad"]], "hot": ["cart"] }, "ask": { "text": "Line 8 throws. What happens to the server?", "options": ["the server goes on", "the server stops"], "answer": "the server goes on" } }],
+    ["The log gets the real reason", "You need it to find the bug. Real code logs the whole error, with the line where it happened.", { "line": 18, "print": "!log: cart is not defined", "walk": { "send": [["handler", "log", "the reason"]] } }],
+    ["The browser gets a short answer", "500 means: the mistake is on our side. Names from your code do not help the person who reads it.", { "line": [19, 22], "print": "500 Server problem", "walk": { "send": [["handler", "browser", "500"]] } }],
+    ["Order 7 has to come from the database", "This route is async. At await it pauses and returns a promise, so an error can only come later.", { "line": [11, 14], "walk": { "send": [["browser", "orders", "/orders/7"]] } }],
+    ["Express 5 catches this one as well", "It waits for the promise. One that fails is called rejected, and Express gives its error to the same handler.", { "file": "orders.js", "line": 8, "walk": { "send": [["orders", "handler", "error", "bad"]], "hot": ["orders"] }, "ask": { "text": "This error comes after an await. Who catches it?", "options": ["nobody", "Express", "the browser"], "answer": "Express" } }],
+    ["One error, two texts", "The log names the database user. The browser reads only Server problem, so an attacker learns nothing.", { "file": "main.js", "line": [18, 22], "print": ["!log: db user root is locked", "500 Server problem"], "walk": { "send": [["handler", "log", "the reason"], ["handler", "browser", "500"]] }, "ask": { "text": "What does the browser read this time?", "options": ["db user root is locked", "Server problem"], "answer": "Server problem" } }],
+    ["There is no order 999", "This is not a bug, the id is wrong. So the code gives the error a status of its own: 404.", { "file": "orders.js", "line": [3, 7], "walk": { "send": [["browser", "orders", "/orders/999"], ["orders", "handler", "error 404", "bad"]] } }],
+    ["This time the browser may know why", "Below 500 the mistake is in the request. The message helps the person to send a better one.", { "file": "main.js", "line": [19, 22], "print": ["!log: No order 999", "404 No order 999"], "walk": { "send": [["handler", "log", "the reason"], ["handler", "browser", "404"]] } }]
+  ],
+  "ending": [
+    ["Routes throw, one place answers", "Your routes show only the normal way, and they stay short. All errors look the same from outside.", { "line": [7, 14], "walk": { "send": [["cart", "handler", "error", "bad"], ["orders", "handler", "error", "bad"]] } }],
+    ["Four parameters, and after the routes", "If you forget one of the two, Express uses its own handler. Outside production, it shows your file names to everybody.", { "line": 16, "walk": { "on": ["handler"], "notes": { "handler": "4, and last" } } }]
+  ]
+}

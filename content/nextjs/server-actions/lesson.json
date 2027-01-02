@@ -1,0 +1,54 @@
+{
+  "files": ["page.tsx", "actions.ts"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "browser": { "label": "Browser", "at": [0, 0] },
+        "attacker": { "label": "Attacker", "at": [0, 1] },
+        "server": { "label": "Server", "at": [1, 0.5] },
+        "db": { "label": "Database", "at": [2, 0.5] }
+      },
+      "links": [["browser", "server"], ["server", "db"], ["attacker", "server"]],
+      "start": { "db": { "rows": ["Love them"] } }
+    },
+    "screen": { "kind": "screen", "title": "Browser", "url": "shop.com/reviews", "start": ["# Reviews", "- Love them", ["(Your review)", "[Send]"]], "beside": true }
+  },
+  "ideas": [
+    "A Server Action is a function that the browser can call and that runs on the server.",
+    "Give it to a form as its action. The browser then sends the fields with a POST.",
+    "revalidatePath makes the page again, and the new page comes back in the same answer.",
+    "Anybody can send this POST. So check the person and the input inside the function."
+  ],
+  "uses": [
+    ["Where you see it", "Forms and buttons that change something: write a comment, add to the cart, delete an order, log out."],
+    ["Common mistake", "Loading data with a Server Action. The browser sends them one after the other. Read data in a Server Component, and use actions for changes."],
+    ["Show an error", "Return it from the function, for example { error: \"Too long\" }. A Client Component reads it with useActionState and shows it next to the field."]
+  ],
+  "interview": [
+    ["What is a Server Action?", "An async function marked with \"use server\". You can use it as the action of a form or call it from a Client Component. The browser sends a POST, the function runs on the server, and its code never gets into the browser."],
+    ["Does a form with a Server Action work without JavaScript?", "Yes, when the form is in a Server Component. It is a normal HTML form with a hidden id, so the browser can send it alone. With JavaScript, only the parts that changed are updated, and the page does not reload."],
+    ["Are Server Actions safe?", "The code stays on the server, and Next.js refuses a POST that comes from another website. But everybody can send the POST themselves. So each action has to check who is asking, what they may do, and if the input is fine."]
+  ],
+  "intro": [
+    ["The long way to save one review", "You write an API and call it with fetch. Then you load the list again, because the old one is out of date.", { "web": { "send": [["browser", "server", "POST /api"], ["server", "browser", "ok"], ["browser", "server", "GET the list"], ["server", "browser", "list"]] } }],
+    ["A form can have a function as its action", "addReview runs on the server. You write no API, no fetch and no second request.", { "line": 15, "web": { "on": ["server"], "notes": { "server": "addReview()" } } }]
+  ],
+  "running": [
+    ["\"use server\": the browser may call it", "This line marks every function that the file exports. They still run only on the server.", { "file": "actions.ts", "line": [2, 8], "web": { "on": ["server"], "notes": { "server": "addReview()" } } }],
+    ["The browser gets a form and an id", "Next.js gives addReview a long id and hides it in the form. The code of the function is not sent.", { "file": "page.tsx", "line": [15, 18], "web": { "send": [["server", "browser", "form + id"]], "notes": { "browser": "id: 408d…" } } }],
+    ["You write a review and click on Send", "The browser sends a POST with your text and the id. It goes to the address of the page itself.", { "line": [16, 17], "type": ["Your review", "Very light"], "click": "Send", "web": { "send": [["browser", "server", "POST /reviews"]] }, "screen": ["# Reviews", "- Love them", ["(Very light)", "[Send]"]] }],
+    ["The id leads to your function", "Next.js calls addReview with all fields of the form. The input has the name text, so you ask for text.", { "file": "actions.ts", "line": [8, 12], "web": { "on": ["server"], "notes": { "server": "addReview()" } } }],
+    ["The review goes into the database", "The function is on the server, so it can write there itself.", { "line": 15, "web": { "send": [["server", "db", "INSERT"]], "state": { "db": { "rows": ["Love them", "Very light"] } } } }],
+    ["The old page is thrown away", "revalidatePath says that /reviews is out of date. So Next.js runs the page again with the new data.", { "line": 16, "web": { "send": [["server", "db", "SELECT"], ["db", "server", "2 reviews"]], "notes": { "server": "Page() again" } } }],
+    ["One request was enough", "The answer to your POST already has the new list in it. React changes only this part, and the page does not reload.", { "file": "page.tsx", "line": [10, 14], "web": { "send": [["server", "browser", "new list"]], "on": ["browser"] }, "screen": ["# Reviews", "- Love them", "- Very light", ["(Your review)", "[Send]"]], "ask": { "text": "How often does the browser have to ask until it shows the new list?", "options": ["one request", "two requests"], "answer": "one request" } }],
+    ["Yes, the form is sent anyway", "A browser can send a form all by itself. Then the answer is a whole page, and it has the same new list.", { "line": [15, 18], "web": { "send": [["browser", "server", "POST /reviews"], ["server", "db", "INSERT"], ["server", "browser", "whole page"]], "state": { "db": { "rows": ["Love them", "Very light", "Bad wifi"] } }, "notes": { "browser": "no JavaScript" } }, "screen": ["# Reviews", "- Love them", "- Very light", "- Bad wifi", ["(Your review)", "[Send]"]], "ask": { "text": "The wifi is bad, and the JavaScript is not there yet. Does Send work?", "options": ["yes, it is sent", "no, nothing happens"], "answer": "yes, it is sent" } }],
+    ["It runs for everybody", "The id is in your HTML, so a small script can send the same POST. Your function is a public address.", { "file": "actions.ts", "line": 8, "web": { "add": ["attacker"], "send": [["attacker", "server", "POST + id", "bad"]], "hot": ["server"], "notes": { "server": "addReview()" } }, "ask": { "text": "Somebody sends this POST without your form. Does addReview run?", "options": ["yes, it runs", "no, only for the form"], "answer": "yes, it runs" } }],
+    ["So ask inside: who is this?", "getUser looks at the cookie of the request. The script has none, so the function stops before it saves.", { "line": [9, 10], "web": { "send": [["attacker", "server", "no cookie", "bad"], ["server", "attacker", "500", "bad"]], "on": ["server"], "notes": { "server": "no user: stop" } } }],
+    ["And is the text fine?", "A rule in the form only helps people who use the form. A script can send 500 letters, or nothing at all.", { "line": [12, 13], "web": { "send": [["attacker", "server", "500 letters", "bad"]], "on": ["server"], "notes": { "server": "too long: stop" } } }]
+  ],
+  "ending": [
+    ["One function does the whole trip", "The form sends its fields, the server saves them, and the new page comes back.", { "file": "page.tsx", "line": 15, "web": { "send": [["browser", "server", "POST"], ["server", "db", "INSERT"], ["server", "browser", "new list"]] } }],
+    ["Treat it like a public address", "Who is asking, and is the input fine? Check both in every Server Action, even if only one form uses it.", { "file": "actions.ts", "line": [9, 13], "web": { "on": ["server"], "notes": { "server": "check, then save" } } }]
+  ]
+}

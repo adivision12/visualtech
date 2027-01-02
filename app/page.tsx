@@ -9,13 +9,26 @@ import { LiveShow } from "@/features/home/live-show";
 import { PredictGame } from "@/features/home/predict-game";
 import { createShows } from "@/features/home/shows";
 import { LessonPicture } from "@/features/lesson-picture";
-import { readyLessons, subjects, type Subject } from "@/lib/catalog";
-import { lessonLinks, paths, slugsOf } from "@/lib/paths";
+import { readyLessons, subjectGroups, subjects, type Subject } from "@/lib/catalog";
+import { lessonLinks, pathsOf, slugsOf } from "@/lib/paths";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const pictures: Record<string, string> = { dsa: "trapping-rain-water", javascript: "event-loop", "system-design": "message-queue" };
+// The lesson whose picture stands for the whole subject.
+const pictures: Record<string, string> = {
+  dsa: "trapping-rain-water",
+  javascript: "event-loop",
+  react: "use-state",
+  nextjs: "file-routing",
+  nodejs: "node-event-loop",
+  typescript: "narrowing",
+  browser: "from-html-to-pixels",
+  sql: "inner-join",
+  "system-design": "message-queue",
+};
+
+const heroShows = ["use-state", "bubble-sort", "load-balancer"];
 
 const count = (subject: Subject) => subject.levels.flatMap(readyLessons).length;
 const total = subjects.reduce((sum, subject) => sum + count(subject), 0);
@@ -30,8 +43,8 @@ const steps = [
 const questions = [
   { question: "Is it really free?", answer: "Yes. All lessons are open, and you do not need an account." },
   { question: "Where is my progress saved?", answer: "In your own browser. We do not see it. On another device you start fresh, and when you delete your browser data it is gone." },
-  { question: "I am new. Where do I start?", answer: "If you can write a loop and a function, take the path “DSA from zero”. If you work with JavaScript already, start with “Frontend interview”." },
-  { question: "How do I know the lessons are right?", answer: "Tests run the code of every algorithm in four languages and compare the answers with the animation. The JavaScript programs are really run. If you still find a mistake, every lesson has a link to tell us." },
+  { question: "I am new. Where do I start?", answer: "With a roadmap. “Frontend developer”, “Backend developer” and “Full stack developer” show the whole way, from the language to the interview. Only for algorithms, take “DSA from zero”." },
+  { question: "How do I know the lessons are right?", answer: "Tests run the code of every algorithm in four languages and compare the answers with the animation. The JavaScript, React and Node.js programs are really run. If you still find a mistake, every lesson has a link to tell us." },
   { question: "Is an AI answering me while I learn?", answer: "No. The text of a lesson is fixed and was checked before it went online, so everyone sees the same. We plan a small AI helper for your own questions, and it will be marked clearly." },
 ];
 
@@ -60,11 +73,11 @@ export default function Home() {
           <div>
             <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl xl:text-6xl">See how code works, one step at a time</h1>
             <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted">
-              {total} visual lessons for algorithms, JavaScript and system design. Watch each step, predict the next one, and understand why.
+              {total} visual lessons, from algorithms to React, Node.js and system design. Watch each step, predict the next one, and understand why.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/paths/dsa-from-zero" className="button button-main">
-                Start from zero
+              <Link href="/roadmap" className="button button-main">
+                Find your roadmap
               </Link>
               <a href="#subjects" className="button">
                 See all subjects
@@ -72,17 +85,29 @@ export default function Home() {
             </div>
             <p className="mt-5 text-muted">Free, and without a login.</p>
           </div>
-          {/* One lesson of each subject. */}
-          <LiveShow shows={createShows(["bubble-sort", "event-loop", "load-balancer"])} hrefs={hrefs(["bubble-sort", "event-loop", "load-balancer"])} />
+          <LiveShow shows={createShows(heroShows)} hrefs={Object.fromEntries(heroShows.map((slug) => [slug, lessonLinks[slug].href]))} />
         </div>
       </section>
 
       <section id="subjects" className="mx-auto w-full max-w-7xl scroll-mt-4 px-5 pt-16 sm:px-8 lg:pt-24">
         <h2 className="text-3xl font-semibold sm:text-4xl">What do you want to understand?</h2>
-        <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
-          {subjects.map((subject) => (
-            <SubjectCard key={subject.slug} subject={subject} />
-          ))}
+        <div className="mt-8 grid grid-cols-1 gap-x-5 gap-y-10 xl:grid-cols-2">
+          {subjectGroups.map((group) => {
+            const isWide = group.subjects.length > 2;
+            return (
+              <section key={group.name} className={isWide ? "xl:col-span-2" : ""}>
+                <h3 className="text-xl font-semibold">{group.name}</h3>
+                <p className="mt-1 text-muted">{group.about}</p>
+                <div className={`mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 ${isWide ? "lg:grid-cols-6" : ""}`}>
+                  {group.subjects.map((subject, i) => (
+                    <div key={subject.slug} className={isWide ? shareOfRow(i, group.subjects.length) : ""}>
+                      <SubjectCard subject={subject} />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
         </div>
       </section>
 
@@ -109,10 +134,10 @@ export default function Home() {
 
       <section className="border-y border-line bg-soft">
         <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
-          <h2 className="text-3xl font-semibold sm:text-4xl">Have a goal? Follow a path</h2>
-          <p className="mt-4 max-w-[60ch] text-lg text-muted">The right lessons in the right order. Your place is remembered.</p>
+          <h2 className="text-3xl font-semibold sm:text-4xl">A roadmap for the job you want</h2>
+          <p className="mt-4 max-w-[60ch] text-lg text-muted">The right lessons in the right order, from the first one to the interview. Your place is remembered.</p>
           <ul className="mt-8 divide-y divide-line border-y border-line">
-            {paths.map((path) => (
+            {pathsOf("job").map((path) => (
               <li key={path.slug} className="group relative grid items-center gap-x-10 gap-y-3 py-6 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
                 <div>
                   <h3 className="text-xl font-semibold">
@@ -129,6 +154,14 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/roadmap" className="button">
+              See the roadmaps
+            </Link>
+            <Link href="/paths" className="button">
+              All learning paths
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -143,7 +176,8 @@ export default function Home() {
           <dl className="divide-y divide-stage-line/40 border-y border-stage-line/40">
             {[
               ["Algorithms", "It works, but is it fast enough?"],
-              ["JavaScript", "Why does this print in the wrong order?"],
+              ["React", "Why does this component render so often?"],
+              ["Node.js", "What if a thousand people ask at once?"],
               ["System design", "What happens when this server stops?"],
             ].map(([subject, text]) => (
               <div key={subject} className="py-5">
@@ -161,9 +195,6 @@ export default function Home() {
         <div className="mt-8">
           <ComingGrid />
         </div>
-        <Link href="/roadmap" className="button mt-10">
-          See the whole roadmap
-        </Link>
       </section>
 
       <div className="border-t border-line">
@@ -185,30 +216,28 @@ export default function Home() {
   );
 }
 
-const hrefs = (slugs: string[]) => Object.fromEntries(slugs.map((slug) => [slug, lessonLinks[slug].href]));
+// Three cards in a row, or two on a tablet. The cards of the last row share it, so no place stays empty.
+const shareOfRow = (i: number, count: number) =>
+  `${count % 2 === 1 && i === count - 1 ? "sm:max-lg:col-span-2" : ""} ${count % 3 === 2 && i >= count - 2 ? "lg:col-span-3" : "lg:col-span-2"}`;
 
 function SubjectCard({ subject }: { subject: Subject }) {
   return (
-    <article className="card relative flex flex-col overflow-clip">
-      <LessonPicture slug={pictures[subject.slug]} />
-      <div className="flex flex-1 flex-col p-6">
-        <div className="flex items-center gap-3">
-          <SubjectIcon slug={subject.slug} />
-          <h3 className="text-xl font-semibold">
+    <article className="card relative flex h-full flex-col overflow-clip">
+      {/* On a phone the pictures of nine subjects would make a very long page. */}
+      <div className="max-sm:hidden">
+        <LessonPicture slug={pictures[subject.slug]} />
+      </div>
+      <div className="flex flex-1 items-start gap-4 p-4 sm:p-5">
+        <SubjectIcon slug={subject.slug} />
+        <div>
+          <h4 className="text-lg leading-tight font-semibold">
             <Link href={`/${subject.slug}`} className="cover">
               {subject.name}
             </Link>
-          </h3>
+          </h4>
+          <p className="mt-1 text-muted">{subject.about}</p>
+          <p className="mt-2 text-sm font-medium">{count(subject)} lessons</p>
         </div>
-        <p className="mt-4 text-muted">{subject.about}</p>
-        <dl className="mt-5 border-t border-line pt-3 text-sm">
-          {subject.levels.map((level) => (
-            <div key={level.slug} className="flex justify-between gap-4 py-1">
-              <dt>{level.name}</dt>
-              <dd className="text-muted">{readyLessons(level).length} lessons</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </article>
   );

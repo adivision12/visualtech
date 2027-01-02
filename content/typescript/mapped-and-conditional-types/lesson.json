@@ -1,0 +1,44 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "loop": { "kind": "table", "title": "What the type becomes", "columns": ["K", "T[K]", "result"], "start": [["name", "string", ""], ["age", "number", ""], ["tags", "string[]", ""]] }
+  },
+  "ideas": [
+    "A mapped type is a loop: [K in keyof T] goes through all names of T and gives each one a type.",
+    "A conditional type is an if: T extends A ? B : C gives B when T fits A, and C when not.",
+    "infer gives a name to a part of the type, so you can use this part.",
+    "With a union, the if asks for each member alone and puts the answers together."
+  ],
+  "uses": [
+    ["Where you see it", "Partial, Pick, Record, Exclude and ReturnType are made like this. Form libraries use it to get the type of the errors from the type of the form."],
+    ["Common mistake", "Building a clever type that nobody can read. If two lines of normal types do the same, take the two lines."],
+    ["No splitting", "Put both sides in brackets, [T] extends [any[]], and a union is asked as a whole and not member by member."]
+  ],
+  "interview": [
+    ["How would you write Partial yourself?", "type MyPartial<T> = { [K in keyof T]?: T[K] }. The loop goes through all names, the ? makes each field optional, and T[K] keeps its old type."],
+    ["What does infer do?", "It works inside a conditional type. T extends (infer I)[] asks if T is a list and calls the type of its items I. Then you can return I. ReturnType uses the same idea for the result of a function."],
+    ["What is a distributive conditional type?", "When T is a union, the condition is used on each member alone. So ItemOf<string[] | number> gives string | number. It happens when T itself stands in front of extends. Brackets around both sides stop it."]
+  ],
+  "intro": [
+    ["A form about a user", "For every field, you want to know: has the person touched it? That is a type with the same names.", { "file": "main.ts", "line": [1, 5], "loop": { "rows": [["name", "string", "*?"], ["age", "number", "*?"], ["tags", "string[]", "*?"]] } }],
+    ["You can write a loop for types", "Read line 7 like a loop: for each name K in T, the new field is a boolean.", { "line": 7, "loop": { "on": [0, 1, 2], "rows": [["name", "string", ""], ["age", "number", ""], ["tags", "string[]", ""]] } }]
+  ],
+  "running": [
+    ["The loop starts with name", "keyof T gives the names of User. The first K is “name”, and it gets the type after the colon.", { "line": 7, "loop": { "rows": [["name", "string", "*boolean"], ["age", "number", ""], ["tags", "string[]", ""]], "on": [0] } }],
+    ["age and tags follow", "The old types do not matter here. Behind the colon stands boolean, so every field gets a boolean.", { "line": [7, 12], "hover": { "touched": "Touched<User>" }, "loop": { "rows": [["name", "string", "boolean"], ["age", "number", "*boolean"], ["tags", "string[]", "*boolean"]], "on": [1, 2] } }],
+    ["No field can be forgotten", "When User gets a new field, Touched has it too. Then the compiler shows you every object that misses it.", { "file": "wrong.ts", "line": [9, 11], "error": "Property 'tags' is missing in type…", "loop": { "rows": [["name", "string", "+boolean"], ["age", "number", "+boolean"], ["tags", "string[]", "!none"]] } }],
+    ["T[K] keeps the old type", "Now T[K] stands behind the colon, and the ? makes each field optional. Partial is made exactly like this.", { "file": "main.ts", "line": [8, 14], "print": "true 20", "hover": { "some": "Loose<User>" }, "loop": { "rows": [["name", "string", "string?"], ["age", "number", "number?"], ["tags", "string[]", "string[]?"]], "on": [0, 1, 2] }, "ask": { "text": "Loose uses ?: T[K] in the loop. What is age in Loose<User>?", "options": ["boolean", "number, optional"], "answer": "number, optional" } }],
+    ["Now an if for types", "Is T a list of something? If yes, take the type of the items. If not, take T as it is.", { "line": 16, "hover": { "ItemOf": "T extends (infer I)[] ? I : T" }, "loop": { "columns": ["a list?", "T", "ItemOf"], "rows": [["", "string[]", ""], ["", "number", ""]], "on": [0, 1] } }],
+    ["string[] gives string", "string[] is a list. infer I gives a name to the part in front of the [], and that is string.", { "line": 17, "hover": { "Tag": "string" }, "loop": { "rows": [["+yes", "string[]", "+string"], ["", "number", ""]], "on": [0] } }],
+    ["number stays a number", "It is not a list. So the part after the colon is used, and that is T itself.", { "line": 18, "hover": { "Age": "number" }, "loop": { "rows": [["+yes", "string[]", "+string"], ["!no", "number", "+number"]], "on": [1] }, "ask": { "text": "number is not a list. What does ItemOf<number> give?", "options": ["number", "never", "an error"], "answer": "number" } }],
+    ["A union goes in member by member", "TypeScript asks for string[] and for number alone, and joins the answers: string | number.", { "line": 19, "hover": { "Both": "string | number" }, "loop": { "on": [0, 1] }, "ask": { "text": "What does ItemOf<string[] | number> give?", "options": ["string[] | number", "string | number"], "answer": "string | number" } }],
+    ["The loop and the if together", "Search goes through the fields, and ItemOf opens the lists. So you look for one tag, and not for a list.", { "line": 21, "hover": { "Search": "{ [K in keyof T]?: ItemOf<T[K]> | undefined; }" }, "loop": { "columns": ["K", "T[K]", "Search"], "rows": [["name", "string", "string?"], ["age", "number", "number?"], ["tags", "string[]", "*string?"]], "on": [2] } }],
+    ["One tag is the right value", "All fields are optional, so the tag alone is enough.", { "line": [22, 23], "hover": { "tags": "string" }, "print": "tea", "loop": { "rows": [["name", "string", "~string?"], ["age", "number", "~number?"], ["tags", "string[]", "+string?"]] } }],
+    ["A list of tags does not fit", "You wrote the type of User once. The rules for the search came out of it by themselves.", { "file": "wrong.ts", "line": 15, "error": "Type 'string[]' is not assignable to type 'string'.", "loop": { "rows": [["name", "string", "~string?"], ["age", "number", "~number?"], ["tags", "string[]", "!string?"]] } }]
+  ],
+  "ending": [
+    ["Read such a type in small steps", "Take one real type, go through the names one by one, and write down what each field becomes.", { "file": "main.ts", "line": [7, 8], "loop": { "columns": ["K", "T[K]", "Loose"], "rows": [["name", "string", "string?"], ["age", "number", "number?"], ["tags", "string[]", "string[]?"]], "done": [0, 1, 2] } }],
+    ["Look at the ready ones first", "Partial, Pick, Omit and Record do most of the work. Build your own only when none of them fits.", { "line": [16, 21], "loop": { "on": [0, 1, 2] } }]
+  ]
+}

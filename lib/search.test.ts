@@ -24,6 +24,14 @@ test("finds the names people use for the same lesson", () => {
   assert.ok(find("bfs").includes("Breadth-first search"));
 });
 
+test("finds a name in code with and without a space", () => {
+  assert.equal(find("useEffect")[0], "useEffect");
+  assert.equal(find("use effect")[0], "useEffect");
+  assert.equal(find("cache components")[0], "Static shell, fresh holes");
+  assert.equal(find("strict mode")[0], "Clean up an effect");
+  assert.equal(find("acid")[0], "Transactions");
+});
+
 test("ready lessons come before planned ones", () => {
   const slugs = searchLessons(index, "search").map(({ slug, titleText }) => titleText.startsWith("search") && Boolean(slug));
   assert.ok(slugs[0]);

@@ -1,0 +1,52 @@
+{
+  "files": ["index.html", "app.js"],
+  "panels": {
+    "screen": { "kind": "screen", "title": "On the phone", "sketch": true },
+    "loads": {
+      "kind": "lists",
+      "lists": { "wait": "Waits", "asked": "Asked for", "calls": "isIntersecting" },
+      "rows": [["wait", "asked"], ["calls"]],
+      "later": ["calls"],
+      "beside": true
+    }
+  },
+  "ideas": [
+    "loading=\"lazy\" lets a picture wait until it is near the screen.",
+    "Never use it for the big picture at the top. That one has to come first.",
+    "Give each picture a width and a height. Without them, all of them seem to be near.",
+    "IntersectionObserver tells your own code when an element comes near the screen."
+  ],
+  "uses": [
+    ["Where you see it", "Long pages with products, comments or news. loading=\"lazy\" also works for an iframe, such as a map or a video."],
+    ["Common mistake", "Writing lazy on every picture. The biggest one at the top then starts later, and the page feels slow."],
+    ["A list without an end", "People cannot reach what is below it. Often a button with the words Load more is the better choice."]
+  ],
+  "interview": [
+    ["How does loading=\"lazy\" work?", "The browser does not ask for the picture when it reads the HTML. It waits until the layout is known and the picture is near the screen. How near is not the same in all browsers."],
+    ["Which pictures should not be lazy?", "Those that people see at the start, above all the biggest one. A lazy picture has to wait for the layout, so it starts later. That makes the LCP worse."],
+    ["Why IntersectionObserver and not a scroll event?", "A scroll event comes again and again, and your code has to measure each time. An observer is called only when the element comes near or goes away. The browser does the watching."]
+  ],
+  "intro": [
+    ["41 pictures, and one small screen", "At first Asha sees the shop and one bread. The other 39 are far below, and maybe nobody scrolls there.", { "line": [4, 9], "screen": ["# Bakery", "% Our shop", "% Bread 1"] }],
+    ["A normal page loads all 41", "The browser asks for a picture as soon as it reads the img tag. That is slow, and it costs mobile data.", { "line": [7, 9], "loads": { "asked": ["shop.jpg", "bread-1.jpg", "!bread-20.jpg", "!bread-40.jpg"], "on": ["asked"] } }]
+  ],
+  "running": [
+    ["loading=\"lazy\" says: wait", "Each bread waits until it comes near the screen. The shop picture does not have this word.", { "line": 7, "loads": { "asked": [], "wait": ["shop.jpg", "bread-1.jpg", "bread-20.jpg", "bread-40.jpg"], "on": ["wait"] } }],
+    ["shop.jpg is asked for at once", "It is the biggest thing at the top. With lazy it would start later, and the page would feel slow.", { "line": [4, 5], "loads": { "asked": ["*shop.jpg"], "wait": ["bread-1.jpg", "bread-20.jpg", "bread-40.jpg"] } }],
+    ["bread-1 is near, so it comes too", "Of our 41 pictures, Chrome asked for 11 at the start, Firefox for 4 and Safari for 5. Each has its own idea of near.", { "line": [7, 8], "loads": { "asked": ["shop.jpg", "*bread-1.jpg"], "wait": ["bread-20.jpg", "bread-40.jpg"] } }],
+    ["Without a size, it asks for all 41", "A picture without a size is 0 px high before it is here. So all the breads stand at the top, near the screen.", { "line": 8, "loads": { "asked": ["shop.jpg", "bread-1.jpg", "!bread-20.jpg", "!bread-40.jpg"], "wait": [], "on": ["asked"] }, "ask": { "text": "We forget width and height. How many pictures does the browser ask for at the start?", "options": ["only the near ones", "all 41"], "answer": "all 41" } }],
+    ["With a size, the far ones wait", "Now the browser keeps 350 px free for each bread. So bread-40 is about 14 000 px down the page.", { "line": 8, "loads": { "asked": ["shop.jpg", "bread-1.jpg"], "wait": ["bread-20.jpg", "bread-40.jpg"], "on": ["wait"] } }],
+    ["Asha scrolls down to bread 18", "bread-20 is still below the screen, but it is asked for already. So it can be there in time.", { "line": [7, 9], "screen": ["% Bread 18", "% Bread 19"], "loads": { "asked": ["shop.jpg", "bread-1.jpg", "*bread-20.jpg"], "wait": ["bread-40.jpg"] } }],
+    ["The reviews can wait in the same way", "For data there is no lazy attribute. So an observer watches an empty div below the list. We call it the end.", { "file": "app.js", "line": [18, 24], "loads": { "asked": ["reviews 1-10"], "wait": ["reviews 11-20", "reviews 21-30"], "on": ["wait"] } }],
+    ["Yes, the first call comes at once", "observe always reports once at the start. So we have to look at isIntersecting. It is false: the end is not near.", { "line": [19, 21], "loads": { "calls": ["*1|false"], "on": ["calls"] }, "ask": { "text": "The end is far below the screen. Is our function called now?", "options": ["yes", "no"], "answer": "yes" } }],
+    ["Asha comes to the last review", "true: the end is near, and we load page 2. rootMargin makes the observer begin 300 px before the end is seen.", { "line": [20, 22], "screen": ["# Reviews", "- Review 9", "- Review 10"], "loads": { "calls": ["1|false", "*2|true"], "asked": ["reviews 1-10", "*reviews 11-20"], "wait": ["reviews 21-30"], "on": ["calls"] } }],
+    ["Nobody watches while we load", "Otherwise the observer could call us again before the answer is here. Then the same page would come twice.", { "line": [6, 8], "loads": { "on": ["asked"] } }],
+    ["Ten new reviews push the end down", "They are 180 px high. So the end is now 180 px below the screen.", { "line": [10, 14], "screen": ["- Review 10", "- Review 11", "- Review 12"], "loads": { "asked": ["reviews 1-10", "+reviews 11-20"] } }],
+    ["Ten more reviews, the end is still near", "180 px is less than 300 px. observe reports at once again, so the list does not stop too early.", { "line": 15, "loads": { "calls": ["1|false", "2|true", "*3|true"], "asked": ["reviews 1-10", "+reviews 11-20", "*reviews 21-30"], "wait": [], "on": ["calls"] }, "ask": { "text": "We observe the end again. It is 180 px below the screen, and the margin is 300 px. What happens?", "options": ["nothing", "ten more reviews"], "answer": "ten more reviews" } }],
+    ["Now the end is far enough away", "It is 360 px below the screen. The observer says false, and is quiet until Asha scrolls on.", { "line": [19, 22], "loads": { "calls": ["1|false", "2|true", "3|true", "*4|false"], "asked": ["reviews 1-10", "+reviews 11-20", "+reviews 21-30"], "on": ["calls"] } }]
+  ],
+  "ending": [
+    ["Load what is near, not everything", "lazy for pictures, an observer for your own code. Both begin a little before the person can see it.", { "line": [18, 24], "loads": { "on": ["asked"] } }],
+    ["The top of the page never waits", "What people see first has to come first. Use lazy only for things below the screen.", { "file": "index.html", "line": [4, 5], "screen": ["# Bakery", "% Our shop", "% Bread 1"] }]
+  ]
+}

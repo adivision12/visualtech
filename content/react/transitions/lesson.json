@@ -1,0 +1,44 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "work": { "kind": "time", "title": "What React works on", "lanes": ["Transition: the field", "Transition: the list", "One render: field and list"], "end": 20, "unit": "steps" },
+    "screen": { "kind": "screen", "title": "The page", "beside": true }
+  },
+  "ideas": [
+    "Some updates are urgent, such as a letter in a field. Others can wait, such as a long list.",
+    "startTransition marks an update that can wait. React renders it in small pieces.",
+    "When something urgent comes in between, React stops the slow render and starts it again later.",
+    "A transition does not make the list faster. It keeps the page quick while the list is rendered."
+  ],
+  "uses": [
+    ["Where you see it", "A search over a long list, a switch between two big tabs, going to another page."],
+    ["Common mistake", "Putting setText of the field into startTransition. The field must show each letter at once, so its state has to stay urgent."],
+    ["What it cannot do", "React only stops between two components. One single component that needs a whole second still blocks the page."]
+  ],
+  "interview": [
+    ["What does startTransition do?", "It marks the state updates inside it as not urgent. React renders them in the background, and it can stop this render when a click or a key comes. Until the new screen is ready, the old one stays."],
+    ["What is the difference between useTransition and useDeferredValue?", "useTransition wraps the line that sets the state, and gives you isPending. useDeferredValue wraps a value, for example a prop, when you do not have the setter. In both cases the slow part is rendered later and can be stopped."],
+    ["How is this different from debounce?", "Debounce waits a fixed time and then renders in one block. A transition starts at once and can be stopped at any time. On a fast device there is almost no delay. To send fewer requests, you still need debounce."]
+  ],
+  "intro": [
+    ["Every key starts a slow list", "300 orders, and each one needs 2 ms. That is more than half a second of work for one letter.", { "line": [20, 30], "work": { "marks": [[0, "key 7"]] } }],
+    ["In one render, the field has to wait", "Field and list would be done together. The person presses 7 and sees nothing until the list is ready.", { "line": [7, 10], "work": { "bars": [["One render: field and list", 0, 10, "7 and list", "bad"]] } }],
+    ["So there are two states", "text is for the field, and it is urgent. search is for the list, and it may come a little later.", { "line": [4, 5], "work": {} }]
+  ],
+  "running": [
+    ["The page is ready", "The field is empty, and the list has nothing to look for.", { "line": [12, 16], "screen": ["(Order)", "Type a number up to 299"] }],
+    ["You type a 7", "setText is a normal update, so it is urgent. setSearch stands inside startTransition, so it can wait.", { "line": [8, 9], "type": ["Order", "7"], "work": { "bars": [["Transition: the field", 0, 2, "7"]] } }],
+    ["The field shows 7 at once", "In this render, Orders still gets the old search. It has memo, so React skips it, and the render is quick.", { "line": [13, 15], "link": ["work", "screen", "7"], "work": { "now": 2 }, "screen": ["(7)", "~ Searching…", "Type a number up to 299"] }],
+    ["Now the list for 7 begins", "React renders some orders, looks for new keys, and goes on. isPending is true all the time.", { "line": [23, 24], "print": "list for 7", "work": { "now": 4, "bars": [["Transition: the list", 2, 6, "for 7"]] } }],
+    ["The next key stops the list", "You press 7 again. A key is urgent, and nobody needs the list for 7 any more. React throws it away.", { "line": 9, "type": ["7", "77"], "work": { "now": 6, "bars": [["Transition: the list", 2, 6, "for 7", "bad"]], "marks": [[6, "key 7"]] }, "ask": { "text": "React is in the middle of the list, and you press a key. Then?", "options": ["React finishes the list", "React stops the list"], "answer": "React stops the list" } }],
+    ["The field shows 77 at once", "Look at the last lane: in one render, the page would not even show the first 7 yet.", { "line": 8, "link": ["work", "screen", "77"], "work": { "now": 8, "bars": [["Transition: the field", 6, 8, "77"], ["One render: field and list", 10, 20, "77 and list", "bad"]] }, "screen": ["(77)", "~ Searching…", "Type a number up to 299"] }],
+    ["React starts again with the newest search", "The list begins from the first order, this time for 77. Nobody presses a key now, so it can finish.", { "line": [23, 24], "print": "list for 77", "work": { "now": 12, "bars": [["Transition: the list", 8, 16, "for 77"]] } }],
+    ["Only the list for 77 is shown", "React puts it on the page when all of it is ready. isPending is false again, and Searching… goes away.", { "line": [14, 15], "wait": 9000, "link": ["work", "screen", "list"], "work": { "now": 16 }, "screen": ["(77)", "Order 77 is on its way"], "ask": { "text": "Two lists were started. Which ones did the person see?", "options": ["first 7, then 77", "only 77"], "answer": "only 77" } }]
+  ],
+  "ending": [
+    ["Without it, everything comes late", "Each key waits for a full list. The second 7 shows up long after it was pressed, and typing feels broken.", { "line": [7, 10], "work": { "now": 20 } }],
+    ["useDeferredValue is the sister", "Sometimes you only get the value, and no setter. Then useDeferredValue(text) gives you a copy that may come later.", { "line": 15, "work": {} }],
+    ["Ask: may this wait?", "What the person types or clicks may not. What is worked out from it often may.", { "line": [8, 9], "work": {} }]
+  ]
+}

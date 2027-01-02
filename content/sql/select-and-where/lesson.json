@@ -1,0 +1,45 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "products": { "kind": "table", "title": "products", "columns": ["id", "name", "price", "stock"], "start": [["1", "Lamp", "30", "4"], ["2", "Desk", "120", "2"], ["3", "Chair", "45", "0"], ["4", "Mug", "8", "9"], ["5", "Plant", "20", "3"]] },
+    "result": { "kind": "table", "title": "Result", "beside": true, "columns": ["id", "name", "price", "stock"] }
+  },
+  "ideas": [
+    "WHERE tests each row for itself. Only a row that passes is in the answer.",
+    "WHERE can use every column of the table, also one that you do not show.",
+    "Without ORDER BY, no order is promised. So LIMIT without ORDER BY gives you any rows.",
+    "An answer without rows is not an error."
+  ],
+  "uses": [
+    ["Where you see it", "Filters in a shop, search results, the ten newest messages: each of them is a WHERE, an ORDER BY and a LIMIT."],
+    ["Common mistake", "Putting text from a person into the query with +. It can change the whole query, and this is called SQL injection. Write WHERE price < ? and hand over the value separately."],
+    ["Other databases", "PostgreSQL, MySQL and SQLite know LIMIT. In SQL Server you write TOP, or OFFSET and FETCH."]
+  ],
+  "interview": [
+    ["Why should LIMIT always come with ORDER BY?", "Without ORDER BY, the database may return the rows in any order. Then LIMIT 10 gives any ten rows, and tomorrow it can be other ones. If two rows can be equal, add the id to ORDER BY as well."],
+    ["What is wrong with SELECT * in a program?", "It loads columns that nobody needs, and that costs time and memory. The answer also changes when somebody adds a column to the table. So name the columns that you use."],
+    ["What does WHERE a OR b AND c mean?", "AND is worked out before OR, so it means a OR (b AND c). Many wrong answers come from this. Write brackets as soon as you mix the two."]
+  ],
+  "intro": [
+    ["One row is one product", "The table has all products. A page of your shop needs only a few of them, and not every column.", { "line": 2, "products": { "on": [0] } }],
+    ["You say what you want, not how to find it", "There is no loop in SQL. You describe the rows that you need, and the database does the search.", { "line": [1, 5] }]
+  ],
+  "running": [
+    ["FROM takes the table products", "The database starts here, and not at SELECT. It needs the rows before it can test them.", { "line": 2, "products": { "on": [0, 1, 2, 3, 4] } }],
+    ["WHERE tests the first row: Lamp", "30 is below 50, and 4 are in stock. Both parts are true, so the row is kept.", { "line": 3, "link": ["products", "result", "Lamp"], "products": { "rows": [["1", "Lamp", "+30", "+4"], ["2", "Desk", "120", "2"], ["3", "Chair", "45", "0"], ["4", "Mug", "8", "9"], ["5", "Plant", "20", "3"]], "on": [0] }, "result": { "rows": [["1", "Lamp", "30", "4"]], "on": [0] } }],
+    ["Desk is too expensive", "120 is not below 50. With AND, one false part is enough, and the whole row is left out.", { "line": 3, "products": { "rows": [["1", "Lamp", "30", "4"], ["2", "Desk", "!120", "2"], ["3", "Chair", "45", "0"], ["4", "Mug", "8", "9"], ["5", "Plant", "20", "3"]], "on": [1], "done": [0] } }],
+    ["Chair is left out: both parts must be true", "45 is fine, but 0 is not more than 0. With OR instead of AND, the chair would be kept.", { "line": 3, "products": { "rows": [["1", "Lamp", "30", "4"], ["2", "Desk", "120", "2"], ["3", "Chair", "+45", "!0"], ["4", "Mug", "8", "9"], ["5", "Plant", "20", "3"]], "on": [2], "done": [0], "off": [1] }, "ask": { "text": "Chair costs 45, but its stock is 0. Is it kept?", "options": ["yes, 45 is below 50", "no, both must be true"], "answer": "no, both must be true" } }],
+    ["Mug and Plant pass the test", "Each row is tested for itself. It does not know anything about the other rows.", { "line": 3, "link": ["products", "result", "2 rows"], "products": { "rows": [["1", "Lamp", "30", "4"], ["2", "Desk", "120", "2"], ["3", "Chair", "45", "0"], ["4", "Mug", "+8", "+9"], ["5", "Plant", "+20", "+3"]], "on": [3, 4], "done": [0], "off": [1, 2] }, "result": { "rows": [["1", "Lamp", "30", "4"], ["4", "Mug", "8", "9"], ["5", "Plant", "20", "3"]], "on": [1, 2] } }],
+    ["SELECT keeps two columns", "stock was only needed for the test. WHERE can use every column, also one that you do not show.", { "line": 1, "products": { "rows": [["1", "Lamp", "30", "4"], ["2", "Desk", "120", "2"], ["3", "Chair", "45", "0"], ["4", "Mug", "8", "9"], ["5", "Plant", "20", "3"]], "done": [0, 3, 4], "off": [1, 2] }, "result": { "columns": ["name", "price"], "rows": [["Lamp", "30"], ["Mug", "8"], ["Plant", "20"]], "on": [0, 1, 2] } }],
+    ["So far, no order is promised", "Today the rows stand as in the table. With a new index, it can be another order. So never rely on it.", { "line": [1, 3], "result": { "on": [0, 1, 2] }, "products": { "off": [1, 2] }, "ask": { "text": "ORDER BY has not run yet. Which order is promised?", "options": ["by id", "by name", "no order at all"], "answer": "no order at all" } }],
+    ["ORDER BY price DESC sorts the rows", "DESC means from high to low. If you write nothing, you get ASC, from low to high.", { "line": 4, "products": { "off": [1, 2] }, "result": { "rows": [["Lamp", "*30"], ["Plant", "*20"], ["Mug", "*8"]] } }],
+    ["LIMIT 2 cuts after the second row", "It counts after the sorting. That is why you get the two highest prices, and not any two rows.", { "line": 5, "products": { "off": [1, 2] }, "result": { "rows": [["Lamp", "30"], ["Plant", "20"], ["Mug", "8"]], "done": [0, 1], "off": [2] } }],
+    ["Two rows come back", "The table itself is as before. SELECT only reads, and never changes or deletes a row.", { "line": [1, 5], "query": 1, "link": ["products", "result", "2 rows"], "result": { "rows": [["Lamp", "30"], ["Plant", "20"]], "done": [0, 1] } }],
+    ["Now you get no rows, and no error", "An empty answer is a normal answer. Your program has to expect it, before it reads the first row.", { "line": [7, 9], "query": 2, "products": { "rows": [["1", "Lamp", "!30", "4"], ["2", "Desk", "!120", "2"], ["3", "Chair", "!45", "0"], ["4", "Mug", "!8", "9"], ["5", "Plant", "!20", "3"]], "off": [0, 1, 2, 3, 4] }, "result": { "none": true }, "ask": { "text": "No product costs more than 500. What do you get?", "options": ["an error", "NULL", "no rows"], "answer": "no rows" } }]
+  ],
+  "ending": [
+    ["Each row has to pass the test", "FROM brings the rows, WHERE keeps the right ones, SELECT picks the columns. Then come ORDER BY and LIMIT.", { "line": [1, 5], "products": { "rows": [["1", "Lamp", "30", "4"], ["2", "Desk", "120", "2"], ["3", "Chair", "45", "0"], ["4", "Mug", "8", "9"], ["5", "Plant", "20", "3"]], "done": [0, 3, 4], "off": [1, 2] }, "result": { "rows": [["Lamp", "30"], ["Plant", "20"]], "done": [0, 1] } }],
+    ["Let the database do the filtering", "Do not load all rows and filter them in your program. The database sends only what you need, and can use an index.", { "line": 3, "products": { "done": [0, 4], "off": [1, 2, 3] }, "link": ["products", "result", "2 rows"] }]
+  ]
+}

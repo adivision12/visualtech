@@ -1,0 +1,41 @@
+{
+  "files": ["main.ts", "wrong.ts"],
+  "run": "typescript",
+  "panels": {
+    "data": { "kind": "lists", "lists": { "says": "The type says", "real": "Really there", "asks": "isUser asks" }, "rows": [["says", "real"], ["asks"]], "later": ["asks"] }
+  },
+  "ideas": [
+    "JSON.parse gives any. TypeScript cannot know what a server will send.",
+    "“as User” is a claim and not a check. It is removed before the program runs.",
+    "A function that returns “value is User” checks the real data, and TypeScript trusts its answer.",
+    "Write unknown for data from outside. Then the compiler reminds you of the check."
+  ],
+  "uses": [
+    ["Where you see it", "Answers of fetch, JSON files, localStorage, form fields, messages from other programs and the variables in process.env."],
+    ["Common mistake", "const user: User = await response.json(). json() gives any, so this line has no error and no check."],
+    ["For big objects", "Libraries such as Zod do this work. You describe the data once, and you get the check and the type from it."]
+  ],
+  "interview": [
+    ["What is a type guard?", "A check that runs and that TypeScript understands, such as typeof or “in”. You can also write your own: a function that returns value is User. When it gives true, TypeScript treats the value as a User."],
+    ["What is the problem with “as User”?", "It tells the compiler to believe you, and nothing is checked. If the data is different, the error comes later, in another line, and it is hard to find. Use it only when you really know more than the compiler."],
+    ["Does TypeScript check the body of a type guard?", "No. It only checks that you return a boolean. If your function gives true for everything, TypeScript believes it. So keep guards short, and test them with wrong data."]
+  ],
+  "intro": [
+    ["greet trusts the type", "Every User has a name that is a text. In your own code, TypeScript takes care of that.", { "file": "main.ts", "line": [1, 4], "data": { "says": ["*t|name: string"] } }],
+    ["But this text comes from a server", "There, somebody has given the field a new name. Your type does not know about it.", { "line": 7, "data": { "real": ["*r|fullName: \"Ben\""] } }]
+  ],
+  "running": [
+    ["JSON.parse gives any", "The text is read while the program runs. The compiler cannot look into it, so it has no idea.", { "line": 9, "hover": { "parse": "(text: string, reviver?: ((this: any, key: string, value: any) => any) | undefined) => any" }, "data": { "says": ["*t|any"] } }],
+    ["“as User” claims that it fits", "TypeScript believes you from here on. But nobody compares the two sides.", { "line": 9, "hover": { "user": "User" }, "data": { "says": ["*t|name: string"] } }],
+    ["greet fails later", "There is no name, so toUpperCase is called on undefined. The mistake is in line 9, but the error comes from line 3.", { "line": [10, 14], "print": "!TypeError: Cannot read properties of undefined (reading 'toUpperCase')", "data": { "says": ["!t|name: string"], "real": ["!r|fullName: \"Ben\""] }, "ask": { "text": "“as User” gave no error. What happens in greet(user)?", "options": ["it prints “Hi BEN”", "it fails"], "answer": "it fails" } }],
+    ["unknown does not go through", "Write unknown, and TypeScript stops you before the program runs. Now you have to look at the data first.", { "file": "wrong.ts", "line": [8, 9], "error": "Argument of type 'unknown' is not assignable to parameter of type 'User'.", "data": { "says": ["!t|unknown"], "real": ["r|fullName: \"Ben\""] } }],
+    ["A function that gives a promise", "“value is User” means: if I return true, this value is a User. TypeScript uses this answer.", { "file": "main.ts", "line": 16, "hover": { "isUser": "(value: unknown) => value is User" }, "data": { "says": ["t|unknown"], "real": [], "asks": ["an object?", "has name?", "a text?"], "on": ["asks"] } }],
+    ["It asks three real questions", "typeof, === and “in” are JavaScript. So they are still there when the data arrives.", { "line": [17, 19], "data": { "asks": ["*an object?", "*has name?", "*a text?"] } }],
+    ["The first answer is a User", "It passes all three questions. Inside this if, TypeScript treats data as a User, and it is true.", { "line": [23, 24], "hover": { "data": "User" }, "print": "Hi ASHA", "data": { "says": ["+t|name: string"], "real": ["+g|name: \"Asha\""], "asks": ["+an object?", "+has name?", "+a text?"] } }],
+    ["The second one is no user", "The field name is missing, so isUser gives false. The program goes on, and you decide what to show.", { "line": [23, 25], "hover": { "data": "unknown" }, "print": "no user", "data": { "says": ["t|unknown"], "real": ["r|fullName: \"Ben\""], "asks": ["+an object?", "!has name?", "~a text?"] }, "ask": { "text": "Now the answer with fullName comes. What is printed?", "options": ["Hi BEN", "no user", "a TypeError"], "answer": "no user" } }]
+  ],
+  "ending": [
+    ["Check once, where the data comes in", "Right after fetch or JSON.parse. Behind this line, the types are true, and nobody has to check again.", { "line": [22, 26], "data": { "says": ["+t|name: string"], "real": ["+g|name: \"Asha\""], "asks": ["+an object?", "+has name?", "+a text?"] } }],
+    ["A claim is not a check", "“as” changes what TypeScript believes. It does not change what the server has sent.", { "line": 9, "data": { "says": ["!t|name: string"], "real": ["!r|fullName: \"Ben\""], "asks": ["~an object?", "~has name?", "~a text?"] } }]
+  ]
+}

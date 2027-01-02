@@ -1,0 +1,54 @@
+{
+  "files": ["main.js", "database.js", "deploy.js"],
+  "run": "node",
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "asha": { "label": "Asha", "at": [0, 0] },
+        "ben": { "label": "Ben", "at": [0, 1] },
+        "server": { "label": "Node server", "at": [1, 0.5] },
+        "db": { "label": "Database", "at": [2, 0] },
+        "deploy": { "label": "Deploy tool", "at": [2, 1] }
+      },
+      "links": [["asha", "server"], ["ben", "server"], ["server", "db"], ["deploy", "server"]]
+    },
+    "plan": { "kind": "lists", "lists": { "plan": "The plan for the end" }, "rows": [["plan"]], "start": { "plan": ["1|take nothing new", "2|finish open ones", "3|close database", "4|leave"] } }
+  },
+  "ideas": [
+    "SIGTERM is a polite request to stop. Without your own code for it, Node.js ends at once.",
+    "server.close() takes no new connections and lets the open requests finish.",
+    "Close the database only after the last answer, because the open requests still need it.",
+    "Set a time limit, so that one request that hangs cannot hold the server forever."
+  ],
+  "uses": [
+    ["Where you see it", "Every time a new version goes live, and when a container moves to another machine. Docker and Kubernetes both send SIGTERM first."],
+    ["Common mistake", "Starting the server in a container with npm start. The signal goes to npm first and may not reach your program. Start node itself."],
+    ["On Windows", "There is no real SIGTERM. Another program that sends it ends your server at once, so test this on Linux, macOS or in a container."]
+  ],
+  "interview": [
+    ["What is a graceful shutdown?", "The server gets a signal to stop, but it does not stop at once. It takes no new requests, finishes the open ones, closes the database, and then it ends. So nobody loses an answer when a new version goes live."],
+    ["What is the difference between SIGTERM and SIGKILL?", "A program can listen to SIGTERM and clean up first. SIGKILL cannot be caught, and the system ends the program at once. Docker sends SIGTERM, waits 10 seconds by default, and then sends SIGKILL."],
+    ["Why can server.close() take so long?", "It waits for all connections. An open request can hang, and a browser likes to keep its connection open after the answer. So send Connection: close with the last answers, and set a time limit."]
+  ],
+  "intro": [
+    ["A new version should go live", "So the old server has to stop. But it is never a quiet moment: someone is always waiting for an answer.", { "line": 20, "web": { "send": [["asha", "server", "order"]] } }],
+    ["Without a plan, the order is lost", "The deploy tool sends the signal SIGTERM. If you have no code for it, Node.js ends at once, and Asha gets an error.", { "line": 14, "web": { "send": [["deploy", "server", "SIGTERM"]], "down": ["server"], "cut": ["asha", "server"] }, "plan": { "plan": ["!1|take nothing new", "!2|finish open ones", "!3|close database", "4|leave"] } }]
+  ],
+  "running": [
+    ["This server listens to SIGTERM", "process.on keeps a function for the signal. Node.js does not end by itself any more, so your function has to do it.", { "line": [14, 18], "web": { "on": ["server"] }, "plan": { "plan": ["1|take nothing new", "2|finish open ones", "3|close database", "4|leave"], "on": ["plan"] } }],
+    ["Asha sends an order", "The payment takes a moment. Until the answer is sent, this request is open.", { "line": [7, 8], "print": "order from /Asha", "web": { "send": [["asha", "server", "order"]], "state": { "server": { "rows": ["Asha"] } }, "notes": { "server": "1 open" } } }],
+    ["SIGTERM comes in the middle", "deploy.js plays the deploy tool here. It wants the server to stop, but the payment of Asha is not done yet.", { "file": "deploy.js", "line": [14, 16], "print": "SIGTERM", "web": { "send": [["deploy", "server", "SIGTERM"]], "notes": { "server": "1 open" } } }],
+    ["The order of Asha can finish", "server.close() only stops new connections. It waits for the open request and breaks nothing.", { "file": "main.js", "line": 16, "web": { "on": ["server"], "notes": { "server": "1 open" } }, "plan": { "plan": ["+1|take nothing new", "*2|finish open ones", "3|close database", "4|leave"] }, "ask": { "text": "The server closes now. What about the open order of Asha?", "options": ["it is cut off", "it can finish"], "answer": "it can finish" } }],
+    ["A timer watches the plan", "One request could hang forever. So after 8 seconds the program leaves in any case. unref: the timer alone keeps nobody here.", { "line": 17, "web": { "on": ["server"], "notes": { "server": "8 s at most" } }, "plan": { "plan": ["+1|take nothing new", "2|finish open ones", "3|close database", "4|leave"], "on": ["plan"] } }],
+    ["Ben comes too late", "No one listens on port 4000 any more. In real life, the new version is already running and takes this order.", { "file": "deploy.js", "line": [7, 18], "print": "!Ben: ECONNREFUSED", "web": { "send": [["ben", "server", "order", "lost"]], "cut": ["ben", "server"], "notes": { "server": "1 open" } } }],
+    ["The order of Asha is saved", "The payment is done, and the server writes the order into the database.", { "file": "main.js", "line": 9, "web": { "send": [["server", "db", "save"]], "notes": { "server": "1 open" } } }],
+    ["Asha gets the answer", "Connection: close tells the browser to hang up now. An open connection would keep the server waiting for some seconds.", { "line": [10, 11], "print": "Asha: saved", "web": { "send": [["server", "asha", "saved"]], "state": { "server": { "rows": [] } } }, "plan": { "plan": ["+1|take nothing new", "+2|finish open ones", "*3|close database", "4|leave"] } }],
+    ["After the last answer, the database closes", "server.close calls this function when nothing is open any more. Now nobody needs the database.", { "file": "database.js", "line": [11, 15], "print": "db closed", "web": { "send": [["server", "db", "close"]], "off": ["asha", "ben"] }, "plan": { "plan": ["+1|take nothing new", "+2|finish open ones", "+3|close database", "*4|leave"] }, "ask": { "text": "When is it safe to close the database?", "options": ["right after SIGTERM", "after the last answer"], "answer": "after the last answer" } }],
+    ["The program ends by itself", "No server, no connection and no open request: nothing is left to do. The deploy tool sees that all went well.", { "file": "main.js", "line": [14, 18], "web": { "off": ["asha", "ben", "server", "db"], "on": ["deploy"] }, "plan": { "plan": ["+1|take nothing new", "+2|finish open ones", "+3|close database", "+4|leave"] } }]
+  ],
+  "ending": [
+    ["Always in this order", "First the door, then the open requests, then the database. In another order, someone gets an error.", { "line": [14, 18], "plan": { "on": ["plan"] } }],
+    ["Be faster than the next signal", "Docker waits 10 seconds by default. Then SIGKILL comes, and no program can stop that one. So 8 seconds is a good limit.", { "line": 17, "web": { "send": [["deploy", "server", "SIGKILL", "bad"]], "down": ["server"] } }]
+  ]
+}

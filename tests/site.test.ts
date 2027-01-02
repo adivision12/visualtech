@@ -6,6 +6,7 @@ import { createServer, type AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
 import { paths } from "../lib/paths.ts";
 import { readyLessons, subjects } from "../lib/catalog.ts";
+import { tourSubjects } from "../features/tour/lessons.ts";
 
 let server: ChildProcess;
 let site: string;
@@ -55,18 +56,22 @@ async function visit(path: string) {
   };
 }
 
+// The subjects that are told as code tours have all their interview questions on one page.
+const withInterview: readonly string[] = tourSubjects;
+
 const pages = [
   ...paths.map(({ slug, name }) => ({ path: `/paths/${slug}`, heading: name })),
   ...subjects.flatMap((subject) => [
-  { path: `/${subject.slug}`, heading: subject.name },
-  ...subject.levels.flatMap((level) => [
-    { path: `/${subject.slug}/${level.slug}`, heading: level.name },
-    ...readyLessons(level).map(({ slug, title }) => ({
-      path: `/${subject.slug}/${level.slug}/${slug}`,
-      heading: title,
-    })),
+    { path: `/${subject.slug}`, heading: subject.name },
+    ...(withInterview.includes(subject.slug) ? [{ path: `/${subject.slug}/interview`, heading: `${subject.shortName} interview questions` }] : []),
+    ...subject.levels.flatMap((level) => [
+      { path: `/${subject.slug}/${level.slug}`, heading: level.name },
+      ...readyLessons(level).map(({ slug, title }) => ({
+        path: `/${subject.slug}/${level.slug}/${slug}`,
+        heading: title,
+      })),
+    ]),
   ]),
-]),
 ];
 
 const allPaths = ["/", "/about", "/roadmap", "/privacy", "/paths", "/revise", ...pages.map(({ path }) => path)];

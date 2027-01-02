@@ -1,0 +1,47 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "work": {
+      "kind": "lists",
+      "lists": { "main": "Your code", "net": "Network", "wait": "Waiting", "pool": "Thread pool" },
+      "rows": [["main", "net"], ["wait", "pool"]]
+    }
+  },
+  "ideas": [
+    "Your JavaScript has one thread. Beside it, Node has a pool of 4 helper threads.",
+    "Files, hashing, compressing (zlib) and finding the address of a name (dns.lookup) use the pool. Network connections do not.",
+    "When all 4 are busy, the next job waits, even a tiny one.",
+    "UV_THREADPOOL_SIZE changes the number. It has to be set before the program starts."
+  ],
+  "uses": [
+    ["Where it matters", "Many people log in at the same moment. Each password hash takes a thread, and files have to wait behind them."],
+    ["A surprise", "A request to a name such as example.com first has to find its address with dns.lookup. This part does use the pool."],
+    ["Common mistake", "Calling pbkdf2Sync or scryptSync in a server. They do not use the pool. They block your only JavaScript thread."]
+  ],
+  "interview": [
+    ["Is Node.js single-threaded?", "Your JavaScript runs on one thread. But the library libuv has a pool of 4 more threads for files, some crypto functions, zlib and DNS lookups. And you can start worker threads yourself."],
+    ["Why does a network request not need a thread of the pool?", "The operating system can watch thousands of connections at once, and it tells Node when one of them has data. For files there is no such way that works everywhere, so a helper thread does the waiting."],
+    ["When would you change UV_THREADPOOL_SIZE?", "When many slow file or DNS jobs wait for a free thread while the processor has little to do. For hashing, more threads than processor cores do not help. I would measure first."]
+  ],
+  "intro": [
+    ["Your JavaScript has one thread", "If it waited for each file itself, nothing else could happen in the meantime.", { "line": [12, 22], "work": { "main": ["*main.js"], "on": ["main"] } }],
+    ["So Node keeps four helpers", "They are threads of libuv, a library inside Node. They do not run your code, they do slow jobs for it.", { "work": { "on": ["pool"] } }]
+  ],
+  "running": [
+    ["A short hash takes the first helper", "Hashing a password is slow on purpose. So pbkdf2 gives this job to the pool and returns at once.", { "line": 13, "work": { "main": ["*main.js"], "pool": ["*short hash"] } }],
+    ["Three long hashes take the others", "Each of them needs about four times as long. All four helpers are busy now.", { "line": [14, 16], "work": { "main": ["*main.js"], "pool": ["short hash", "*long hash 1", "*long hash 2", "*long hash 3"] } }],
+    ["Asking for a file size has to wait", "This is a tiny job, but files need a helper too. And Node does not start a fifth one.", { "line": 17, "work": { "main": ["*main.js"], "wait": ["~file size"], "on": ["wait"] }, "ask": { "text": "All 4 helpers are busy. Now we ask for the size of a file. And now?", "options": ["it has to wait", "a fifth helper starts"], "answer": "it has to wait" } }],
+    ["Next, we ask for a web page", "Your code is still free, because it only gives orders. fetch sends a request to our small server.", { "line": 19, "work": { "main": [], "net": ["*web page"] } }],
+    ["The web page is ready first", "The operating system watches the network, and it needs no helper for that. So nothing was in the way.", { "line": 20, "print": "web page is ready", "work": { "net": [], "main": ["*web page"], "on": ["main"] }, "ask": { "text": "What is ready first?", "options": ["short hash", "file size", "web page"], "answer": "web page" } }],
+    ["The short hash is done", "Its callback runs in your JavaScript, as always. And one helper is free again.", { "line": [7, 9], "print": "short hash is ready", "work": { "pool": ["long hash 1", "long hash 2", "long hash 3"], "main": ["*short hash"], "on": ["main"] } }],
+    ["The file size gets the free helper", "It waited all this time for a job that has nothing to do with files.", { "line": 17, "work": { "main": [], "wait": [], "pool": ["long hash 1", "long hash 2", "long hash 3", "*file size"], "on": ["pool"] } }],
+    ["A moment later it is ready", "The job itself was very quick. Nearly all of its time was waiting.", { "line": 17, "print": "file size is ready", "work": { "pool": ["long hash 1", "long hash 2", "long hash 3"], "main": ["*file size"] } }],
+    ["The long hashes end close together", "They did not wait for each other. Each one had its own helper, so they ran at the same time.", { "line": [14, 16], "print": ["long hash is ready", "long hash is ready", "long hash is ready"], "work": { "pool": [], "main": ["*three callbacks"] } }]
+  ],
+  "ending": [
+    ["You can have more helpers", "Start it with UV_THREADPOOL_SIZE=8 node main.js, and the file size does not wait any more.", { "line": 17, "work": { "main": [], "pool": ["short hash", "long hash 1", "long hash 2", "long hash 3", "*file size"], "on": ["pool"] } }],
+    ["More helpers are not more cores", "For hashing, more threads than processor cores do not help. They only share the same cores.", { "line": [13, 16], "work": { "pool": ["short hash", "long hash 1", "long hash 2", "long hash 3"] } }],
+    ["Know who shares the four", "Files, hashing, compressing with zlib, and dns.lookup. When one of them is slow, the others wait too.", { "line": [1, 2], "work": { "pool": ["*files", "*hashing", "*zlib", "*dns.lookup"], "on": ["pool"] } }]
+  ]
+}

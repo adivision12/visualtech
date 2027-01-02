@@ -1,0 +1,51 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "round": {
+      "kind": "lists",
+      "lists": { "field": "1 In the field", "change": "2 onChange", "render": "4 Render", "state": "3 State" },
+      "rows": [["field", "change"], ["render", "state"]]
+    },
+    "screen": { "kind": "screen", "beside": true }
+  },
+  "ideas": [
+    "With value, a field always shows the state. This is called a controlled input.",
+    "onChange runs after every key. It has to put the new text into the state.",
+    "When the state does not change, React puts the old text back, and nobody can type.",
+    "To clear or change a field, you change the state. You never touch the field."
+  ],
+  "uses": [
+    ["Where you see it", "A search that filters while you type, a counter of letters, a message that appears as soon as something is wrong."],
+    ["Common mistake", "Starting with useState() and no value. The field begins uncontrolled and React warns you later. Start with an empty text."],
+    ["Checkboxes", "They use checked in place of value, and event.target.checked in place of event.target.value."]
+  ],
+  "interview": [
+    ["What is the difference between controlled and uncontrolled inputs?", "A controlled input gets its value from the state, so your component always knows the text. An uncontrolled one keeps the text in the browser. You give it only a defaultValue, and read it later with a ref or from the form."],
+    ["Why can I not type in my input?", "It has a value, but the state does not change when you type. Either onChange is missing, or it does not set the state at once. React then puts the old value back after every key."],
+    ["When would you use an uncontrolled input?", "When you need the text only at the end, for example in a simple form that you send. There is no render for each key, and less code. File inputs are always uncontrolled."]
+  ],
+  "intro": [
+    ["A field has a memory of its own", "In a normal field, the browser keeps what you type. Your component does not know the text.", { "round": { "field": ["*t|typed text"], "on": ["field"] } }],
+    ["Now there are two places", "The text can be in the field and in the state. When they are different, which one is right?", { "round": { "state": ["*s|other text"], "on": ["field", "state"] } }],
+    ["With value, the state wins", "A field with value={code} shows what is in the state, and nothing else.", { "line": [19, 20], "round": { "field": ["*s|other text"], "state": ["s2|other text"], "on": ["state"] } }]
+  ],
+  "running": [
+    ["Both fields get their value", "The city comes from the state and is Rome. The code is still empty, so you see the placeholder.", { "line": [4, 6], "print": "App renders", "round": { "field": [], "state": ["city|city: Rome", "code|code: \"\""], "on": ["state"] }, "screen": ["(Rome)", "(Coupon)", "Your code:", "[Clear]"] }],
+    ["You press x, and it still says Rome", "The browser did put the x in. But it is gone before you can see it. What happened?", { "line": 18, "type": ["Rome", "Romex"], "round": { "field": ["*x|Romex"] }, "ask": { "text": "You press x at the end of Rome. What does the field show?", "options": ["Rome", "Romex"], "answer": "Rome" } }],
+    ["typeCity only prints the text", "React calls it with the new text. It should call setCity with it, but somebody forgot that line.", { "line": [8, 10], "print": "typed Romex", "round": { "field": [], "change": ["*x|Romex"] } }],
+    ["React puts Rome back", "The state is still Rome, and the field has to show the state. So every key is lost here.", { "line": 18, "round": { "change": ["!x|Romex"], "field": ["*city|Rome"], "state": ["city2|city: Rome", "code|code: \"\""], "on": ["state"] } }],
+    ["You press a in the other field", "This one has value and onChange too. But its function does one thing more.", { "line": [19, 20], "type": ["Coupon", "a"], "round": { "field": ["*a|a"], "change": [] } }],
+    ["typeCode calls setCode", "It makes a big A first. The new text goes to the state, and not to the field.", { "line": [11, 14], "print": "typed a", "round": { "field": [], "change": ["*a|a"] } }],
+    ["The state is A now", "This is a new value, so React plans a render.", { "line": 5, "round": { "change": [], "state": ["city2|city: Rome", "*a|code: A"] } }],
+    ["App renders with the new code", "useState gives A this time. The field and the line below both get it.", { "line": [5, 6], "print": "App renders", "round": { "render": ["*a|value is A"], "state": ["city2|city: Rome", "code|code: A"] } }],
+    ["The field shows the state", "You pressed a small a, and you see a big A. The field does not show your keys. It shows the state.", { "line": [19, 21], "round": { "render": [], "field": ["*a|A"] }, "screen": ["(Rome)", "(A)", "Your code: A", "[Clear]"] }],
+    ["The next key goes round too", "Field, onChange, state, render, and back to the field. One round for each key.", { "line": [11, 14], "type": ["A", "Ab"], "print": ["typed Ab", "App renders"], "round": { "field": ["*a|AB"], "state": ["city2|city: Rome", "*code|code: AB"], "on": ["field", "change", "state", "render"] }, "screen": ["(Rome)", "(AB)", "Your code: AB", "[Clear]"] }],
+    ["A click on Clear", "This button knows nothing about the field. It only sets the code to an empty text.", { "line": 15, "click": "Clear", "round": { "state": ["city2|city: Rome", "*code|code: \"\""], "on": ["state"] } }],
+    ["The field is empty as well", "App renders, value is an empty text, and the field shows it. One change of the state was enough.", { "line": [19, 21], "print": "App renders", "round": { "field": ["*code|(empty)"], "state": ["city2|city: Rome", "code2|code: \"\""] }, "screen": ["(Rome)", "(Coupon)", "Your code:", "[Clear]"], "ask": { "text": "Clear only calls setCode(\"\"). What happens to the field?", "options": ["it keeps AB", "it is empty"], "answer": "it is empty" } }]
+  ],
+  "ending": [
+    ["value needs onChange", "Without onChange the field is locked like the city here, and React warns you in the console.", { "line": 18, "round": { "field": ["!r|Rome"], "on": ["change"] } }],
+    ["The state is always right", "Read it, check it, change it or clear it. The field and the rest of the page follow.", { "line": [5, 13], "round": { "field": [], "on": ["state"] } }]
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "files": ["main.js", "primes.js"],
+  "run": "node",
+  "panels": {
+    "threads": {
+      "kind": "flow",
+      "parts": {
+        "main": { "label": "Main thread", "at": [0, 0] },
+        "worker": { "label": "Worker thread", "at": [1, 0] }
+      },
+      "links": [["main", "worker"]]
+    },
+    "time": { "kind": "time", "title": "At the same time", "lanes": ["Main thread", "Worker thread"], "end": 500, "unit": "steps" }
+  },
+  "ideas": [
+    "A worker is a second thread for JavaScript. It takes the heavy work, and the main thread stays free for requests.",
+    "Each thread has its own memory. They cannot see the variables of each other.",
+    "They talk with messages, and a message is a copy. Changing the copy does not change the first one.",
+    "Workers help with calculations. Waiting for files or a database needs no worker."
+  ],
+  "uses": [
+    ["Where you see it", "Making small pictures from big ones, reading a huge CSV file, creating a PDF, or searching in a lot of data."],
+    ["Common mistake", "Starting a worker for each request. A start costs time and memory. Keep a few workers, and give them one job after the other."],
+    ["Big data", "Copying a large message takes time too. An ArrayBuffer can be handed over without a copy, and a SharedArrayBuffer can be seen by both threads."]
+  ],
+  "interview": [
+    ["Node.js has one thread. Why are there worker threads?", "Your code runs in one main thread, and that is fine as long as it mostly waits. A long calculation blocks it, and then no request gets an answer. A worker runs such code in another thread."],
+    ["How do two threads exchange data?", "With postMessage and the message event. The data is copied, so each side has its own. For a large ArrayBuffer you can hand over the memory itself, and with a SharedArrayBuffer both sides see the same memory."],
+    ["Does a worker make database queries faster?", "No. While a query runs, your thread only waits, and it can do other things at the same time. Workers help when your own JavaScript is busy, for example with a calculation."]
+  ],
+  "intro": [
+    ["A long calculation blocks everyone", "Your JavaScript runs in the main thread. While it calculates, no other request gets an answer.", { "line": 1, "threads": { "hot": ["main"], "notes": { "main": "calculates" } } }],
+    ["A worker is a second thread", "It can run JavaScript at the same time. So the main thread gives the heavy job away and stays free.", { "line": [5, 6], "threads": { "add": ["worker"], "notes": { "main": "is free", "worker": "calculates" } } }]
+  ],
+  "running": [
+    ["The job: count the prime numbers", "How many are there up to 3 million? The worker has to write the answer into found.", { "line": 4, "threads": { "on": ["main"], "state": { "main": { "rows": ["limit 3000000", "found 0"] } } } }],
+    ["A new thread starts", "It runs the file primes.js. It has its own memory and its own event loop, and it waits for a job.", { "line": [5, 6], "threads": { "on": ["worker"], "notes": { "worker": "waits" }, "state": { "worker": { "rows": [] } } } }],
+    ["postMessage sends a copy of the job", "No thread can look into the memory of the other one. So the numbers are copied, and the copy travels.", { "line": 8, "threads": { "send": [["main", "worker", "copy of job"]], "state": { "worker": { "rows": ["limit 3000000", "found 0"] } } } }],
+    ["The worker still has 3 million", "main has changed its own object only. The copy was made before that, and nothing connects the two.", { "line": 9, "threads": { "on": ["main"], "state": { "main": { "rows": ["limit 10", "found 0"] } } }, "ask": { "text": "Now main sets job.limit to 10. What does the worker have?", "options": ["10 as well", "still 3 million"], "answer": "still 3 million" } }],
+    ["The worker begins to count", "It needs a while, because it checks every number. This is the work that would block the main thread.", { "file": "primes.js", "line": [10, 13], "threads": { "on": ["worker"], "notes": { "worker": "counts" } }, "time": { "now": 70, "bars": [["Worker thread", 20, 420, "counts prime numbers"]] } }],
+    ["Asha gets a page right now", "The timer plays a visitor. The main thread has nothing else to do, so it answers at once.", { "file": "main.js", "line": 11, "print": "page sent to Asha", "threads": { "on": ["main"], "notes": { "main": "answers", "worker": "counts" } }, "time": { "now": 170, "bars": [["Main thread", 80, 170, "Asha"]] }, "ask": { "text": "The worker is counting, and Asha opens a page. When is it sent?", "options": ["right now", "after the counting"], "answer": "right now" } }],
+    ["Ben gets a page too", "Two threads can run on two cores of the computer. So one counts, and the other one answers.", { "line": 12, "print": "page sent to Ben", "threads": { "on": ["main"], "notes": { "main": "answers", "worker": "counts" } }, "time": { "now": 290, "bars": [["Main thread", 200, 290, "Ben"]] } }],
+    ["The worker has the answer", "It writes the number into its own copy of the job. The main thread knows nothing about it yet.", { "file": "primes.js", "line": [11, 14], "threads": { "on": ["worker"], "state": { "worker": { "rows": ["limit 3000000", "found 216816"] } } }, "time": { "now": 420 } }],
+    ["The result travels back as a message", "It is a copy again. main has waited for it with await, and waiting does not block anything.", { "file": "main.js", "line": [14, 15], "print": "found by the worker: 216816", "threads": { "send": [["worker", "main", "copy"]], "state": { "main": { "rows": ["limit 10", "found 0", "answer 216816"] } } }, "time": { "now": 460 } }],
+    ["The job in main has not changed", "found is still 0 here. The worker has worked on its copy, so only the message brings the result.", { "line": 16, "print": "found in main: 0", "threads": { "on": ["main"] }, "time": { "now": 500 } }]
+  ],
+  "ending": [
+    ["A slow database needs no worker", "Your thread is not busy while it waits. So a worker does not help there, and you should look at the query.", { "line": [11, 12], "threads": { "on": ["main"], "notes": { "main": "waits, but is free" } }, "ask": { "text": "A page is slow, because the database is slow. Does a worker help?", "options": ["yes", "no"], "answer": "no" } }],
+    ["Heavy JavaScript goes to a worker", "Send the job as a message, get the result as a message, and keep the main thread for your visitors.", { "line": [6, 8], "threads": { "send": [["main", "worker", "job"], ["worker", "main", "result"]] } }]
+  ]
+}

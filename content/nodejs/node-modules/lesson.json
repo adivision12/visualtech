@@ -1,0 +1,54 @@
+{
+  "files": ["app.js", "button.js", "cart.js"],
+  "run": "node",
+  "panels": {
+    "files": {
+      "kind": "flow",
+      "parts": {
+        "app": { "label": "app.js", "at": [0, 0] },
+        "button": { "label": "button.js", "at": [1, 1] },
+        "cart": { "label": "cart.js", "at": [2, 0] }
+      },
+      "links": [["app", "button"], ["button", "cart"], ["app", "cart"]],
+      "start": { "cart": { "rows": [] } }
+    },
+    "loaded": { "kind": "lists", "lists": { "done": "Modules that have run" }, "rows": [["done"]] }
+  },
+  "ideas": [
+    "A module is a file with its own names. Others only see what it exports.",
+    "Node runs the imported files first, and your own file last.",
+    "A module runs once, no matter how many files import it.",
+    "All importers look at the same variable. They can read it, but only the module itself can change it."
+  ],
+  "uses": [
+    ["Where you see it", "One file makes the connection to the database, and every other file imports it. So there is only one connection."],
+    ["Common mistake", "Leaving out the ending. In Node you write ./cart.js and not ./cart, or you get ERR_MODULE_NOT_FOUND."],
+    ["Three kinds of names", "./cart.js is your own file, node:fs is a part of Node, and a name such as express comes from node_modules."]
+  ],
+  "interview": [
+    ["A module is imported by ten files. How often does it run?", "Once. Node runs it for the first import and keeps the result. The other nine get the same exports, so state inside the module is shared."],
+    ["Can you change a variable that you have imported?", "No. An import is read only, and count = 10 throws a TypeError. The module has to export a function that changes it. Then every importer sees the new value."],
+    ["In which order do modules run?", "The imports of a file run before the file itself, from the top to the bottom. So the deepest file is first, and the file that you started is last."]
+  ],
+  "intro": [
+    ["A module is a file with its own names", "A variable in one file is not there in another file. This way, two files can never mix up their names.", { "files": { "on": ["app", "button", "cart"] } }],
+    ["export gives, import takes", "cart.js exports a counter. Two other files want to use it: the button and the app.", { "file": "cart.js", "line": [3, 5], "files": { "send": [["button", "cart", "import"], ["app", "cart", "import"]] } }]
+  ],
+  "running": [
+    ["You start app.js", "Node reads the file and finds two import lines. It takes care of these two before it runs anything else.", { "file": "app.js", "line": [1, 2], "files": { "on": ["app"] } }],
+    ["cart.js runs first", "app.js needs button.js, and button.js needs cart.js. Only cart.js needs nobody, so it can begin.", { "file": "cart.js", "line": 1, "print": "cart.js runs", "files": { "send": [["app", "button", "import"], ["button", "cart", "import"]] }, "loaded": { "done": ["*cart.js"], "on": ["done"] }, "ask": { "text": "You have started app.js. Which file runs first?", "options": ["app.js", "button.js", "cart.js"], "answer": "cart.js" } }],
+    ["count lives in cart.js", "This is the only place where the variable is. Others get a view of it, and no variable of their own.", { "line": 3, "files": { "on": ["cart"], "state": { "cart": { "rows": ["count: 0"] } } }, "loaded": { "done": ["+cart.js"] } }],
+    ["button.js is next", "Its import is ready. It gets the function add, and then its own lines run.", { "file": "button.js", "line": [1, 3], "print": "button.js runs", "files": { "send": [["cart", "button", "add"]] }, "loaded": { "done": ["+cart.js", "*button.js"], "on": ["done"] } }],
+    ["cart.js does not run again", "It is in the list of modules that have run. So app.js gets what is already there.", { "file": "app.js", "line": 2, "files": { "send": [["app", "cart", "import"], ["cart", "app", "count"]] }, "loaded": { "done": ["*cart.js", "+button.js"], "on": ["done"] }, "ask": { "text": "app.js imports cart.js too. What happens?", "options": ["it runs again", "it does not run again"], "answer": "it does not run again" } }],
+    ["app.js runs last", "All of its imports are ready now. You started this file first, and it is the last one that runs.", { "line": 4, "print": "app.js runs", "files": { "on": ["app"] }, "loaded": { "done": ["+cart.js", "+button.js", "*app.js"], "on": ["done"] } }],
+    ["app.js reads the counter", "It looks into cart.js and sees 0. Nobody has clicked yet.", { "line": 5, "print": "count: 0", "files": { "send": [["cart", "app", "0"]] }, "loaded": { "done": ["+cart.js", "+button.js", "+app.js"] } }],
+    ["A click goes through button.js", "app.js calls click, and click calls add. app.js itself does not touch the counter.", { "file": "button.js", "line": [5, 7], "files": { "send": [["app", "button", "click()"], ["button", "cart", "add()"]] } }],
+    ["cart.js changes its variable", "add lives in the same file as count, so it is allowed to change it.", { "file": "cart.js", "line": 6, "files": { "on": ["cart"], "state": { "cart": { "rows": ["count: 1"] } } } }],
+    ["app.js sees count: 1", "There is one counter for everybody. What the button changed, the app can read.", { "file": "app.js", "line": 8, "print": "count: 1", "files": { "send": [["cart", "app", "1"]] }, "ask": { "text": "app.js imported count before the click. What does it print now?", "options": ["count: 0", "count: 1"], "answer": "count: 1" } }],
+    ["But app.js cannot write to it", "An import is read only, so this is a TypeError. To change it, call a function of cart.js.", { "line": [10, 14], "print": "!TypeError", "files": { "send": [["app", "cart", "count = 10", "bad"]], "on": [], "cut": ["app", "cart"] } }]
+  ],
+  "ending": [
+    ["One file, one run, one value", "It does not matter who imports it, and how often. Everybody gets the same module.", { "file": "cart.js", "line": [1, 7], "files": { "send": [["cart", "button", "add"], ["cart", "app", "count"]] } }],
+    ["Good for things you need only once", "Settings, a cache, or a connection to a database: make it in one module, and import it everywhere.", { "file": "app.js", "line": [1, 2], "files": { "on": ["cart"] }, "loaded": { "on": ["done"] } }]
+  ]
+}

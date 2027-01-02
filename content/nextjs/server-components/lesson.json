@@ -1,0 +1,51 @@
+{
+  "files": ["page.tsx", "database.js"],
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": {
+        "browser": { "label": "Browser", "at": [0, 0] },
+        "server": { "label": "Server", "at": [1, 0] },
+        "db": { "label": "Database", "at": [2, 0] }
+      },
+      "links": [["browser", "server"], ["server", "db"]]
+    },
+    "places": { "kind": "lists", "lists": { "server": "On the server", "browser": "In the browser" }, "rows": [["server", "browser"]] }
+  },
+  "ideas": [
+    "In the app folder, every component is a Server Component until you say something else.",
+    "It runs only on the server. So it can be async and read a database or a secret itself.",
+    "The browser gets what the component returned. It never gets the code.",
+    "Without code in the browser, there is no state and no onClick."
+  ],
+  "uses": [
+    ["Where you see it", "Articles, product pages, lists, dashboards: everything that mainly shows data."],
+    ["Common mistake", "Giving a whole database row to a Client Component. All its props are sent to the browser, also the ones you never show."],
+    ["Sometimes it runs earlier", "When a page needs nothing from the request, its components run once, during next build, and the result is stored."]
+  ],
+  "interview": [
+    ["What is a Server Component?", "A component that runs only on the server. It can be async and read data directly. Its result is sent to the browser, but its code is not, so it adds nothing to the JavaScript that people have to load."],
+    ["Is that the same as server rendering?", "No. Server rendering means that HTML is made on the server. A Client Component is also rendered there, but its code is sent to the browser as well and runs again. The code of a Server Component stays on the server."],
+    ["What can a Server Component not do?", "Everything that needs the browser: useState, useEffect, event handlers such as onClick, and window or localStorage. For this you put a small Client Component inside it."]
+  ],
+  "intro": [
+    ["The long way to show one order", "First the browser loads JavaScript. Then this code asks an API, and the API asks the database.", { "web": { "send": [["server", "browser", "JavaScript"], ["browser", "server", "GET /api"], ["server", "db", "query"]] }, "places": { "browser": ["page.tsx"], "on": ["browser"] } }],
+    ["A component can run on the server", "The data is close to the server. So React runs the component there and sends only what comes out.", { "line": [6, 19], "web": { "on": ["server"] }, "places": { "server": ["*page.tsx"], "browser": [], "on": ["server"] } }]
+  ],
+  "running": [
+    ["Someone opens /orders/7", "The server calls the function Page. Its code is here, and it runs here.", { "line": 6, "web": { "send": [["browser", "server", "/orders/7"]] }, "places": { "server": ["*page.tsx"], "on": ["server"] } }],
+    ["The password is on the server too", "process.env holds the settings of the server. Only code that runs there can read this one.", { "file": "database.js", "line": 7, "web": { "on": ["server"] }, "places": { "server": ["page.tsx", "*database.js", "*DB_PASSWORD"], "on": ["server"] } }],
+    ["The component asks the database", "You need no API in between. The component is async, so it can wait for the answer.", { "file": "page.tsx", "line": [8, 11], "web": { "send": [["server", "db", "SELECT"], ["db", "server", "1 row"]] } }],
+    ["console.log prints on the server", "You find this line in your terminal. In production, the console of the browser stays empty.", { "line": 12, "print": "Page runs", "web": { "on": ["server"] }, "places": { "server": ["*page.tsx", "database.js", "DB_PASSWORD"], "on": ["server"] }, "ask": { "text": "Where does this console.log print?", "options": ["on the server", "in the browser"], "answer": "on the server" } }],
+    ["A result comes out", "The tags are filled with the data. This is all that is left when the function has ended.", { "line": [13, 18], "web": { "on": ["server"] }, "places": { "server": ["page.tsx", "database.js", "DB_PASSWORD", "*Red shoes"], "on": ["server"] } }],
+    ["Only the result travels", "The browser gets finished HTML and shows it. It does not have to ask for the data.", { "line": [14, 17], "web": { "send": [["server", "browser", "result"]] }, "places": { "server": ["page.tsx", "database.js", "DB_PASSWORD"], "browser": ["*Red shoes"], "on": ["browser"] } }],
+    ["page.tsx never leaves the server", "Search every file that the browser has loaded: there is no SELECT, no password and no function Page.", { "line": [6, 11], "web": { "on": ["server"] }, "places": { "server": ["*page.tsx", "*database.js", "*DB_PASSWORD"], "browser": ["+Red shoes"], "on": ["server"] }, "ask": { "text": "Can a visitor find this SELECT in the files of the browser?", "options": ["yes, if they search", "no, it never leaves"], "answer": "no, it never leaves" } }],
+    ["Libraries stay there as well", "database.js uses the library pg. The browser does not load it, so the page stays small.", { "file": "database.js", "line": 2, "web": { "on": ["server"] }, "places": { "server": ["page.tsx", "database.js", "DB_PASSWORD", "*pg"], "on": ["server"] } }],
+    ["Order 8 works the same way", "You click on a link to it. The server runs the component again, and sends a new result without any code.", { "file": "page.tsx", "line": [6, 12], "print": "Page runs", "web": { "send": [["browser", "server", "/orders/8"], ["server", "db", "SELECT"], ["db", "server", "1 row"], ["server", "browser", "result"]] }, "places": { "browser": ["*Blue bag"], "on": ["browser"] } }],
+    ["A button with onClick is an error", "Nobody in the browser could run this function, because the code is not there. So the page fails.", { "line": [14, 17], "print": "!Event handlers cannot be passed to Client Component props.", "web": { "hot": ["server"] }, "places": { "server": ["!page.tsx", "database.js", "DB_PASSWORD", "pg"], "on": ["server"] }, "ask": { "text": "You put a button with onClick into page.tsx. What happens?", "options": ["it works", "an error", "nothing"], "answer": "an error" } }]
+  ],
+  "ending": [
+    ["The code stays, the result travels", "That is the whole idea. Use it for everything that only shows data.", { "line": [6, 19], "web": { "send": [["server", "browser", "result"]] }, "places": { "server": ["+page.tsx", "database.js", "DB_PASSWORD", "pg"], "browser": ["+Blue bag"] } }],
+    ["For clicks, send a little code", "State and events need JavaScript in the browser. This is what Client Components are for.", { "line": [14, 17], "web": { "on": ["browser"] } }]
+  ]
+}

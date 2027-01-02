@@ -1,0 +1,52 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "way": {
+      "kind": "flow",
+      "parts": {
+        "user": { "label": "User", "at": [0, 0] },
+        "server": { "label": "Server", "at": [1, 0] },
+        "db": { "label": "Database", "at": [2, 0] }
+      },
+      "links": [["user", "server"], ["server", "db"]],
+      "start": { "server": { "rows": [] } }
+    },
+    "users": { "kind": "table", "title": "The users table in the database", "columns": ["name", "password"], "start": [["Asha", "sunflower"], ["Ben", "sunflower"]] }
+  },
+  "ideas": [
+    "Never save a password. Save a hash, which nobody can turn back into the password.",
+    "A salt is random and new for each password. So equal passwords get different hashes.",
+    "Use a slow hash such as scrypt or Argon2id, never a fast one such as SHA-256.",
+    "To check a login, make the hash again with the saved salt, and compare the two."
+  ],
+  "uses": [
+    ["Where you see it", "On every site with its own login. OWASP names Argon2id first and scrypt second, and node:crypto has both (Argon2 since Node.js 24.7)."],
+    ["Common mistake", "SHA-256 or MD5 for passwords. They are made to be fast, and this helps the one who guesses."],
+    ["In a server", "Use the async scrypt, not scryptSync. It works in the thread pool, so other requests do not have to wait."]
+  ],
+  "interview": [
+    ["Why is SHA-256 a bad choice for passwords?", "It is made to be fast, so a thief with a copy of the database can try a huge number of passwords each second. scrypt, Argon2id and bcrypt are slow on purpose, and the first two also need much memory for every guess."],
+    ["What is a salt, and is it a secret?", "Random bytes, new for each password, which go into the hash. They make equal passwords look different, and ready lists of hashes become useless. It is not a secret, so it is saved beside the hash."],
+    ["How do you make old hashes stronger later?", "Save the settings with each hash. At a login you have the password for a moment. When it is right and the settings are old, hash it again with the new ones and replace the row."]
+  ],
+  "intro": [
+    ["Here the passwords are saved as they are", "One stolen copy of this table is enough. The thief can log in as everybody, and often on other sites, too.", { "way": { "hot": ["db"], "notes": { "db": "stolen" } }, "users": { "rows": [["Asha", "!sunflower"], ["Ben", "!sunflower"]] } }],
+    ["A hash can take their place", "A hash function makes a row of bytes from a text. There is no way to calculate the text from them.", { "way": { "send": [["user", "server", "sunflower"], ["server", "db", "hash"]], "notes": { "server": "hashes it" } }, "users": { "columns": ["name", "hash"], "rows": [["Asha", "?"], ["Ben", "?"]] } }]
+  ],
+  "running": [
+    ["A fast hash is not enough", "Equal passwords get equal hashes. And lists with the hashes of common passwords are on the internet.", { "line": [4, 6], "print": "fast hash: 8f39", "way": { "send": [["server", "db", "8f39…"]], "state": { "server": { "rows": ["8f39…"] } }, "notes": { "server": "sha256" } }, "users": { "rows": [["Asha", "!8f39…"], ["Ben", "!8f39…"]] } }],
+    ["Asha gets a salt", "These are 16 random bytes, made only for Asha. They go into the hash, so no ready list fits any more.", { "line": 12, "way": { "send": [["user", "server", "sunflower"]], "state": { "server": { "rows": [] } }, "notes": { "user": "Asha", "server": "salt 9c1e…" } }, "users": { "columns": ["name", "salt", "hash"], "rows": [] } }],
+    ["scrypt mixes both, and it is slow", "It needs 16 MB of memory for each hash. One login does not feel this, but a billion guesses do.", { "line": 13, "way": { "on": ["server"], "state": { "server": { "rows": ["4f0a…"] } }, "notes": { "server": "scrypt" } } }],
+    ["The salt is saved beside the hash", "Both go into one row. The salt is not a secret, and you will need it again when Asha logs in.", { "line": [14, 22], "way": { "send": [["server", "db", "salt + hash"]] }, "users": { "rows": [["Asha", "*9c1e…", "*4f0a…"]], "on": [0] } }],
+    ["Ben gets a different hash", "Ben has another salt. So nobody can see in the table that the two passwords are equal.", { "line": [23, 24], "print": "same hash: false", "way": { "send": [["user", "server", "sunflower"], ["server", "db", "salt + hash"]], "state": { "server": { "rows": ["e813…"] } }, "notes": { "user": "Ben", "server": "salt b27d…" } }, "users": { "rows": [["Asha", "9c1e…", "4f0a…"], ["Ben", "*b27d…", "*e813…"]], "on": [1] }, "ask": { "text": "Ben has the same password as Asha. And the hash?", "options": ["it is different", "it is the same"], "answer": "it is different" } }],
+    ["Asha comes back and types the password", "Nobody can turn 4f0a back. So the server makes a new hash, from the new text and the saved salt.", { "line": [17, 18], "way": { "send": [["user", "server", "sunflower"], ["db", "server", "9c1e…"]], "state": { "server": { "rows": ["?"] } }, "notes": { "user": "Asha", "server": "salt 9c1e…" } }, "users": { "rows": [["Asha", "*9c1e…", "4f0a…"], ["Ben", "b27d…", "e813…"]], "on": [0] }, "ask": { "text": "Only the hash is saved. How can you check a password?", "options": ["turn the hash back", "make a new hash"], "answer": "make a new hash" } }],
+    ["Both hashes are equal, so Asha is in", "timingSafeEqual always looks at all bytes. So the time it takes does not tell how much was right.", { "line": [19, 25], "print": "sunflower: true", "way": { "send": [["db", "server", "4f0a…"], ["server", "user", "welcome"]], "state": { "server": { "rows": ["4f0a…"] } } }, "users": { "rows": [["Asha", "9c1e…", "+4f0a…"], ["Ben", "b27d…", "e813…"]], "done": [0] } }],
+    ["One other letter, and nothing fits", "A capital S gives a totally different hash. So a wrong password never looks almost right.", { "line": 26, "print": "Sunflower: false", "way": { "send": [["user", "server", "Sunflower"], ["server", "user", "wrong", "bad"]], "state": { "server": { "rows": ["c7d5…"] } } }, "users": { "rows": [["Asha", "9c1e…", "!4f0a…"], ["Ben", "b27d…", "e813…"]], "on": [0] } }],
+    ["Computers get faster, so scrypt can grow", "N, r and p say how much work it is. Save them beside the hash, and you can raise them later.", { "line": 9, "way": { "on": ["server"], "notes": { "server": "N, r, p" }, "state": { "server": { "rows": [] } } }, "users": { "rows": [["Asha", "9c1e…", "4f0a…"], ["Ben", "b27d…", "e813…"]] } }]
+  ],
+  "ending": [
+    ["A thief has to guess for each person", "Every guess costs time and memory, and it counts for one row only. Very weak passwords are still found.", { "line": [11, 15], "way": { "hot": ["db"], "notes": { "db": "stolen" } }, "users": { "on": [0] } }],
+    ["Nobody can read the password", "Not even you. That is why a good site lets you set a new one, and can never send you the old one.", { "line": 14, "way": { "on": ["server", "db"] }, "users": { "done": [0, 1] } }]
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "files": ["main.js"],
+  "run": "node",
+  "panels": {
+    "web": {
+      "kind": "flow",
+      "parts": { "users": { "label": "Users", "at": [0, 0] }, "server": { "label": "Node server", "at": [1, 0] } },
+      "links": [["users", "server"]]
+    },
+    "code": { "kind": "lists", "lists": { "try": "Inside the try", "loose": "Nobody waits" }, "rows": [["try", "loose"]] }
+  },
+  "ideas": [
+    "try and catch only see errors that come while the try is still running.",
+    "await keeps the try open, and throws the error of the promise inside it.",
+    "Without await, the promise fails outside of the try. Node then ends the whole process with exit code 1.",
+    "So every promise needs someone: an await inside a try, or a catch of its own."
+  ],
+  "uses": [
+    ["How to find it", "For TypeScript there is a lint rule called no-floating-promises. It marks each promise that nobody waits for."],
+    ["Common mistake", "Using an async function in forEach. forEach does not wait for it, so no try around it can catch its errors."],
+    ["The last net", "process.on(\"uncaughtException\") can write the error to a log. Then end the process and start a new one. Do not go on."]
+  ],
+  "interview": [
+    ["What happens when a promise is rejected and nobody handles it?", "Node treats it like an error that nobody caught. It prints the error and ends the process with exit code 1. This has been the default since Node 15. Before that, it was only a warning."],
+    ["Why does try not catch an error in a setTimeout callback?", "setTimeout only plans the callback and returns. The try ends at once. When the callback runs later, no try is around it any more, so the error ends the program. The try has to be inside the callback."],
+    ["Can you keep the server running after an uncaughtException?", "You can, but you should not. Nobody knows what was left half done, such as an open transaction or a wrong value in memory. Log the error, stop, and let a tool such as Docker or PM2 start a new process."]
+  ],
+  "intro": [
+    ["try watches the code inside it", "When something in there throws, catch gets the error. When the try is over, it watches nothing.", { "line": [12, 18], "code": { "try": ["*your code"], "on": ["try"] } }],
+    ["An async function hides its error", "It gives you a promise, and the error stays inside that promise. await takes it out again.", { "line": [3, 6], "code": { "try": ["a promise"], "on": ["try"] } }]
+  ],
+  "running": [
+    ["Asha asks for the cart", "await stops here until loadCart is done. So the try stays open, and it can still catch something.", { "line": [12, 13], "web": { "send": [["users", "server", "GET /asha"]] }, "code": { "try": ["*loadCart()"], "on": ["try"] } }],
+    ["countVisit starts, but without await", "The server wants to count its visitors. Somebody forgot one word in this line.", { "line": 14, "web": { "on": ["server"] }, "code": { "try": ["+loadCart()", "*countVisit()"] } }],
+    ["Asha gets the cart", "Nobody waited for countVisit, and the try is over. But it went well, so nobody sees the mistake.", { "line": 15, "print": "asha 200 2 books", "web": { "send": [["server", "users", "200"]] }, "code": { "try": [], "loose": ["+countVisit()"] } }],
+    ["For Ben, loadCart fails", "Ben has no cart. The error is inside the promise now, and the code is still waiting at the await.", { "line": 4, "web": { "send": [["users", "server", "GET /ben"]] }, "code": { "try": ["!loadCart()"], "loose": [], "on": ["try"] } }],
+    ["catch sends an answer with 500", "await throws the error inside the try. So catch gets it, and the server goes on working.", { "line": [16, 17], "print": "ben 500 no cart", "web": { "send": [["server", "users", "500", "bad"]], "notes": { "server": "still running" } }, "code": { "try": [], "on": ["try"] }, "ask": { "text": "loadCart failed for Ben. What does Ben get?", "options": ["an answer with 500", "no answer at all"], "answer": "an answer with 500" } }],
+    ["For Cara, loadCart goes well", "There are 2 books in the cart. The next line counts the visit.", { "line": 13, "web": { "send": [["users", "server", "GET /cara"]] }, "code": { "try": ["+loadCart()"] } }],
+    ["countVisit fails, and nobody looks", "The disk is full. The error is inside a promise again, but this time no await takes it out.", { "line": [7, 9], "web": { "on": ["server"] }, "code": { "try": ["+loadCart()", "!countVisit()"] } }],
+    ["The try ends as if all went well", "Cara's answer is on its way, and catch has nothing to do. The failed promise is left alone.", { "line": 15, "web": { "send": [["server", "users", "200"]] }, "code": { "try": [], "loose": ["!countVisit()"], "on": ["loose"] } }],
+    ["Node ends the whole program", "An error that nobody handles stops the process. Exit code 1 means that it did not end well.", { "line": 28, "print": "exit 1", "web": { "down": ["server"], "notes": { "server": "exit code 1" } }, "code": { "on": ["loose"] }, "ask": { "text": "A promise has failed, and nobody handles it. What does Node do?", "options": ["prints a warning", "ends the program", "nothing"], "answer": "ends the program" } }],
+    ["One missing word, and nobody gets an answer", "Asha did nothing wrong, but the next request fails. Even the line for Cara is missing in the console.", { "line": 8, "print": "!Error: disk is full", "web": { "send": [["users", "server", "GET /asha", "lost"]], "down": ["server"] } }]
+  ],
+  "ending": [
+    ["Write await inside the try", "With await countVisit(req.url), it belongs to the try again, and catch gets its error.", { "line": 14, "web": { "on": ["server"], "notes": { "server": "still running" } }, "code": { "loose": [], "try": ["+loadCart()", "+countVisit()"], "on": ["try"] } }],
+    ["No time to wait? Add a catch to it", "countVisit(req.url).catch(console.error) runs beside your code and still handles its own error.", { "line": 14, "web": { "on": ["server"] }, "code": { "try": ["+loadCart()"], "loose": ["+countVisit()|with .catch()"] } }],
+    ["A callback gets away in the same way", "A setTimeout callback runs when the try around it is long over. Put the try inside the callback.", { "line": [12, 18], "web": { "down": ["server"] }, "code": { "try": [], "loose": ["!callback"], "on": ["loose"] } }]
+  ]
+}

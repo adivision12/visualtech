@@ -1,0 +1,43 @@
+{
+  "files": ["query.sql", "setup.sql"],
+  "run": "sql",
+  "panels": {
+    "orders": { "kind": "table", "title": "orders", "columns": ["id", "item", "customer_id", "city"], "start": [["10", "Lamp", "1", "Pune"], ["11", "Desk", "2", "Agra"], ["12", "Bag", "1", "Pune"]] },
+    "customers": { "kind": "table", "title": "customers", "beside": true, "columns": ["id", "name"], "start": [["1", "Asha"], ["2", "Ben"]] },
+    "result": { "kind": "table", "title": "Result", "columns": ["city"] }
+  },
+  "ideas": [
+    "When a fact is stored twice, one copy can change and the other one not.",
+    "Then nobody knows which copy is right.",
+    "So store each fact once, in the table of the thing that it is about.",
+    "Other tables only keep the id, and a JOIN brings the facts together."
+  ],
+  "uses": [
+    ["Many to many", "An order has many products, and a product is in many orders. This needs a third table with one row for each pair: order_id and product_id."],
+    ["Common mistake", "A list in one field, such as 'red,blue,green'. You cannot search in it well or count it. Give each value its own row in a second table."],
+    ["Doing it the other way", "Sometimes people store a copy on purpose, to read faster, for example the number of likes of a post. This is fine when one place in the code keeps the copy right."]
+  ],
+  "interview": [
+    ["What is normalization?", "You divide the data into tables so that each fact is stored once. This avoids copies that do not agree, and facts that are lost when another row is deleted. The price is that you need joins to read the data."],
+    ["What are the first three normal forms?", "First: each field has one value, and no lists. Second: each other column depends on the whole key, and not only on a part of it. Third: it depends on nothing but the key. The city of a customer in orders breaks the third one, because it depends on customer_id."],
+    ["When would you store something twice?", "When reading is much more frequent than writing, and the join or the sum is too slow. I measure first, and I decide who keeps the copy right, for example the same transaction or a trigger. This is called denormalization."]
+  ],
+  "intro": [
+    ["Where does Asha live?", "The city is written in each order. Asha has two orders, so the same fact is stored two times.", { "file": "setup.sql", "line": 9, "orders": { "rows": [["10", "Lamp", "1", "*Pune"], ["11", "Desk", "2", "Agra"], ["12", "Bag", "1", "*Pune"]], "on": [0, 2] }, "customers": { "on": [0] } }],
+    ["This works until something changes", "Two copies are fine as long as they are equal. But the database does not know that they belong together.", { "line": 9, "orders": { "rows": [["10", "Lamp", "1", "*Pune"], ["11", "Desk", "2", "Agra"], ["12", "Bag", "1", "*Pune"]] } }]
+  ],
+  "running": [
+    ["Asha moves to Goa", "The app writes the new city into the newest order, number 12. The older order is not changed.", { "file": "query.sql", "line": 2, "orders": { "rows": [["10", "Lamp", "1", "Pune"], ["11", "Desk", "2", "Agra"], ["12", "Bag", "1", "*Goa"]], "on": [2] } }],
+    ["There are 2 answers: Goa and Pune", "Asha cannot live in both. The query is right, but the data is not. This is called an update anomaly.", { "line": [3, 4], "query": 2, "link": ["orders", "result", "city"], "orders": { "rows": [["10", "Lamp", "1", "!Pune"], ["11", "Desk", "2", "Agra"], ["12", "Bag", "1", "!Goa"]], "off": [1] }, "result": { "rows": [["!Goa"], ["!Pune"]] }, "ask": { "text": "We ask for the city of Asha. How many answers come?", "options": ["1", "2"], "answer": "2" } }],
+    ["A DELETE would lose the city of Ben", "The city of Ben stands only in order 11. Without this order, nobody knows any more where Ben lives.", { "orders": { "rows": [["10", "Lamp", "1", "Pune"], ["11", "Desk", "2", "!Agra"], ["12", "Bag", "1", "Goa"]], "on": [1] }, "customers": { "on": [1] }, "result": { "rows": [] }, "ask": { "text": "We delete order 11. Which fact about Ben is lost too?", "options": ["the name", "the city"], "answer": "the city" } }],
+    ["The city belongs to the customer", "An order does not live anywhere, but a person does. So customers gets a new column. It is still empty.", { "line": 7, "orders": { "rows": [["10", "Lamp", "1", "Pune"], ["11", "Desk", "2", "Agra"], ["12", "Bag", "1", "Goa"]] }, "customers": { "columns": ["id", "name", "city"], "rows": [["1", "Asha", "*NULL"], ["2", "Ben", "*NULL"]] } }],
+    ["Each city is written once", "Which city of Asha is the right one? The database cannot say, so we had to ask Asha. It is Goa.", { "line": [8, 9], "link": ["orders", "customers", "city"], "orders": { "rows": [["10", "Lamp", "1", "~Pune"], ["11", "Desk", "2", "*Agra"], ["12", "Bag", "1", "*Goa"]] }, "customers": { "rows": [["1", "Asha", "*Goa"], ["2", "Ben", "*Agra"]], "on": [0, 1] } }],
+    ["The copies in orders go away", "customer_id is enough. It says in which row you find everything about the customer.", { "line": 10, "link": ["orders", "customers", "customer_id"], "orders": { "columns": ["id", "item", "customer_id"], "rows": [["10", "Lamp", "*1"], ["11", "Desk", "*2"], ["12", "Bag", "*1"]] }, "customers": { "rows": [["*1", "Asha", "Goa"], ["*2", "Ben", "Agra"]] } }],
+    ["1 row has to change", "The city is in one place only. It is not possible any more to change one copy and forget the other.", { "line": 13, "orders": { "rows": [["10", "Lamp", "1"], ["11", "Desk", "2"], ["12", "Bag", "1"]] }, "customers": { "rows": [["1", "Asha", "*Kota"], ["2", "Ben", "Agra"]], "on": [0] }, "ask": { "text": "Asha moves again, to Kota. How many rows have to change?", "options": ["1", "2", "3"], "answer": "1" } }],
+    ["Every order shows the new city", "The JOIN reads the city from customers each time. So the lamp and the bag can never disagree.", { "line": [14, 17], "query": 8, "link": ["customers", "result", "JOIN"], "orders": { "done": [0, 1, 2] }, "customers": { "rows": [["1", "Asha", "Kota"], ["2", "Ben", "Agra"]], "on": [0] }, "result": { "columns": ["item", "name", "city"], "rows": [["Lamp", "Asha", "*Kota"], ["Desk", "Ben", "Agra"], ["Bag", "Asha", "*Kota"]] } }]
+  ],
+  "ending": [
+    ["Ask each column: what are you about?", "The item is about the order. The city is about the customer. Each column goes to the table of its thing.", { "line": [14, 17], "orders": { "rows": [["10", "+Lamp", "1"], ["11", "+Desk", "2"], ["12", "+Bag", "1"]] }, "customers": { "rows": [["1", "Asha", "+Kota"], ["2", "Ben", "+Agra"]] } }],
+    ["Sometimes a second value is right", "The price of a product can rise, but the price in an old order has to stay. This is not a copy. It is another fact.", { "line": [14, 17], "orders": { "rows": [["10", "Lamp", "1"], ["11", "Desk", "2"], ["12", "Bag", "1"]], "done": [0, 1, 2] }, "customers": { "done": [0, 1] } }]
+  ]
+}

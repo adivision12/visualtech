@@ -1,0 +1,50 @@
+{
+  "files": ["app.jsx"],
+  "run": "react",
+  "panels": {
+    "data": {
+      "kind": "lists",
+      "lists": { "cart": "cart (real)", "shown": "shown", "server": "On the way to the server" },
+      "rows": [["cart", "shown"], ["server"]]
+    },
+    "screen": { "kind": "screen", "title": "The page", "beside": true }
+  },
+  "ideas": [
+    "An optimistic update shows the result at once, before the server has answered.",
+    "useOptimistic gives you a second view of your state, and only this view is changed early.",
+    "When the action is over, the second view is the real state again. So a failed change goes away by itself.",
+    "You still have to tell the person that it did not work."
+  ],
+  "uses": [
+    ["Where you see it", "A like, a message in a chat, a finished task, an item in a cart: small changes that nearly always work."],
+    ["Common mistake", "Calling addShown outside of an action. React warns you, and the new item is only on the page for a moment. Use startTransition, or the action of a form."],
+    ["When not to use it", "For a payment or a booking. There, the person has to wait for the real answer."]
+  ],
+  "interview": [
+    ["What is an optimistic update?", "The page shows the result before the server has said yes, because it nearly always says yes. The app feels quick. If the answer is no, the change is taken back and the person gets a message."],
+    ["How does useOptimistic take the change back?", "It does not store a copy. While the action runs, it works out the view from the real state plus your change. When the action ends, only the real state is left. If you did not change it, the item is gone."],
+    ["Why is there a second startTransition after await?", "After an await, React does not know any more that the code belongs to the transition. Inside startTransition, setCart belongs to it again. So the real item comes in the same render in which the early one goes."]
+  ],
+  "intro": [
+    ["The server needs time", "You click, and nothing happens for a while. Did it work? Many people click a second time.", { "line": [4, 6], "data": { "on": ["server"] } }],
+    ["Most of the time, the answer is yes", "So you can show the result now, and take it back in the rare case of a no. This is an optimistic update.", { "line": 14, "data": { "on": ["shown"] } }],
+    ["Two views of one cart", "cart is the real state. shown is the cart plus the items that are still on their way. The page shows the second one.", { "line": [9, 12], "data": { "on": ["cart", "shown"] } }]
+  ],
+  "running": [
+    ["The cart is empty", "Nothing is on its way, so shown and cart are the same.", { "line": [22, 30], "link": ["data", "screen", "commit"], "data": { "on": ["cart", "shown"] }, "screen": ["[Add tea]", "[Add cake]"] }],
+    ["You add tea", "startTransition runs this function at once. Until the function is finished, React knows that an action is running.", { "line": 13, "click": "Add tea", "data": {} }],
+    ["tea (saving) is on the page at once", "addShown puts it into shown, and React renders. The server knows nothing about it yet.", { "line": 14, "link": ["data", "screen", "tea"], "data": { "shown": ["*s1|tea (saving)"], "on": ["shown"] }, "screen": ["- tea (saving)", "[Add tea]", "[Add cake]"], "ask": { "text": "The server needs 1.5 seconds. What does the page show until then?", "options": ["nothing new", "tea (saving)"], "answer": "tea (saving)" } }],
+    ["The real cart is still empty", "Now the request goes out. cart stays as it is until the answer is there.", { "line": 15, "data": { "server": ["*t|save tea"], "on": ["cart", "server"] } }],
+    ["The server says yes", "The function goes on after await. isSaved is true.", { "line": 16, "wait": 1600, "print": "tea is saved", "data": { "server": ["+t|save tea"], "on": ["server"] } }],
+    ["Now the real cart gets the tea", "The action is over, so shown is the cart again. Both change in one render, and only the word (saving) goes away.", { "line": [17, 20], "link": ["data", "screen", "tea"], "data": { "server": [], "cart": ["+c1|tea"], "shown": ["+s1|tea"], "on": ["cart", "shown"] }, "screen": ["- tea", "[Add tea]", "[Add cake]"] }],
+    ["You add cake", "It starts in the same way. Nobody knows yet that the server has no cake.", { "line": 14, "click": "Add cake", "data": { "shown": ["+s1|tea", "*s2|cake (saving)"], "server": ["*k|save cake"], "on": ["shown", "server"] }, "screen": ["- tea", "- cake (saving)", "[Add tea]", "[Add cake]"] }],
+    ["The server says no", "isSaved is false this time. So the code does not call setCart.", { "line": [16, 18], "wait": 1600, "print": "cake is refused", "data": { "server": ["!k|save cake"], "on": ["server"] } }],
+    ["The cake goes away by itself", "The action is over, and shown is the cart again. There was never a cake in the cart, so it is gone here too.", { "line": 11, "link": ["data", "screen", "no cake"], "data": { "server": [], "shown": ["+s1|tea"], "on": ["cart", "shown"] }, "screen": ["- tea", "[Add tea]", "[Add cake]", "! No cake left"], "ask": { "text": "No line of this code removes the cake. What happens to it?", "options": ["it stays on the page", "it goes away"], "answer": "it goes away" } }],
+    ["And the person learns why", "This line is your job. An item that disappears without a word looks like a bug.", { "line": 19, "data": { "on": ["shown"] } }]
+  ],
+  "ending": [
+    ["You never clean up", "There is no copy of the old cart and no code to go back. shown is always made from the real cart.", { "line": [11, 12], "data": { "on": ["cart", "shown"] } }],
+    ["Mark what is not sure yet", "The word (saving) is honest. It tells the person that the server still has to agree.", { "line": 12, "data": { "on": ["shown"] } }],
+    ["Good for small changes", "Likes, messages, a cart. For money, wait for the real answer before you say that it worked.", { "line": [13, 21], "data": { "on": ["server"] } }]
+  ]
+}
